@@ -91,11 +91,11 @@ npm run test:e2e     # Playwright + Axe Core browser suite
 
 ### Recent Commits
 
+- `fa8d333 experiment: add root README and update LandingPage course showcase test`
 - `3111df6 Merge branch 'feat/brownie-whackiest' into feat/final-integration`
 - `c07dce0 Landing: interactive course showcase, preview starts on landing, polish`
 - `a9cec58 unbreak: replace paths-ignore with negated paths in workflow trigger`
 - `5318dc1 unbreak: scan only added diff lines in staged safety check`
-- `5f1dd2c tune: enhance Brownie workflow, pre-commit checks, README preservation, and tests`
 
 ### wHACKiest Commit Prefixes
 
