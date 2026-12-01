@@ -1,6 +1,6 @@
 import { CAD_TARGET_IDS, type CadAction, type CadState } from '@sherpa/shared'
 import { useState } from 'react'
-import { getExtrude, getFillet, getSketch } from './cadReducer'
+import { getExtrude, getFillet, getHoles, getSketch } from './cadReducer'
 
 interface CadPropertiesPanelProps {
   state: CadState
@@ -87,6 +87,7 @@ export function CadPropertiesPanel({ state, onAction, highlightedTarget }: CadPr
   const sketch = getSketch(state)
   const extrude = getExtrude(state)
   const fillet = getFillet(state)
+  const holes = getHoles(state)
   const rect = state.activeSketch?.rectangle ?? null
 
   return (
@@ -272,6 +273,35 @@ export function CadPropertiesPanel({ state, onAction, highlightedTarget }: CadPr
         </div>
       )}
 
+      {state.mode === 'hole' && state.holeDraft && extrude && sketch && (
+        <div className="space-y-3">
+          <p className="text-[11px] text-neutral-600">
+            Sketch a circle on the top face, then Extrude Cut it. Click the face in 3D or type the centre.
+          </p>
+          <DimensionInput id="cad-hole-x" label="Centre X (mm)" targetId={CAD_TARGET_IDS.propsHoleX} value={state.holeDraft.x} step="0.5" min="-250" max="250" highlighted={highlightedTarget === CAD_TARGET_IDS.propsHoleX}
+            onCommit={(value) => onAction({ type: 'set_hole', target: CAD_TARGET_IDS.propsHoleX, field: 'x', value })} />
+          <DimensionInput id="cad-hole-y" label="Centre Y (mm)" targetId={CAD_TARGET_IDS.propsHoleY} value={state.holeDraft.y} step="0.5" min="-250" max="250" highlighted={highlightedTarget === CAD_TARGET_IDS.propsHoleY}
+            onCommit={(value) => onAction({ type: 'set_hole', target: CAD_TARGET_IDS.propsHoleY, field: 'y', value })} />
+          <DimensionInput id="cad-hole-diameter" label="Diameter (mm)" targetId={CAD_TARGET_IDS.propsHoleDiameter} value={state.holeDraft.diameter} step="0.5" min="1" max="100" highlighted={highlightedTarget === CAD_TARGET_IDS.propsHoleDiameter}
+            onCommit={(value) => onAction({ type: 'set_hole', target: CAD_TARGET_IDS.propsHoleDiameter, field: 'diameter', value })} />
+          <label className="flex items-center gap-2 text-xs font-medium text-[#252923]">
+            <input type="checkbox" data-sherpa-target={CAD_TARGET_IDS.propsHoleThrough} checked={state.holeDraft.through}
+              onChange={(e) => onAction({ type: 'set_hole_through', target: CAD_TARGET_IDS.propsHoleThrough, through: e.target.checked })} />
+            Through all
+          </label>
+          {!state.holeDraft.through && (
+            <DimensionInput id="cad-hole-depth" label="Blind depth (mm)" targetId={CAD_TARGET_IDS.propsHoleDepth} value={state.holeDraft.depth} step="0.5" min="0.5" max="500" highlighted={highlightedTarget === CAD_TARGET_IDS.propsHoleDepth}
+              onCommit={(value) => onAction({ type: 'set_hole', target: CAD_TARGET_IDS.propsHoleDepth, field: 'depth', value })} />
+          )}
+          <div className="flex gap-2 pt-1">
+            <button type="button" data-sherpa-target={CAD_TARGET_IDS.propsHoleConfirm} onClick={() => onAction({ type: 'confirm_hole', target: CAD_TARGET_IDS.propsHoleConfirm })}
+              className="flex-1 px-3 py-1.5 text-xs font-medium rounded bg-[#56764b] text-white hover:bg-[#47623d] cursor-pointer">Cut hole</button>
+            <button type="button" data-sherpa-target={CAD_TARGET_IDS.propsHoleCancel} onClick={() => onAction({ type: 'cancel_hole', target: CAD_TARGET_IDS.propsHoleCancel })}
+              className="px-3 py-1.5 text-xs font-medium rounded border border-black/15 bg-white hover:bg-[#f4f2ec] cursor-pointer">Cancel</button>
+          </div>
+        </div>
+      )}
+
       {state.mode === 'part' && (
         <div className="space-y-2 text-xs text-neutral-600">
           {extrude && sketch ? (
@@ -282,6 +312,9 @@ export function CadPropertiesPanel({ state, onAction, highlightedTarget }: CadPr
               </p>
               <p>Plane: {sketch.plane.toUpperCase()}</p>
               {fillet && <p>Fillet: R{fillet.radius} mm</p>}
+              {holes.map((h) => (
+                <p key={h.id}>{h.name}: Ø{h.diameter} at ({h.x}, {h.y}), {h.through ? 'through' : `${h.depth} mm deep`}</p>
+              ))}
               {state.selection?.kind === 'edge' && (
                 <p className="text-[#56764b] font-medium">Selected edge: {state.selection.id}</p>
               )}

@@ -26,3 +26,4 @@ export {
   type Diagnosis,
 } from './ectoIntelligence'
 export * from './speechNormalize'
+export * from './assessment'

@@ -1,5 +1,5 @@
 import { CAD_TARGET_IDS, type CadAction, type CadPlane, type CadState } from '@sherpa/shared'
-import { getExtrude, getFillet, getSketch } from './cadReducer'
+import { getExtrude, getFillet, getHoles, getSketch } from './cadReducer'
 
 interface CadFeatureTreeProps {
   state: CadState
@@ -17,6 +17,7 @@ export function CadFeatureTree({ state, onAction, highlightedTarget }: CadFeatur
   const sketch = getSketch(state)
   const extrude = getExtrude(state)
   const fillet = getFillet(state)
+  const holes = getHoles(state)
 
   const itemClass = (targetId: string, selected: boolean) =>
     [
@@ -135,6 +136,13 @@ export function CadFeatureTree({ state, onAction, highlightedTarget }: CadFeatur
               <span className="text-[10px] text-neutral-500">R{fillet.radius} mm</span>
             </button>
           )}
+
+          {holes.map((h) => (
+            <div key={h.id} data-sherpa-target={h.id === holes[0]?.id ? CAD_TARGET_IDS.treeHole : undefined} className="flex items-center justify-between rounded px-2 py-1.5 text-xs text-[#252923]">
+              <span>{h.name}</span>
+              <span className="text-[10px] text-neutral-500">Ø{h.diameter} {h.through ? 'through' : `${h.depth} mm`}</span>
+            </div>
+          ))}
 
           {!state.activeSketch && !sketch && !extrude && (
             <p className="text-xs text-neutral-500 px-1">No features yet. Start a sketch to begin.</p>

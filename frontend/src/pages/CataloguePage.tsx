@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { SiteFooter, SiteHeader } from '../components/SiteHeader'
+import { useSearchParams } from 'react-router-dom'
+import { AppShell } from '../components/AppShell'
 import { CourseCard } from '../features/catalogue/CourseCard'
 import { CATEGORIES, COURSES, STATUS_LABEL, type CourseCategory, type CourseStatus } from '../features/catalogue/courses'
 
@@ -12,7 +13,8 @@ const chip = (active: boolean) =>
   ].join(' ')
 
 export function CataloguePage() {
-  const [query, setQuery] = useState('')
+  const [params] = useSearchParams()
+  const [query, setQuery] = useState(() => params.get('q') ?? '')
   const [category, setCategory] = useState<CourseCategory | 'all'>('all')
   const [status, setStatus] = useState<CourseStatus | 'all'>('all')
 
@@ -33,9 +35,7 @@ export function CataloguePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
-      <SiteHeader />
-      <main className="mx-auto max-w-6xl px-6 pb-20 pt-6">
+    <AppShell>
         <h1 className="font-serif text-4xl tracking-tight sm:text-5xl">Explore courses</h1>
         <p className="mt-3 max-w-2xl text-[var(--ink)]/75">
           3D CAD is fully interactive today. The other courses show their syllabus and open resources while their simulators are
@@ -98,8 +98,6 @@ export function CataloguePage() {
             </button>
           </div>
         )}
-      </main>
-      <SiteFooter />
-    </div>
+      </AppShell>
   )
 }

@@ -1,3 +1,4 @@
+import { assessmentFor } from './assessments'
 import type { Lesson } from '@sherpa/shared'
 import { COURSES, findCourse, type Course } from '../catalogue/courses'
 import { findLesson } from '../lessons/lessonRegistry'
@@ -111,7 +112,10 @@ export function courseContents(course: Course): ContentModule[] {
     for (const mod of course.curriculum) {
       const items: ContentItem[] = []
       for (const item of mod.items) {
-        if (item.status === 'available' && item.lessonId) {
+        const spec = item.status === 'available' && item.assessmentId ? assessmentFor(item.assessmentId) : null
+        if (spec) {
+          items.push({ id: labId(spec.id), kind: spec.kind, title: item.title, note: item.note, href: `/lab/${spec.id}`, status: 'available', minutes: 20 })
+        } else if (item.status === 'available' && item.lessonId) {
           const li = lessonItem(item.lessonId, item.title)
           if (li) items.push(li)
         } else {

@@ -219,3 +219,46 @@ describe('reviewed offline answers are relevant or absent', () => {
     for (const [q, sim, id] of cases) expect(matchFaq(deps.content.faq, q, sim as never)?.id, q).toBe(id)
   })
 })
+
+describe('challenge labs and final projects', () => {
+  const lab = (question: string, assessmentMode: 'lab' | 'project' = 'lab') =>
+    ({ question, context: ctx({ ...CONTEXTS['git-sim'], assessmentMode }) }) as unknown
+
+  it('never calls the model and refuses to solve, in both modes', async () => {
+    for (const mode of ['lab', 'project'] as const) {
+      const llm = new FakeLlm().queue('{"answer":"Run git branch feature"}')
+      const { app } = await makeApp({ llm })
+      const res = await request(app).post('/api/tutor/ask').send(lab('What should I do next?', mode))
+      expect(res.status).toBe(200)
+      expect(res.body.answer).toMatch(/independent assessment/i)
+      expect(res.body.suggestedTarget).toBeUndefined()
+      expect(llm.calls).toHaveLength(0)
+    }
+  })
+
+  it('turns hints off server-side, even when a reviewed hint exists', async () => {
+    const llm = new FakeLlm()
+    const { app } = await makeApp({ llm })
+    const res = await request(app).post('/api/tutor/hint').send({ context: ctx({ ...CONTEXTS['git-sim'], assessmentMode: 'lab' }), reason: 'requested' })
+    expect(res.status).toBe(200)
+    expect(res.body.hint).toMatch(/turned off/i)
+    expect(res.body.suggestedTarget).toBeUndefined()
+    expect(llm.calls).toHaveLength(0)
+  })
+
+  it('still answers what a control does without calling the model', async () => {
+    const llm = new FakeLlm()
+    const { app } = await makeApp({ llm })
+    const res = await request(app).post('/api/tutor/ask').send(lab('What is a branch?'))
+    expect(res.status).toBe(200)
+    expect(res.body.source).toBe('fallback')
+    expect(llm.calls).toHaveLength(0)
+  })
+
+  it('guided lessons keep the live model', async () => {
+    const llm = new FakeLlm().queue('{"answer":"Type git init."}')
+    const { app } = await makeApp({ llm })
+    const res = await request(app).post('/api/tutor/ask').send({ question: 'What should I do next?', context: ctx(CONTEXTS['git-sim']) })
+    expect(res.body.source).toBe('live')
+  })
+})

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { SiteFooter, SiteHeader } from '../components/SiteHeader'
+import { AppShell } from '../components/AppShell'
 import { courseProgress } from '../features/catalogue/courseProgress'
 import { COURSES } from '../features/catalogue/courses'
 import { DAILY_GOAL, levelFor, streakInfo, totalXp, useActivity, type ActivityEvent } from '../features/learning/activity'
@@ -74,9 +74,7 @@ export function DashboardPage() {
   const empty = events.length === 0
 
   return (
-    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
-      <SiteHeader />
-      <main className="mx-auto max-w-6xl px-6 pb-20 pt-4">
+    <AppShell>
         <p className="text-sm text-[var(--ink)]/70">Saved in this browser</p>
         <h1 className="mt-1 font-serif text-4xl tracking-tight sm:text-5xl">My learning</h1>
 
@@ -205,8 +203,6 @@ export function DashboardPage() {
             ))}
           </ul>
         </section>
-      </main>
-      <SiteFooter />
-    </div>
+      </AppShell>
   )
 }

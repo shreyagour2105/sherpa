@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { BinOp } from './boolean'
 import { GATE_CHOICES, checkCircuit, rowInputs, simulate, type Choice, type CircuitSpec } from './circuits'
 import { GatePath } from './GateSymbol'
-import { ProgressiveHints, Verdict, btnPrimary } from './PracticeKit'
+import { Verdict, btnPrimary } from './PracticeKit'
 
 /**
  * Wiring diagram with a gate picker in each slot. The learner's circuit is only compared with the
@@ -11,7 +11,6 @@ import { ProgressiveHints, Verdict, btnPrimary } from './PracticeKit'
 export function CircuitBuilder({ spec, onSolved }: { spec: CircuitSpec; onSolved: () => void }) {
   const [choice, setChoice] = useState<Choice>({})
   const [tested, setTested] = useState<ReturnType<typeof checkCircuit> | null>(null)
-  const [hintsUsed, setHintsUsed] = useState(0)
   const n = 1 << spec.inputs.length
   const sim = tested ? simulate(spec, choice) : null
 
@@ -66,7 +65,6 @@ export function CircuitBuilder({ spec, onSolved }: { spec: CircuitSpec; onSolved
               : `${tested.wrongRows.length} of ${n} rows don’t match (highlighted). Look at what those rows have in common.`}
           </Verdict>
         )}
-        <ProgressiveHints hints={spec.hints} used={hintsUsed} onMore={() => setHintsUsed((h) => h + 1)} />
       </div>
       <div>
         <table className="w-full border-collapse text-center font-mono text-sm">

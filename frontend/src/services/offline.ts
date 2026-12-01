@@ -1,4 +1,8 @@
 import {
+  ASSESSMENT_HINT_OFF,
+  ASSESSMENT_NO_MATCH,
+  assessmentGuard,
+  troubleshootAnswer,
   matchFaq as sharedMatchFaq,
   resolveOfflineEctoResponse,
   type AiNotice,
@@ -35,6 +39,15 @@ const networkNotice = (offlineAnswerAvailable: boolean): AiNotice => ({
 })
 
 export function offlineAnswer(question: string, ctx: TutorContext, history?: readonly TutorHistoryTurn[]): TutorAnswer {
+  if (ctx.assessmentMode) {
+    // Same rule as the server: explain controls and errors, never the task.
+    const refusal = assessmentGuard(question)
+    if (refusal) return { answer: refusal, source: 'fallback' }
+    const faq = matchFaq(question, ctx.simulator)
+    if (faq) return { answer: faq.answer, source: 'fallback' }
+    const trouble = troubleshootAnswer(question, { ...ctx, stepTitle: '', stepNarration: '', stepHint: '', commonMistake: '' })
+    return { answer: trouble ?? ASSESSMENT_NO_MATCH, source: 'fallback' }
+  }
   const found = findLesson(ctx.lessonId)
   const stepTarget = found.kind !== 'missing' ? found.lesson.steps.find((s) => s.id === ctx.stepId)?.target : undefined
   const res = resolveOfflineEctoResponse({
@@ -55,6 +68,7 @@ export function offlineAnswer(question: string, ctx: TutorContext, history?: rea
 }
 
 export function offlineHint(ctx: TutorContext): TutorHintResponse {
+  if (ctx.assessmentMode) return { hint: ASSESSMENT_HINT_OFF, source: 'fallback' }
   return {
     hint: ctx.lastAction && !ctx.lastAction.ok && ctx.lastAction.message ? ctx.lastAction.message : ctx.incorrectAttempts >= 1 ? ctx.commonMistake : ctx.stepHint,
     source: 'fallback',
