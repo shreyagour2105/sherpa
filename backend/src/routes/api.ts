@@ -1,6 +1,7 @@
 import { API_ROUTES, type HealthResponse } from '@sherpa/shared'
 import { Router } from 'express'
 import type { Deps } from '../deps'
+import { accountRoutes } from './account'
 import { githubRoutes } from './github'
 import { lessonRoutes } from './lessons'
 import { tutorRoutes } from './tutor'
@@ -22,12 +23,17 @@ export function createApiRouter(d: Deps): Router {
         bedrock: d.llm && d.config.llmProvider === 'bedrock' ? 'configured' : 'not_configured',
         elevenlabs: d.voice ? 'configured' : 'not_configured',
       },
+      auth: {
+        supabase: d.config.supabase.configured ? 'configured' : 'not_configured',
+        googleOAuth: d.config.auth.googleOAuthConfigured ? 'configured' : 'not_configured',
+      },
       ai: d.ai.snapshot(Boolean(d.llm)),
       instance: d.instance,
     }
     res.json(body)
   })
 
+  router.use(accountRoutes(d))
   router.use(lessonRoutes(d))
   router.use(tutorRoutes(d))
   router.use(voiceRoutes(d))
