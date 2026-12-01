@@ -71,12 +71,20 @@ flowchart LR
 
 - **Package**: `sherpa` (v0.1.0)
 - **Workspaces**: `shared`, `backend`, `frontend`
-- **Interactive Lessons**: 43 total
+- **Interactive Lessons**: 67 total
+  - **arduino**: 3 lesson(s)
+  - **blender**: 3 lesson(s)
+  - **c**: 3 lesson(s)
   - **cad**: 10 lesson(s)
   - **de**: 5 lesson(s)
   - **git**: 10 lesson(s)
   - **github**: 8 lesson(s)
+  - **kicad**: 3 lesson(s)
+  - **linux**: 3 lesson(s)
   - **octave**: 10 lesson(s)
+  - **python**: 3 lesson(s)
+  - **sec**: 3 lesson(s)
+  - **web**: 3 lesson(s)
 - **NPM Scripts**: `dev`, `dev:frontend`, `dev:backend`, `lint`, `typecheck`, `test`, `test:e2e`, `build`, `check`, `build:preview`, `setup`
 - **GitHub Workflows**: `whackiest-commit-readme.yml`
 
@@ -91,11 +99,11 @@ npm run test:e2e     # Playwright + Axe Core browser suite
 
 ### Recent Commits
 
-- `8f479ea checkpoint: integrate Ecto intelligence, voice, provider resilience, and learning platform v2`
-- `78f2b78 checkpoint: merge Member 2 learning platform v2 while preserving Render Dockerfile`
-- `3ac4878 scribble: update generated README sections [skip ci]`
-- `6eb4d8c scribble: add docs/HANDOFF-ECTO.md with integration plan and verification status`
-- `c84b330 checkpoint: add regression tests for Ecto intelligence, provider resilience, and voice lifecycle`
+- `b268836 brainwave: add Linux, Python, C, Arduino, KiCad, Web, Security and Blender courses (3 lessons each) via practice simulators`
+- `7c19c3d tune: fix merge type errors and tutor test typing`
+- `499692a checkpoint: merge assessment mode, CAD holes and course overview into final integration`
+- `c9d748b tune: e2e for assessment mode, CAD holes, course overview`
+- `1c9b10d scribble: update generated README sections [skip ci]`
 
 ### wHACKiest Commit Prefixes
 
