@@ -10,13 +10,16 @@ log.info(
   {
     lessons: deps.content.lessons.size,
     narrationClips: deps.content.audio ? Object.keys(deps.content.audio.clips).length : 0,
-    bedrock: Boolean(deps.llm),
+    ai: deps.llm?.modelId ?? 'none',
     elevenlabs: Boolean(deps.voice),
     githubTour: Boolean(deps.github),
   },
   'content loaded',
 )
-if (!deps.llm) log.warn('Bedrock not configured (AWS_REGION / BEDROCK_MODEL_ID): AI routes serve labelled fallbacks')
+if (deps.llm && config.llmProvider === 'gemini') {
+  log.warn(`TEMPORARY BACKUP AI PROVIDER IN USE: ${deps.llm.modelId}. Switch back to Bedrock (LLM_PROVIDER=bedrock) once AWS access works.`)
+}
+if (!deps.llm) log.warn('No AI provider configured (Bedrock: AWS_REGION / BEDROCK_MODEL_ID): AI routes serve labelled fallbacks')
 if (!deps.voice) log.warn('ElevenLabs not configured (ELEVENLABS_API_KEY / ELEVENLABS_VOICE_ID): only pre-generated narration plays')
 
 const server = createApp(deps).listen(config.port, () => {
