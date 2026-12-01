@@ -105,7 +105,7 @@ export async function askTutor(
   try {
     return await postJson(API_ROUTES.tutorAsk.path, payload, TutorAnswerSchema, API_LIMITS.requestTimeoutMs, signal)
   } catch (err) {
-    if (unreachable(err)) return offlineAnswer(trimmed, context)
+    if (unreachable(err)) return offlineAnswer(trimmed, context, history)
     throw err
   }
 }
