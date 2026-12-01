@@ -49,12 +49,13 @@ export function validateBody<T>(schema: ZodType<T>): RequestHandler {
   return (req: Request, res: Response, next: NextFunction) => {
     const result = schema.safeParse(req.body)
     if (!result.success) {
-      sendError(
-        res,
-        'VALIDATION_FAILED',
-        'Request body failed validation.',
-        result.error.issues.slice(0, 20).map((issue) => ({ path: issue.path.join('.'), message: issue.message })),
-      )
+      const details = result.error.issues.slice(0, 20).map((issue) => ({
+        path: issue.path.join('.') || 'body',
+        message: issue.message,
+      }))
+      const first = details[0]
+      const summary = first ? `Invalid ${first.path}: ${first.message}` : 'Request body failed validation.'
+      sendError(res, 'VALIDATION_FAILED', summary, details)
       return
     }
     req.body = result.data

@@ -58,13 +58,21 @@ test.describe('Sherpa multi-course simulators', () => {
     expect(errors).toEqual([])
   })
 
-  test('Digital Electronics: loads AND gate lesson with zero a11y violations', async ({ page }) => {
+  test('Digital Electronics: loads AND gate lesson with zero a11y violations and Ecto answers questions', async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
 
     await page.goto('/learn/de-and-gate')
     await expect(page.getByRole('region', { name: 'Digital Electronics Simulator' })).toBeVisible()
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+
+    await page.getByRole('button', { name: /ask ecto/i }).first().click()
+    const input = page.getByLabel('Type a question for Ecto')
+    const askBtn = page.getByRole('button', { name: 'Ask', exact: true })
+    await input.fill('When does an AND gate output 1?')
+    await askBtn.click()
+    await expect(page.locator('section[aria-label="Ask Ecto"]')).toContainText(/AND gate|Select the AND gate/i)
+    await expect(page.locator('section[aria-label="Ask Ecto"]')).not.toContainText('Request body failed validation')
     expect(errors).toEqual([])
   })
 })

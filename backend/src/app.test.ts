@@ -1,17 +1,20 @@
 import type { AddressInfo } from 'node:net'
 import type { Server } from 'node:http'
-import { ApiErrorSchema, GenerateLessonResponseSchema, HealthResponseSchema } from '@sherpa/shared'
+import { ApiErrorSchema, GenerateLessonResponseSchema, HealthResponseSchema, SIMULATOR_IDS, TutorAnswerSchema, type SimulatorId } from '@sherpa/shared'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { buildDeps, createApp } from './app'
 import { loadConfig } from './config'
+import type { Deps } from './deps'
 
 let server: Server
 let base = ''
+let deps: Deps
 
 beforeAll(async () => {
-  const app = createApp(
-    await buildDeps(loadConfig({ PORT: '0', NODE_ENV: 'test', ELEVENLABS_API_KEY: 'test-only-not-a-secret', ELEVENLABS_VOICE_ID: 'test-voice' })),
+  deps = await buildDeps(
+    loadConfig({ PORT: '0', NODE_ENV: 'test', ELEVENLABS_API_KEY: 'test-only-not-a-secret', ELEVENLABS_VOICE_ID: 'test-voice' }),
   )
+  const app = createApp(deps)
   server = await new Promise<Server>((resolve) => {
     const s = app.listen(0, () => resolve(s))
   })
@@ -40,7 +43,9 @@ describe('sherpa api scaffold', () => {
   it('validates requests before reaching AI services', async () => {
     const invalid = await post('/api/lessons/generate', { tool: 'photoshop', topic: 'x' })
     expect(invalid.status).toBe(422)
-    expect(ApiErrorSchema.parse(await invalid.json()).error.code).toBe('VALIDATION_FAILED')
+    const err = ApiErrorSchema.parse(await invalid.json()).error
+    expect(err.code).toBe('VALIDATION_FAILED')
+    expect(err.message).toContain('Invalid tool:')
 
     // Bedrock is not configured here, so a valid request gets the reviewed lesson, clearly labelled.
     const valid = await post('/api/lessons/generate', { tool: 'onshape-sim', topic: 'Extrude a cylinder' })
@@ -54,5 +59,89 @@ describe('sherpa api scaffold', () => {
     expect((await fetch(`${base}/api/nope`)).status).toBe(404)
     const tour = await post('/api/github/tour', { repoUrl: 'https://evil.example.com/a/b' })
     expect(tour.status).toBe(422)
+  })
+
+  it('registers all Digital Electronics lessons and accepts /api/tutor/ask across all five simulators', async () => {
+    for (const id of ['de-and-gate', 'de-or-not-gates', 'de-nand-nor-xor', 'de-truth-tables', 'de-half-adder']) {
+      expect(deps.content.lessons.has(id)).toBe(true)
+    }
+
+    const sampleLessonBySim: Record<SimulatorId, string> = {
+      'onshape-sim': 'cad-orientation',
+      'digital-electronics-sim': 'de-and-gate',
+      'github-sim': 'github-explore-repo',
+      'git-sim': 'git-init',
+      'octave-sim': 'octave-command-window',
+    }
+
+    for (const simulator of SIMULATOR_IDS) {
+      const lesson = deps.content.lessons.get(sampleLessonBySim[simulator])!
+      const step = lesson.steps[0]
+      const res = await post('/api/tutor/ask', {
+        question: simulator === 'digital-electronics-sim' ? 'When does an AND gate output 1?' : 'What should I do next?',
+        context: {
+          lessonId: lesson.id,
+          lessonTitle: lesson.title,
+          simulator,
+          stepId: step.id,
+          stepIndex: 0,
+          stepCount: lesson.steps.length,
+          stepTitle: step.title,
+          stepNarration: step.narration,
+          stepHint: step.hint,
+          commonMistake: step.commonMistake,
+          lessonStatus: 'in_progress',
+          simulatorState: simulator === 'digital-electronics-sim' ? { mode: 'single-gate', 'gate.type': 'AND', 'input.a': 0, 'input.b': 1, 'output.value': 0 } : {},
+          lastAction: null,
+          lastValidationFailure: null,
+          incorrectAttempts: 0,
+        },
+      })
+      expect(res.status).toBe(200)
+      const parsed = TutorAnswerSchema.parse(await res.json())
+      expect(parsed.source).toBe('fallback')
+    }
+  })
+
+  it('routes valid Digital Electronics questions to the configured LLM and returns live answers', async () => {
+    const prevLlm = deps.llm
+    deps.llm = {
+      modelId: 'gemini-3.1-flash-lite',
+      complete: async () => ({
+        text: JSON.stringify({ answer: 'An AND gate outputs 1 only when both inputs A and B are 1.', suggestedTarget: 'de.gate.and' }),
+        latencyMs: 12,
+      }),
+    }
+    try {
+      const lesson = deps.content.lessons.get('de-and-gate')!
+      const step = lesson.steps[0]
+      const res = await post('/api/tutor/ask', {
+        question: 'When does an AND gate output 1?',
+        context: {
+          lessonId: lesson.id,
+          lessonTitle: lesson.title,
+          simulator: 'digital-electronics-sim',
+          stepId: step.id,
+          stepIndex: 0,
+          stepCount: lesson.steps.length,
+          stepTitle: step.title,
+          stepNarration: step.narration,
+          stepHint: step.hint,
+          commonMistake: step.commonMistake,
+          lessonStatus: 'in_progress',
+          simulatorState: { mode: 'single-gate', 'gate.type': 'AND', 'input.a': 0, 'input.b': 1, 'output.value': 0 },
+          lastAction: null,
+          lastValidationFailure: null,
+          incorrectAttempts: 0,
+        },
+      })
+      expect(res.status).toBe(200)
+      const parsed = TutorAnswerSchema.parse(await res.json())
+      expect(parsed.source).toBe('live')
+      expect(parsed.answer).toContain('AND gate outputs 1')
+      expect(parsed.suggestedTarget).toBe('de.gate.and')
+    } finally {
+      deps.llm = prevLlm
+    }
   })
 })

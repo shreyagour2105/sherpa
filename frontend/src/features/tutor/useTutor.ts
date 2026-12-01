@@ -112,7 +112,12 @@ export function useTutor({ getContext, speakAnswers, onRecordingStart, onSession
         if (!controller.signal.aborted) finish()
       } catch (err) {
         if (controller.signal.aborted) return
-        const message = err instanceof ApiClientError ? err.message : 'Something went wrong while asking Ecto.'
+        const message =
+          err instanceof ApiClientError
+            ? err.code === 'VALIDATION_FAILED' && err.details?.[0]
+              ? `Ecto could not process that request (${err.details[0].path}: ${err.details[0].message}).`
+              : err.message
+            : 'Something went wrong while asking Ecto.'
         const retryable = !(err instanceof ApiClientError) || err.retryable
         setError({ message, retry: retryable ? () => void askRef.current(text, viaVoice) : null })
         setPhase('error')
