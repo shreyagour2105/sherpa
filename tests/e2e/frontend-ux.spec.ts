@@ -24,7 +24,7 @@ test.describe('Sherpa frontend journeys', () => {
     await page.getByRole('link', { name: '3D CAD Fundamentals' }).click()
     await page.getByRole('link', { name: 'Open lesson' }).last().click()
     await expect(page).toHaveURL(/\/learn\/cad-sketch-extrude$/)
-    await expect(page.getByRole('heading', { name: 'Start a sketch on the Top plane' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Activate Sketch' })).toBeVisible()
     expect(errors).toEqual([])
   })
 
@@ -40,21 +40,21 @@ test.describe('Sherpa frontend journeys', () => {
 
     // The ghost demonstrates but never completes the step itself
     await page.waitForTimeout(1500)
-    await expect(page.getByRole('heading', { name: 'Start a sketch on the Top plane' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Activate Sketch' })).toBeVisible()
 
     // Clicks pass through the overlay
     await target.click()
     await page.locator('[data-sherpa-target="cad.tree.plane.top"]').click()
-    await expect(page.getByRole('heading', { name: 'Draw a 60 × 40 mm rectangle' })).toBeVisible()
-    await expect(page.locator('[aria-current="step"]')).toContainText('Draw a 60 × 40 mm rectangle')
+    await expect(page.getByRole('heading', { name: 'Draw a rectangle' })).toBeVisible()
+    await expect(page.locator('[aria-current="step"]')).toContainText('Draw a rectangle')
 
     await page.getByRole('button', { name: 'Reset lesson' }).click()
     await expect(page.getByRole('dialog', { name: 'Reset this lesson?' })).toBeVisible()
     await page.getByRole('button', { name: 'Keep going' }).click()
-    await expect(page.getByRole('heading', { name: 'Draw a 60 × 40 mm rectangle' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Draw a rectangle' })).toBeVisible()
     await page.getByRole('button', { name: 'Reset lesson' }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Reset lesson' }).click()
-    await expect(page.getByRole('heading', { name: 'Start a sketch on the Top plane' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Activate Sketch' })).toBeVisible()
   })
 
   test('tutor panel opens from the keyboard and offers contextual questions', async ({ page }) => {

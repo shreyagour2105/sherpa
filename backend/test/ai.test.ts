@@ -33,7 +33,7 @@ describe('POST /api/lessons/generate', () => {
   })
 
   it('rejects invented targets, unsupported ghost actions and expression-string completion checks', async () => {
-    const invented = { ...goodLesson, steps: [{ ...goodLesson.steps[0], target: 'cad.toolbar.fillet' }] }
+    const invented = { ...goodLesson, steps: [{ ...goodLesson.steps[0], target: 'cad.toolbar.loft' }] }
     const evalish = { ...goodLesson, steps: [{ ...goodLesson.steps[0], completion: "fields['mode'] === 'sketch'" }] }
     const llm = new FakeLlm().queue(json(invented), json(evalish))
     const { app } = await makeApp({ llm })
@@ -166,7 +166,7 @@ describe('POST /api/tutor/hint', () => {
       .post('/api/tutor/hint')
       .send({ context: ctx({ lastAction: { type: 'confirm_extrude', target: 'cad.props.extrude-confirm', ok: false, message: 'Select a profile first.' } }) })
     expect(TutorHintResponseSchema.parse(fb.body)).toMatchObject({ hint: 'Select a profile first.', source: 'fallback' })
-    const state = await request(app).post('/api/tutor/hint').send({ context: ctx() })
+    const state = await request(app).post('/api/tutor/hint').send({ context: ctx({ stepId: 'extrude-solid' }) })
     expect(state.body).toMatchObject({ hint: expect.stringMatching(/Finish sketch/), suggestedTarget: 'cad.toolbar.finish-sketch' })
     expect(llm.calls).toHaveLength(0)
   })
