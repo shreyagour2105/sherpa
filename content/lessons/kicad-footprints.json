@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "id": "kicad-footprints",
+  "tool": "kicad-sim",
+  "title": "Assign footprints",
+  "description": "Before a board can be laid out, every symbol needs a footprint: the exact copper pads its real part is soldered to. Choose one for the resistor and one for the LED.",
+  "difficulty": "beginner",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for this practice simulator. No third-party text or assets were copied."
+    },
+    {
+      "title": "KiCad Documentation",
+      "url": "https://docs.kicad.org/",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "The KiCad project",
+      "licence": "CC BY 3.0"
+    }
+  ],
+  "steps": [
+    {
+      "id": "open",
+      "title": "Open footprint assignment",
+      "target": "kc.sch.footprints",
+      "narration": "The schematic from the last lesson is ready and passes ERC. Click Assign footprints.",
+      "ghostAction": {
+        "type": "click",
+        "target": "kc.sch.footprints"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "fpDialog.open",
+        "value": true
+      },
+      "hint": "Assign footprints is the last button in the toolbar.",
+      "commonMistake": "Thinking a symbol says how big a part is. The same resistor symbol fits many package sizes.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "row-r1",
+      "title": "Select R1",
+      "target": "kc.fp.row-r1",
+      "narration": "BT1 already has a battery-holder footprint. Click the R1 row to see footprints that fit a resistor.",
+      "ghostAction": {
+        "type": "click",
+        "target": "kc.fp.row-r1"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "fp.row",
+        "value": "R1"
+      },
+      "hint": "Click R1 in the left-hand list.",
+      "commonMistake": "Picking a footprint without selecting a row first."
+    },
+    {
+      "id": "r0805",
+      "title": "Choose R_0805",
+      "target": "kc.fp.opt-r0805",
+      "narration": "R_0805 is a small surface-mount resistor, 2.0 × 1.25 mm, soldered flat on the board. Click it.",
+      "ghostAction": {
+        "type": "click",
+        "target": "kc.fp.opt-r0805"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "fp.r1",
+        "value": "R_0805"
+      },
+      "hint": "Click R_0805 in the right-hand list.",
+      "commonMistake": "Choosing a footprint that doesn’t match the part you’ll buy. Check the part’s datasheet.",
+      "allowedTargets": [
+        "kc.fp.opt-r-tht",
+        "kc.fp.row-r1"
+      ],
+      "mistakes": [
+        {
+          "when": {
+            "op": "equals",
+            "field": "fp.r1",
+            "value": "R_Axial_P7.62mm"
+          },
+          "feedback": "That’s the through-hole version with long legs. It works, but this board uses surface-mount parts: choose R_0805."
+        }
+      ],
+      "emotion": "curious"
+    },
+    {
+      "id": "d1",
+      "title": "Give D1 a footprint",
+      "target": "kc.fp.row-d1",
+      "narration": "Select the D1 row and choose LED_D3.0mm, a classic 3 mm LED with two legs.",
+      "ghostAction": {
+        "type": "click",
+        "target": "kc.fp.row-d1"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "fp.d1",
+        "value": "LED_D3.0mm"
+      },
+      "hint": "Click D1, then LED_D3.0mm.",
+      "commonMistake": "Mixing up 3 mm and 5 mm LEDs. The holes would be in the wrong place.",
+      "allowedTargets": [
+        "kc.fp.opt-led3mm",
+        "kc.fp.opt-led5mm",
+        "kc.fp.row-r1",
+        "kc.fp.opt-r0805",
+        "kc.fp.opt-r-tht"
+      ],
+      "mistakes": [
+        {
+          "when": {
+            "op": "equals",
+            "field": "fp.d1",
+            "value": "LED_D5.0mm"
+          },
+          "feedback": "That footprint is for a 5 mm LED. This design uses a 3 mm LED: choose LED_D3.0mm."
+        }
+      ]
+    },
+    {
+      "id": "apply",
+      "title": "Apply the footprints",
+      "target": "kc.fp.apply",
+      "narration": "Click Apply, save and close. Every symbol now knows its physical shape, so the PCB editor can place it.",
+      "ghostAction": {
+        "type": "click",
+        "target": "kc.fp.apply"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "fp.applied",
+        "value": true
+      },
+      "hint": "Apply is the green button at the bottom of the dialog.",
+      "commonMistake": "Closing without applying. Your choices are lost.",
+      "allowedTargets": [
+        "kc.fp.row-r1",
+        "kc.fp.row-d1",
+        "kc.fp.opt-r0805",
+        "kc.fp.opt-r-tht",
+        "kc.fp.opt-led3mm",
+        "kc.fp.opt-led5mm"
+      ],
+      "emotion": "celebrating"
+    }
+  ]
+}

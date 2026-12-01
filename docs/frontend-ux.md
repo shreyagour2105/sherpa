@@ -8,7 +8,7 @@ Branch: `feat/frontend-ux`. Member 1's `feat/ai-backend-services` is merged in s
 |---|---|
 | `/` | Landing page. The hero clip was recorded from the real CAD lesson (`scripts/record-demo.mjs`). |
 | `/courses` | Searchable catalogue of 12 courses, filtered by category and availability. Empty state included. |
-| `/courses/:courseId` | Course detail. CAD lists its real lessons. Other courses show a syllabus preview plus checked open resources, never a fake lesson. |
+| `/courses/:courseId` | Course detail: the course’s real lessons. A course still being built would show a syllabus preview plus checked open resources, never a fake lesson. |
 | `/learn/:lessonId` | Learning workspace. Plays reviewed lessons from `content/lessons` and validated generated lessons kept in this browser tab. |
 | `/generate` | Lesson generation via `POST /api/lessons/generate`. Results are validated with `parseAndCheckLesson` before they can be launched. |
 | `/about` | Mission, how the product is built, limitations, and the source/licence registry from `content/sources/registry.json`. |
@@ -18,7 +18,7 @@ Branch: `feat/frontend-ux`. Member 1's `feat/ai-backend-services` is merged in s
 
 There is one registry, and every page reads from it. It holds the 12 courses from the Member 2 brief. Where courses overlap with Member 1's proposed `content/catalogue.json`, it reuses that file's ids and resource links.
 
-**Status is derived, not typed by hand.** A course is `available` only when its simulator is registered as available **and** all of its lessons pass `parseAndCheckLesson`. Today that means 3D CAD is Interactive, GitHub is In development, and the other ten are Upcoming. No durations, lesson counts or percentages are shown for content that doesn't exist yet.
+**Status is derived, not typed by hand.** A course is `available` only when its simulator is registered as available **and** all of its lessons pass `parseAndCheckLesson`. On `exp/all-courses` all twelve courses are Interactive (see “Practice simulators” below). No durations, lesson counts or percentages are shown for content that doesn't exist yet.
 
 ⚠️ **Team decision needed:** Member 1's `content/catalogue.json` proposes a different 12. It includes circuits, technical drawing, 3D printing and mechanics; the brief instead has C, Web Development, Cybersecurity and Blender. Pick one list. The frontend registry can then be generated from `content/catalogue.json` once that file carries difficulty, prerequisites, objectives and modules.
 
@@ -137,3 +137,33 @@ Backup: if Wi-Fi fails, the landing clip and reviewed lessons work offline, and 
   - `tests/e2e/github-course.spec.ts`.
   - `tests/e2e/github-journey.spec.ts`, which walks all six lessons as a learner and checks at every step that Ecto points at a visible control.
 - **Backend tests touched (Member 1):** the reviewed-lesson list, and the unavailable-simulator test now uses `git-sim`.
+
+## Practice simulators for the other ten courses (`exp/all-courses`, experimental)
+
+Branch `exp/all-courses` (local, not pushed) gives every course in the catalogue three interactive lessons, each on its own small practice simulator. All are original, deterministic browser simulations: no learner code is executed (`eval`/`Function` are never used), nothing reaches a real service, and every view says so.
+
+| Course | Simulator id | What the learner does |
+| --- | --- | --- |
+| Git Fundamentals | `git-sim` | Terminal with a modelled Git: init, status, add, commit (+ `--amend`), diff, log, branch, switch, merge. |
+| Linux and Shell | `linux-sim` | Shell over an in-memory filesystem with a live file tree: navigation, mkdir/mv/cp/rm, grep, pipes, redirection, man. |
+| MATLAB and GNU Octave | `octave-sim` | Command Window with a hand-written parser: vectors, matrices, ranges, element-wise operators, functions, plot with labels. |
+| Python Programming | `python-sim` | Interactive prompt for a beginner subset of Python 3: values, lists, built-ins, f-strings, if/for (one-line and blocks), real error types. |
+| C Programming | `c-sim` | hello.c editor plus terminal; a simulated gcc reports gcc-style errors/warnings and “runs” straight-line programs (integer division, casts, printf formats). The binary is old until you rebuild. |
+| Arduino | `arduino-sim` | Sketch editor with snippets, Verify/Upload, a board with the pin-13 LED, a potentiometer and a Serial Monitor. |
+| KiCad and PCB Design | `kicad-sim` | Schematic (symbols, wires, ERC), footprint assignment, PCB (update, route ratsnest, DRC). |
+| Web Development | `web-sim` | index.html / style.css / script.js editor with a safe live preview (allowlisted tags and CSS properties; the Like-button handler is recognised, not run). |
+| Cybersecurity Fundamentals | `security-sim` | A made-up, deliberately vulnerable app in the page: SQL injection → parameterised query, IDOR → ownership check, plain-text passwords → hashing and rate limits. |
+| Blender | `blender-sim` | three.js viewport with Outliner and properties: select, move, add, scale, Bevel, Shade Smooth, materials, render. |
+
+**How it fits together**
+
+- Contracts: `shared/src/simulators/practice.ts` (targets, ≤ 40 fields each, shared action vocabulary `set_text | run | click | select`), registered in `shared/src/registry.ts`. **This is a shared-contract change and needs team sign-off.**
+- Frontend: each simulator is a `PracticeSim` (`frontend/src/simulators/<name>/`) — `init(lessonId)`, a pure reducer, `fields`, a view and an optional `guide`. `init` takes the lesson id so lesson 2 starts where lesson 1 would have left off. `PracticeLessonPlayer` plays any of them through the unchanged `LessonPlayer` and lesson engine.
+- Typing into terminals, editors and other free-form inputs is a neutral action; steps complete on simulator state, never on exact keystrokes. Tabs, menus and selection are neutral too, so whatever Ecto points at (“open this first”) is always clickable.
+- Lessons: `content/lessons/<course>-*.json` (30 files), all passing `parseAndCheckLesson`. Ten offline FAQ answers were added to `content/faq/tutor-faq.json` for each simulator’s suggested question.
+- Landing: the showcase is a vertical list of every interactive course; new courses use screenshots from `scripts/capture-course-shots.mjs`.
+
+**Verification**
+
+- `frontend/src/engine/practiceLessons.test.ts` replays a learner’s solution (`tests/practiceSolutions.ts`) for all 30 lessons through each reducer, and checks that wherever Ecto points is clickable in that step, including after the learner wanders off.
+- `tests/e2e/practice-journeys.spec.ts` plays all 30 lessons in Chrome; `tests/e2e/practice-offpath.spec.ts` makes typical mistakes (typos, stale builds, wrong tab, wrong object, Restart step) and runs axe on every simulator.

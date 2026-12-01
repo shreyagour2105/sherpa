@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "id": "python-decisions",
+  "tool": "python-sim",
+  "title": "Decisions and loops",
+  "description": "Compare values, make a decision with if, and repeat work with a for loop.",
+  "difficulty": "beginner",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for this practice simulator. No third-party text or assets were copied."
+    },
+    {
+      "title": "The Python Tutorial",
+      "url": "https://docs.python.org/3/tutorial/",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "Python Software Foundation"
+    }
+  ],
+  "steps": [
+    {
+      "id": "temp",
+      "title": "Store today’s temperature",
+      "target": "py.repl.input",
+      "narration": "Type temp = 31.",
+      "ghostAction": {
+        "type": "type",
+        "target": "py.repl.input",
+        "value": "temp = 31"
+      },
+      "completion": {
+        "op": "notEquals",
+        "field": "var.temp",
+        "value": null
+      },
+      "hint": "Type temp = 31 and press Enter.",
+      "commonMistake": "Reusing a name like temps by accident. temp and temps are different variables.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "compare",
+      "title": "Ask a yes/no question",
+      "target": "py.repl.input",
+      "narration": "Comparisons give True or False. Type temp > 30.",
+      "ghostAction": {
+        "type": "type",
+        "target": "py.repl.input",
+        "value": "temp > 30"
+      },
+      "completion": {
+        "op": "oneOf",
+        "field": "lastResult",
+        "values": [
+          "True",
+          "False"
+        ]
+      },
+      "hint": "Type temp > 30 and press Enter.",
+      "commonMistake": "Using = to compare. One = stores a value; == compares two values.",
+      "mistakes": [
+        {
+          "when": {
+            "op": "equals",
+            "field": "lastError",
+            "value": "SyntaxError"
+          },
+          "feedback": "A single = stores a value. To compare, use > , < or == (two equals signs)."
+        }
+      ],
+      "emotion": "curious"
+    },
+    {
+      "id": "if",
+      "title": "Decide with if",
+      "target": "py.repl.input",
+      "narration": "if runs code only when the condition is True. Type if temp > 30: print(\"Hot day\") — note the colon after the condition.",
+      "ghostAction": {
+        "type": "type",
+        "target": "py.repl.input",
+        "value": "if temp > 30: print(\"Hot day\")"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "if.used",
+        "value": true
+      },
+      "hint": "Type if temp > 30: print(\"Hot day\") on one line, with the colon.",
+      "commonMistake": "Forgetting the colon. Python needs : at the end of every if and for line.",
+      "mistakes": [
+        {
+          "when": {
+            "op": "equals",
+            "field": "lastError",
+            "value": "SyntaxError"
+          },
+          "feedback": "Check the colon: if temp > 30: print(\"Hot day\")"
+        }
+      ],
+      "cliExplanation": "On several lines: type if temp > 30:, press Enter, indent print(\"Hot day\") with four spaces, then press Enter on an empty line."
+    },
+    {
+      "id": "for",
+      "title": "Repeat with a for loop",
+      "target": "py.repl.input",
+      "narration": "A for loop repeats code for every item. Convert three temperatures to Fahrenheit: for t in [18, 25, 33]: print(t * 9 / 5 + 32)",
+      "ghostAction": {
+        "type": "type",
+        "target": "py.repl.input",
+        "value": "for t in [18, 25, 33]: print(t * 9 / 5 + 32)"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "loop.used",
+            "value": true
+          },
+          {
+            "op": "inRange",
+            "field": "loop.iterations",
+            "min": 3,
+            "max": 1000000000.0
+          }
+        ]
+      },
+      "hint": "Type for t in [18, 25, 33]: print(t * 9 / 5 + 32) and press Enter.",
+      "commonMistake": "Writing the same print three times. A loop scales to three items or three thousand.",
+      "mistakes": [
+        {
+          "when": {
+            "op": "equals",
+            "field": "lastError",
+            "value": "SyntaxError"
+          },
+          "feedback": "A for loop looks like: for t in [18, 25, 33]: print(t * 9 / 5 + 32) — don’t forget in and the colon."
+        }
+      ],
+      "emotion": "celebrating"
+    }
+  ]
+}

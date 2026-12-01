@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "id": "c-fix-errors",
+  "tool": "c-sim",
+  "title": "Read and fix a compiler error",
+  "description": "Compiler errors look scary but follow a pattern: file, line, column, message. Read one, fix the missing semicolon and get the program running.",
+  "difficulty": "beginner",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for this practice simulator. No third-party text or assets were copied."
+    },
+    {
+      "title": "C reference (cppreference.com)",
+      "url": "https://en.cppreference.com/w/c",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "cppreference.com contributors",
+      "licence": "CC BY-SA 3.0"
+    },
+    {
+      "title": "GCC online documentation",
+      "url": "https://gcc.gnu.org/onlinedocs/",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "Free Software Foundation"
+    }
+  ],
+  "steps": [
+    {
+      "id": "build",
+      "title": "Try to build",
+      "target": "c.term.input",
+      "narration": "This hello.c has a mistake. Type gcc hello.c -o hello and read what comes back: file name, line number, column, then the message.",
+      "ghostAction": {
+        "type": "type",
+        "target": "c.term.input",
+        "value": "gcc hello.c -o hello"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "build.status",
+        "value": "error"
+      },
+      "hint": "Type gcc hello.c -o hello and press Enter.",
+      "commonMistake": "Panicking at red text. The first error is usually the only one that matters.",
+      "emotion": "curious"
+    },
+    {
+      "id": "fix",
+      "title": "Add the missing semicolon",
+      "target": "c.editor",
+      "narration": "hello.c:5 means line 5. Every C statement ends with a semicolon, and the printf line doesn’t. Click at the end of line 5 and type ;",
+      "ghostAction": {
+        "type": "type",
+        "target": "c.editor",
+        "value": ";"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "source.missingSemicolon",
+        "value": false
+      },
+      "hint": "Put a ; right after the closing ) on line 5.",
+      "commonMistake": "Editing the return line because the message mentions return. The ; belongs at the end of line 5, just before it.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "rebuild",
+      "title": "Build again",
+      "target": "c.term.input",
+      "narration": "Type gcc hello.c -o hello again. This time it should print nothing — success.",
+      "ghostAction": {
+        "type": "type",
+        "target": "c.term.input",
+        "value": "gcc hello.c -o hello"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "build.status",
+        "value": "ok"
+      },
+      "hint": "Press ↑ in the terminal to bring back the gcc command, then Enter.",
+      "commonMistake": "Running the old program before rebuilding. It doesn’t exist yet: the first build failed."
+    },
+    {
+      "id": "run",
+      "title": "Run it",
+      "target": "c.term.input",
+      "narration": "Type ./hello. %d in printf was replaced by the value of year.",
+      "ghostAction": {
+        "type": "type",
+        "target": "c.term.input",
+        "value": "./hello"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "run.upToDate",
+            "value": true
+          },
+          {
+            "op": "inRange",
+            "field": "run.count",
+            "min": 1,
+            "max": 1000000000.0
+          }
+        ]
+      },
+      "hint": "Type ./hello and press Enter.",
+      "commonMistake": "Forgetting ./ in front of the program name.",
+      "emotion": "celebrating"
+    }
+  ]
+}

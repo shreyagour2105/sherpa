@@ -16,9 +16,11 @@ test.describe('Sherpa frontend journeys', () => {
     await expect(page.getByRole('list', { name: 'Course list' }).getByRole('article')).toHaveCount(13)
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 
-    // An upcoming course opens a syllabus preview, never a lesson
+    // Every course is interactive now: its page lists real lessons.
     await page.getByRole('link', { name: 'Blender' }).click()
-    await expect(page.getByText('This course is a syllabus preview.')).toBeVisible()
+    await page.getByRole('button', { name: 'Expand all' }).click()
+    await expect(page.locator('#contents-panel').getByRole('link', { name: /^Open lesson: / })).toHaveCount(3)
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
     await page.getByRole('link', { name: '← All courses' }).click()
 
     await page.getByRole('link', { name: '3D CAD Fundamentals' }).click()

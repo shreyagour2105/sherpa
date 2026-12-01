@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "id": "blender-render",
+  "tool": "blender-sim",
+  "title": "Materials and your first render",
+  "description": "Give the cube a coloured material and render a finished image from the scene camera.",
+  "difficulty": "beginner",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for this practice simulator. No third-party text or assets were copied."
+    },
+    {
+      "title": "Blender Manual",
+      "url": "https://docs.blender.org/manual/en/latest/",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "Blender Foundation",
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "steps": [
+    {
+      "id": "select",
+      "title": "Select the cube",
+      "target": "bl.outliner.cube",
+      "narration": "Click Cube in the Outliner. A material describes what a surface is made of: its colour, shine and roughness.",
+      "ghostAction": {
+        "type": "click",
+        "target": "bl.outliner.cube"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "selected",
+        "value": "Cube"
+      },
+      "hint": "Click Cube in the Outliner.",
+      "commonMistake": "Giving the material to the wrong object.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "material",
+      "title": "Create a material",
+      "target": "bl.mat.new",
+      "narration": "Open the Material tab and click New material. Without a material, objects render plain grey.",
+      "ghostAction": {
+        "type": "click",
+        "target": "bl.mat.new"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "cube.material",
+        "value": true
+      },
+      "hint": "Material tab in the properties panel, then New material.",
+      "commonMistake": "Creating a new material for every object that should look the same. Reuse one instead.",
+      "path": "Cube"
+    },
+    {
+      "id": "color",
+      "title": "Pick an orange base colour",
+      "target": "bl.mat.swatch-orange",
+      "narration": "Click the orange swatch to set the Base Color.",
+      "ghostAction": {
+        "type": "click",
+        "target": "bl.mat.swatch-orange"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "cube.color",
+        "value": "orange"
+      },
+      "hint": "Click the orange square under Base Color.",
+      "commonMistake": "Judging colours in a dim viewport. Check them in a render.",
+      "allowedTargets": [
+        "bl.mat.swatch-red",
+        "bl.mat.swatch-blue",
+        "bl.mat.swatch-green"
+      ],
+      "emotion": "curious",
+      "path": "Cube"
+    },
+    {
+      "id": "render",
+      "title": "Render the image",
+      "target": "bl.render.image",
+      "narration": "Click Render Image. The renderer looks through the scene camera and simulates how light bounces, with soft shadows the viewport doesn’t show.",
+      "ghostAction": {
+        "type": "click",
+        "target": "bl.render.image"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "render.done",
+        "value": true
+      },
+      "hint": "Render Image is the blue button at the top right of the viewport.",
+      "commonMistake": "Expecting the render to match the viewport angle. It uses the camera object, not your view.",
+      "emotion": "celebrating"
+    }
+  ]
+}

@@ -1,6 +1,19 @@
 import type { TutorContext } from '@sherpa/shared'
 
 /** Contextual starters: they depend on the simulator, the step and the learner's last mistake. */
+/** One reviewed starter per practice simulator; each has an offline FAQ answer. */
+export const STARTER: Partial<Record<TutorContext['simulator'], string>> = {
+  'linux-sim': 'What does this command do?',
+  'octave-sim': 'When do I need the dot in .* ?',
+  'python-sim': 'What does this error mean?',
+  'c-sim': 'How do I read this compiler error?',
+  'arduino-sim': 'What is the difference between setup and loop?',
+  'kicad-sim': 'What is a footprint?',
+  'web-sim': 'How do HTML, CSS and JavaScript fit together?',
+  'security-sim': 'Could this attack happen on a real site?',
+  'blender-sim': 'What is a modifier?',
+}
+
 export function suggestedQuestions(ctx: TutorContext): string[] {
   const out: string[] = []
   if (ctx.lastValidationFailure || ctx.incorrectAttempts > 0) out.push('Why is my action incorrect?')
@@ -19,6 +32,8 @@ export function suggestedQuestions(ctx: TutorContext): string[] {
     if (/and|or|not/.test(step)) out.push('When does an AND gate output 1?')
   } else if (ctx.simulator === 'github-sim' || ctx.simulator === 'git-sim') {
     out.push('Why should I create a Git branch?')
+  } else if (STARTER[ctx.simulator]) {
+    out.push(STARTER[ctx.simulator]!)
   }
 
   out.push(ctx.lessonStatus === 'completed' ? 'What should I learn next?' : 'What should I do next?')

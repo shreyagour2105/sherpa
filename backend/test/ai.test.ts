@@ -80,9 +80,10 @@ describe('POST /api/lessons/generate', () => {
     expect((await request(app).post('/api/lessons/generate').send(gen)).body.source).toBe('fallback')
   })
 
-  it('refuses simulators that are not available yet', async () => {
+  it('refuses simulators that do not exist', async () => {
+    // Use an id outside the simulator contract.
     const { app } = await makeApp({ llm: new FakeLlm() })
-    const res = await request(app).post('/api/lessons/generate').send({ ...gen, tool: 'blender-sim' })
+    const res = await request(app).post('/api/lessons/generate').send({ ...gen, tool: 'nonexistent-sim' })
     expect(res.status).toBe(422)
     expect(res.body.error.code).toBeTruthy()
   })

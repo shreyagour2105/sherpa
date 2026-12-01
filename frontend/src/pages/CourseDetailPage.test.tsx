@@ -85,11 +85,11 @@ describe('CourseDetailPage', () => {
     expect(screen.getByTestId('skill-badge-card')).toHaveAttribute('data-state', 'earned')
   })
 
-  it('shows an upcoming course as a syllabus preview with no lesson links', () => {
+  it('opens a practice-simulator course with real lessons and links to its documentation', async () => {
     at('/courses/arduino-basics')
-    expect(screen.getByText('This course is a syllabus preview.')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Planned modules' })).toBeInTheDocument()
-    expect(within(screen.getByRole('main')).queryByRole('link', { name: /Open lesson|Start learning|Continue/ })).toBeNull()
+    expect(screen.queryByText('This course is a syllabus preview.')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Expand all' }))
+    expect(contents().getAllByRole('link', { name: /^Open lesson: / }).length).toBeGreaterThanOrEqual(3)
     expect(screen.getByRole('link', { name: 'Arduino Documentation' })).toHaveAttribute('href', 'https://docs.arduino.cc/')
   })
 

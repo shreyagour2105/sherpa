@@ -22,31 +22,19 @@ describe('course registry', () => {
     expect(new Set(COURSES.map((c) => c.id)).size).toBe(13)
   })
 
-  it('marks the 5 implemented courses interactive, backed by reviewed lessons', () => {
+  it('marks all 13 courses interactive, each with at least three reviewed lessons', () => {
     const available = COURSES.filter((c) => c.status === 'available')
-    expect(available.map((c) => c.id)).toEqual([
-      'cad-fundamentals',
-      'digital-electronics',
-      'github-collaboration',
-      'git-fundamentals',
-      'numerical-computing',
-    ])
-    expect(available[0].lessonIds).toHaveLength(7)
-    expect(available[1].lessonIds).toHaveLength(5)
-    expect(available[2].lessonIds).toHaveLength(8)
-    expect(available[3].lessonIds).toHaveLength(10)
-    expect(available[4].lessonIds).toHaveLength(10)
+    expect(available).toHaveLength(13)
+    const byId = (id: string) => COURSES.find((c) => c.id === id)!
+    expect(byId('cad-fundamentals').lessonIds).toHaveLength(7)
+    expect(byId('digital-electronics').lessonIds).toHaveLength(5)
+    expect(byId('github-collaboration').lessonIds).toHaveLength(8)
+    expect(byId('git-fundamentals').lessonIds).toHaveLength(10)
+    expect(byId('numerical-computing').lessonIds).toHaveLength(10)
     for (const c of available) {
+      expect(c.lessonIds.length, c.id).toBeGreaterThanOrEqual(3)
       for (const id of c.lessonIds) expect(REVIEWED_LESSON_IDS).toContain(id)
     }
-  })
-
-  it('keeps the remaining 8 courses upcoming, with no playable lessons', () => {
-    for (const c of COURSES.filter((c) => c.status !== 'available')) {
-      expect(c.lessonIds).toEqual([])
-      expect(c.modules.length).toBeGreaterThan(0)
-    }
-    expect(COURSES.filter((c) => c.status === 'upcoming')).toHaveLength(8)
   })
 
   it('gives every course the syllabus fields and https-only resources', () => {

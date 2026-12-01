@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "id": "arduino-sensor",
+  "tool": "arduino-sim",
+  "title": "Read a sensor and print it",
+  "description": "Read a potentiometer on analogue pin A0 and send the readings to your computer over serial, then watch them change as you turn the knob.",
+  "difficulty": "beginner",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for this practice simulator. No third-party text or assets were copied."
+    },
+    {
+      "title": "Arduino Documentation",
+      "url": "https://docs.arduino.cc/",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "Arduino",
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "steps": [
+    {
+      "id": "serial",
+      "title": "Start serial communication",
+      "target": "ard.snippet.serial-begin",
+      "narration": "Serial.begin(9600) opens a link to your computer at 9600 bits per second. It goes in setup(), because it only needs to start once.",
+      "ghostAction": {
+        "type": "click",
+        "target": "ard.snippet.serial-begin"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "code.serialBegin",
+        "value": true
+      },
+      "hint": "Click Serial.begin(9600); above the editor.",
+      "commonMistake": "Picking a different speed than the Serial Monitor. Both ends must use the same baud rate.",
+      "allowedTargets": [
+        "ard.editor"
+      ],
+      "emotion": "encouraging"
+    },
+    {
+      "id": "read",
+      "title": "Read the knob",
+      "target": "ard.snippet.read",
+      "narration": "analogRead(A0) measures the voltage on pin A0 and returns a number from 0 to 1023. Store it in a variable in loop().",
+      "ghostAction": {
+        "type": "click",
+        "target": "ard.snippet.read"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "code.analogRead",
+        "value": true
+      },
+      "hint": "Click int value = analogRead(A0); above the editor.",
+      "commonMistake": "Using digitalRead for a knob. digitalRead only gives 0 or 1.",
+      "allowedTargets": [
+        "ard.editor"
+      ],
+      "emotion": "curious"
+    },
+    {
+      "id": "print",
+      "title": "Print the reading",
+      "target": "ard.snippet.print",
+      "narration": "Serial.println(value) sends the number to your computer, one per line. A short delay keeps the stream readable.",
+      "ghostAction": {
+        "type": "click",
+        "target": "ard.snippet.print"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "code.serialPrint",
+        "value": true
+      },
+      "hint": "Click Serial.println(value); delay(200); above the editor.",
+      "commonMistake": "Printing before reading. Order matters inside loop().",
+      "allowedTargets": [
+        "ard.editor"
+      ]
+    },
+    {
+      "id": "upload",
+      "title": "Upload and open the Serial Monitor",
+      "target": "ard.upload",
+      "narration": "Click → Upload, then Open the Serial Monitor on the right to see the readings arrive.",
+      "ghostAction": {
+        "type": "click",
+        "target": "ard.upload"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "upload.done",
+            "value": true
+          },
+          {
+            "op": "equals",
+            "field": "code.serialBegin",
+            "value": true
+          },
+          {
+            "op": "equals",
+            "field": "serial.open",
+            "value": true
+          }
+        ]
+      },
+      "hint": "Upload first, then click Open beside Serial Monitor.",
+      "commonMistake": "Opening the monitor at the wrong baud rate and seeing gibberish.",
+      "allowedTargets": [
+        "ard.editor",
+        "ard.verify",
+        "ard.serial.open"
+      ]
+    },
+    {
+      "id": "knob",
+      "title": "Turn the knob",
+      "target": "ard.pot",
+      "narration": "Drag the potentiometer slider. The numbers in the Serial Monitor follow it: that’s your sketch reading the sensor live.",
+      "ghostAction": {
+        "type": "drag",
+        "target": "ard.pot",
+        "path": [
+          {
+            "x": 0.5,
+            "y": 0.5
+          },
+          {
+            "x": 0.9,
+            "y": 0.5
+          }
+        ]
+      },
+      "completion": {
+        "op": "equals",
+        "field": "pot.moved",
+        "value": true
+      },
+      "hint": "Drag the slider under the board left or right.",
+      "commonMistake": "Expecting exact, steady numbers. Real analogue readings wobble a little.",
+      "allowedTargets": [
+        "ard.serial.open"
+      ],
+      "emotion": "celebrating"
+    }
+  ]
+}
