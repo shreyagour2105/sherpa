@@ -1,0 +1,114 @@
+[
+  {
+    "id": "CAD01",
+    "topic": "Navigation",
+    "difficulty": "Easy",
+    "question": "Which camera action rotates the view around the model without changing its size on screen?",
+    "options": {
+      "A": "Pan",
+      "B": "Zoom",
+      "C": "Orbit",
+      "D": "Reset view"
+    },
+    "correct_option": "C",
+    "explanation": "Orbit rotates the camera around the model. Pan slides the view sideways, zoom changes the apparent size, and reset returns to the default view."
+  },
+  {
+    "id": "CAD02",
+    "topic": "Reference planes",
+    "difficulty": "Easy",
+    "question": "You want a flat plate lying on a table, with its largest face pointing up. Which plane is the usual choice for its base sketch?",
+    "options": {
+      "A": "Top plane",
+      "B": "Front plane",
+      "C": "Right plane",
+      "D": "Any plane gives the same result"
+    },
+    "correct_option": "A",
+    "explanation": "The Top plane is horizontal, so a sketch on it extruded upward produces a plate lying flat."
+  },
+  {
+    "id": "CAD03",
+    "topic": "Sketching",
+    "difficulty": "Easy",
+    "question": "What must a 2D profile be before it can be extruded into a solid?",
+    "options": {
+      "A": "Coloured",
+      "B": "Closed",
+      "C": "Mirrored",
+      "D": "Filleted"
+    },
+    "correct_option": "B",
+    "explanation": "Extrusion needs a closed profile so the software knows which region to sweep into a solid."
+  },
+  {
+    "id": "CAD04",
+    "topic": "Dimensions",
+    "difficulty": "Medium",
+    "question": "Why add dimensions to a sketched rectangle instead of relying on how it was dragged?",
+    "options": {
+      "A": "Dimensions make the drawing look nicer",
+      "B": "Dimensions fix exact sizes so the model matches the design intent",
+      "C": "Dimensions are required to change colour",
+      "D": "Dimensions speed up rendering"
+    },
+    "correct_option": "B",
+    "explanation": "Dragged geometry is approximate. Dimensions set exact values, so the part is built to the intended size and updates predictably when edited."
+  },
+  {
+    "id": "CAD05",
+    "topic": "Extrusion",
+    "difficulty": "Easy",
+    "question": "A 60 × 40 mm rectangle is extruded 20 mm. What is the volume of the resulting block?",
+    "options": {
+      "A": "2,400 mm³",
+      "B": "4,800 mm³",
+      "C": "48,000 mm³",
+      "D": "120 mm³"
+    },
+    "correct_option": "C",
+    "explanation": "Volume = 60 × 40 × 20 = 48,000 mm³."
+  },
+  {
+    "id": "CAD06",
+    "topic": "Fillets",
+    "difficulty": "Easy",
+    "question": "What does a fillet do to an edge?",
+    "options": {
+      "A": "Cuts a straight bevel",
+      "B": "Rounds it with a radius",
+      "C": "Extends it",
+      "D": "Hides it from view"
+    },
+    "correct_option": "B",
+    "explanation": "A fillet replaces a sharp edge with a rounded surface of a chosen radius. A straight bevel is a chamfer."
+  },
+  {
+    "id": "CAD07",
+    "topic": "Feature history",
+    "difficulty": "Medium",
+    "question": "In parametric CAD, what happens if you change a sketch dimension that an extrusion depends on?",
+    "options": {
+      "A": "Nothing; features are frozen",
+      "B": "The extrusion updates to follow the new sketch",
+      "C": "The extrusion is deleted",
+      "D": "Only the colour changes"
+    },
+    "correct_option": "B",
+    "explanation": "Features are built in order from earlier ones. Editing a sketch regenerates the features that depend on it."
+  },
+  {
+    "id": "CAD08",
+    "topic": "Design intent",
+    "difficulty": "Medium",
+    "question": "A bracket needs a 3 mm radius on its outer edge for safe handling. When should the fillet usually be added?",
+    "options": {
+      "A": "Before the sketch",
+      "B": "After the main solid exists",
+      "C": "Instead of an extrusion",
+      "D": "It cannot be added to a bracket"
+    },
+    "correct_option": "B",
+    "explanation": "Fillets act on edges of an existing solid, so they come after the extrusions that create those edges."
+  }
+]

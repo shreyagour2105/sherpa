@@ -1,5 +1,11 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+
+/** Axe samples real pixels, so run it after Ecto's ghost cursor has finished fading in. */
+async function axeSettled(page: Page) {
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-testid="ghost-cursor"]')].every((el) => el.getAttribute('data-ghost-state') === 'rest'))
+  return new AxeBuilder({ page }).analyze()
+}
 
 test.describe('Sherpa multi-course simulators', () => {
   test('GitHub Essentials: explores repository with zero a11y violations', async ({ page }) => {
@@ -8,7 +14,7 @@ test.describe('Sherpa multi-course simulators', () => {
 
     await page.goto('/learn/github-explore-repo')
     await expect(page.getByRole('heading', { name: 'Open CONTRIBUTING.md' })).toBeVisible()
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+    expect((await axeSettled(page)).violations).toEqual([])
 
     await page.locator('[data-sherpa-target="github.file.guide"]').click()
     await expect(page.getByRole('heading', { name: 'Inspect src/index.ts' })).toBeVisible()
@@ -23,7 +29,7 @@ test.describe('Sherpa multi-course simulators', () => {
     await expect(page.getByRole('heading', { name: 'Initialize the repository' })).toBeVisible()
     const input = page.locator('[data-sherpa-target="git.terminal.input"]')
     await expect(input).toBeVisible()
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+    expect((await axeSettled(page)).violations).toEqual([])
 
     await input.fill('git init')
     await input.press('Enter')
@@ -47,7 +53,7 @@ test.describe('Sherpa multi-course simulators', () => {
 
     await page.goto('/learn/octave-command-window')
     await expect(page.getByRole('heading', { name: 'Evaluate an arithmetic expression' })).toBeVisible()
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+    expect((await axeSettled(page)).violations).toEqual([])
 
     const input = page.locator('[data-sherpa-target="octave.command.input"]')
     await input.fill('2 + 3 * 4')
@@ -64,7 +70,7 @@ test.describe('Sherpa multi-course simulators', () => {
 
     await page.goto('/learn/de-and-gate')
     await expect(page.getByRole('region', { name: 'Digital Electronics Simulator' })).toBeVisible()
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+    expect((await axeSettled(page)).violations).toEqual([])
 
     await page.getByRole('button', { name: /ask ecto/i }).first().click()
     const input = page.getByLabel('Type a question for Ecto')

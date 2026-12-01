@@ -22,6 +22,8 @@ export function createApiRouter(d: Deps): Router {
         bedrock: d.llm && d.config.llmProvider === 'bedrock' ? 'configured' : 'not_configured',
         elevenlabs: d.voice ? 'configured' : 'not_configured',
       },
+      ai: d.ai.snapshot(Boolean(d.llm)),
+      instance: d.instance,
     }
     res.json(body)
   })

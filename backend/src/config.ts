@@ -13,8 +13,13 @@ export interface ServerConfig {
   integrations: { bedrock: boolean; elevenlabs: boolean }
   /** Which AI provider to use. Bedrock is the production choice; gemini is a temporary, explicit backup. */
   llmProvider: 'bedrock' | 'gemini'
+  /** Explicit ordered provider preference list (e.g. LLM_PROVIDER_ORDER=gemini,bedrock). */
+  providerOrder: ('gemini' | 'bedrock')[]
   gemini: { apiKey?: string; model: string; fallbackModel?: string; configured: boolean }
   bedrock: { region?: string; modelId?: string; timeoutMs: number; maxTokensLesson: number; maxTokensTutor: number }
+  /** Reliability and spending limits shared by every AI provider. */
+  ai: { perCallTimeoutMs: number; tutorBudgetMs: number; maxAttempts: number; perMinute: number; perDay: number; breakerThreshold: number; breakerOpenMs: number }
+  budget: { maxRequestsPerHour: number; maxTokensPerHour: number; maxConcurrentLlm: number }
   elevenlabs: { apiKey?: string; voiceId?: string; ttsModel: string; sttModel: string; timeoutMs: number }
   github: { token?: string; tourEnabled: boolean }
   /** Directory holding content/ (lessons, sources, audio). */
@@ -38,6 +43,14 @@ const bool = (v: string | undefined) => v === 'true' || v === '1'
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   const port = Number.parseInt(env.PORT ?? '8787', 10)
   const voiceId = value(env.ELEVENLABS_VOICE_ID)
+  const llmProvider: 'bedrock' | 'gemini' = env.LLM_PROVIDER?.trim().toLowerCase() === 'gemini' ? 'gemini' : 'bedrock'
+  const rawOrder = value(env.LLM_PROVIDER_ORDER)
+  const providerOrder = rawOrder
+    ? rawOrder
+        .split(',')
+        .map((p) => p.trim().toLowerCase())
+        .filter((p): p is 'gemini' | 'bedrock' => p === 'gemini' || p === 'bedrock')
+    : [llmProvider]
   return {
     port: Number.isFinite(port) && port >= 0 ? port : 8787,
     corsOrigins: (env.CORS_ORIGINS ?? 'http://localhost:5173')
@@ -51,12 +64,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
       bedrock: present(env.AWS_REGION) && present(env.BEDROCK_MODEL_ID),
       elevenlabs: present(env.ELEVENLABS_API_KEY) && voiceId !== undefined,
     },
-    llmProvider: env.LLM_PROVIDER?.trim().toLowerCase() === 'gemini' ? 'gemini' : 'bedrock',
+    llmProvider,
+    providerOrder: providerOrder.length > 0 ? providerOrder : [llmProvider],
     gemini: {
       apiKey: value(env.GEMINI_API_KEY),
-      model: value(env.GEMINI_MODEL) ?? 'gemini-3.7-flash',
+      model: value(env.GEMINI_MODEL) ?? 'gemini-3.1-flash-lite',
       fallbackModel: value(env.GEMINI_FALLBACK_MODEL),
-      configured: env.LLM_PROVIDER?.trim().toLowerCase() === 'gemini' && present(env.GEMINI_API_KEY),
+      configured: (llmProvider === 'gemini' || (rawOrder?.toLowerCase().includes('gemini') ?? false)) && present(env.GEMINI_API_KEY),
     },
     bedrock: {
       region: value(env.AWS_REGION),
@@ -64,6 +78,21 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
       timeoutMs: int(env.BEDROCK_TIMEOUT_MS, 18_000, 1_000, 60_000),
       maxTokensLesson: int(env.BEDROCK_MAX_TOKENS_LESSON, 3_000, 256, 8_000),
       maxTokensTutor: int(env.BEDROCK_MAX_TOKENS_TUTOR, 500, 64, 2_000),
+    },
+    ai: {
+      perCallTimeoutMs: int(env.AI_CALL_TIMEOUT_MS, 12_000, 1_000, 60_000),
+      // Must stay below API_LIMITS.requestTimeoutMs (20 s) so a slow provider ends in a labelled fallback, not an HTTP 504.
+      tutorBudgetMs: int(env.AI_TUTOR_BUDGET_MS, 16_500, 2_000, 18_000),
+      maxAttempts: int(env.AI_MAX_ATTEMPTS, 3, 1, 5),
+      perMinute: int(env.AI_REQUESTS_PER_MINUTE, 60, 1, 10_000),
+      perDay: int(env.AI_DAILY_REQUEST_LIMIT, 2_000, 1, 1_000_000),
+      breakerThreshold: int(env.AI_BREAKER_THRESHOLD, 4, 1, 50),
+      breakerOpenMs: int(env.AI_BREAKER_OPEN_MS, 30_000, 1_000, 600_000),
+    },
+    budget: {
+      maxRequestsPerHour: int(env.LLM_MAX_REQUESTS_PER_HOUR, 600, 10, 100_000),
+      maxTokensPerHour: int(env.LLM_MAX_TOKENS_PER_HOUR, 500_000, 1_000, 50_000_000),
+      maxConcurrentLlm: int(env.LLM_MAX_CONCURRENT, 8, 1, 64),
     },
     elevenlabs: {
       apiKey: value(env.ELEVENLABS_API_KEY),

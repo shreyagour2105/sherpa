@@ -32,15 +32,15 @@ function Panel({ course }: { course: Course }) {
   return (
     <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr]">
       <div>
-        <p className="text-sm text-[#252923]/75">
+        <p className="text-sm text-[var(--ink)]/75">
           {course.lessonIds.length} interactive lessons{minutes ? ` · about ${minutes} minutes` : ''} · {course.difficulty}
         </p>
         <h3 className="mt-2 font-serif text-3xl tracking-tight">{course.title}</h3>
-        <p className="mt-3 leading-relaxed text-[#252923]/80">{course.description}</p>
-        <ul className="mt-5 space-y-1.5 text-[#252923]/85">
+        <p className="mt-3 leading-relaxed text-[var(--ink)]/80">{course.description}</p>
+        <ul className="mt-5 space-y-1.5 text-[var(--ink)]/85">
           {course.objectives.slice(0, 4).map((o) => (
             <li key={o} className="flex gap-2">
-              <span aria-hidden="true" className="text-[#56764B]">
+              <span aria-hidden="true" className="text-[var(--accent)]">
                 —
               </span>
               {o}
@@ -50,7 +50,7 @@ function Panel({ course }: { course: Course }) {
         <div className="mt-7 flex flex-wrap items-center gap-3">
           <Link
             to={`/learn/${course.lessonIds[0]}`}
-            className="rounded-md bg-[#252923] px-4 py-2.5 font-medium text-[#F4F2EC] hover:bg-[#3a3f37] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#56764B]"
+            className="rounded-md bg-[var(--ink)] px-4 py-2.5 font-medium text-[var(--paper)] hover:bg-[var(--ink-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
           >
             Start the {TOOL_NAME[course.id] ?? course.title} course
           </Link>
@@ -60,10 +60,10 @@ function Panel({ course }: { course: Course }) {
         </div>
       </div>
       {media ? (
-        <figure className="overflow-hidden rounded-xl border border-[#252923]/15 bg-white shadow-[0_24px_60px_-34px_rgba(37,41,35,0.5)]">
+        <figure className="overflow-hidden rounded-xl border border-[var(--ink)]/15 bg-[var(--surface)] shadow-[0_24px_60px_-34px_rgba(37,41,35,0.5)]">
           <video
             key={media.video}
-            className="block aspect-[16/10] w-full bg-[#F4F2EC] object-cover"
+            className="block aspect-[16/10] w-full bg-[var(--paper)] object-cover"
             src={asset(media.video)}
             poster={asset(media.poster)}
             autoPlay={!reduceMotion}
@@ -73,13 +73,13 @@ function Panel({ course }: { course: Course }) {
             controls={Boolean(reduceMotion)}
             aria-label={media.label}
           />
-          <figcaption className="border-t border-[#252923]/10 px-4 py-2.5 text-xs text-[#252923]/75">Recorded from the working lesson.</figcaption>
+          <figcaption className="border-t border-[var(--ink)]/10 px-4 py-2.5 text-xs text-[var(--ink)]/75">Recorded from the working lesson.</figcaption>
         </figure>
       ) : (
-        <ol className="space-y-2 rounded-xl border border-[#252923]/15 bg-white p-5 text-sm">
+        <ol className="space-y-2 rounded-xl border border-[var(--ink)]/15 bg-[var(--surface)] p-5 text-sm">
           {course.modules.map((m) => (
             <li key={m.title}>
-              <span className="font-medium">{m.title}</span> — <span className="text-[#252923]/75">{m.summary}</span>
+              <span className="font-medium">{m.title}</span> — <span className="text-[var(--ink)]/75">{m.summary}</span>
             </li>
           ))}
         </ol>
@@ -114,7 +114,7 @@ export function CourseShowcase() {
 
   return (
     <div>
-      <div role="tablist" aria-label="Interactive courses" onKeyDown={onKeyDown} className="inline-flex flex-wrap gap-1 rounded-full border border-[#252923]/15 bg-[#F4F2EC] p-1">
+      <div role="tablist" aria-label="Interactive courses" onKeyDown={onKeyDown} className="inline-flex flex-wrap gap-1 rounded-full border border-[var(--ink)]/15 bg-[var(--paper)] p-1">
         {interactive.map((c, i) => (
           <button
             key={c.id}
@@ -129,8 +129,8 @@ export function CourseShowcase() {
             tabIndex={i === active ? 0 : -1}
             onClick={() => setActive(i)}
             className={[
-              'cursor-pointer rounded-full px-4 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#56764B]',
-              i === active ? 'bg-[#252923] font-medium text-[#F4F2EC]' : 'text-[#252923]/80 hover:text-[#252923]',
+              'cursor-pointer rounded-full px-4 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]',
+              i === active ? 'bg-[var(--ink)] font-medium text-[var(--paper)]' : 'text-[var(--ink)]/80 hover:text-[var(--ink)]',
             ].join(' ')}
           >
             {TOOL_NAME[c.id] ?? c.title}
@@ -143,18 +143,18 @@ export function CourseShowcase() {
       </div>
 
       {upcoming.length > 0 && (
-        <p className="mt-12 border-t border-[#252923]/10 pt-6 text-sm leading-relaxed text-[#252923]/75">
-          <span className="font-medium text-[#252923]">Next up: </span>
+        <p className="mt-12 border-t border-[var(--ink)]/10 pt-6 text-sm leading-relaxed text-[var(--ink)]/75">
+          <span className="font-medium text-[var(--ink)]">Next up: </span>
           {upcoming.slice(0, 6).map((c, i) => (
             <span key={c.id}>
-              <Link to={`/courses/${c.id}`} className="underline-offset-4 hover:text-[#3f5a37] hover:underline">
+              <Link to={`/courses/${c.id}`} className="underline-offset-4 hover:text-[var(--accent-strong)] hover:underline">
                 {c.title}
               </Link>
               {i < Math.min(upcoming.length, 6) - 1 ? ', ' : ''}
             </span>
           ))}
           {upcoming.length > 6 ? ` and ${upcoming.length - 6} more.` : '.'}{' '}
-          <Link to="/courses" className="font-medium text-[#3f5a37] underline-offset-4 hover:underline">
+          <Link to="/courses" className="font-medium text-[var(--accent-strong)] underline-offset-4 hover:underline">
             Browse all {COURSES.length} courses →
           </Link>
         </p>

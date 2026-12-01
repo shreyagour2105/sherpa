@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { SiteFooter, SiteHeader } from '../components/SiteHeader'
+import { useSearchParams } from 'react-router-dom'
+import { AppShell } from '../components/AppShell'
 import { CourseCard } from '../features/catalogue/CourseCard'
 import { CATEGORIES, COURSES, STATUS_LABEL, type CourseCategory, type CourseStatus } from '../features/catalogue/courses'
 
@@ -7,12 +8,13 @@ const STATUSES: CourseStatus[] = ['available', 'in_development', 'upcoming']
 
 const chip = (active: boolean) =>
   [
-    'cursor-pointer rounded-full border px-3 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#56764B]',
-    active ? 'border-[#252923] bg-[#252923] text-[#F4F2EC]' : 'border-[#252923]/20 bg-white hover:border-[#252923]/50',
+    'cursor-pointer rounded-full border px-3 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]',
+    active ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]' : 'border-[var(--ink)]/20 bg-[var(--surface)] hover:border-[var(--ink)]/50',
   ].join(' ')
 
 export function CataloguePage() {
-  const [query, setQuery] = useState('')
+  const [params] = useSearchParams()
+  const [query, setQuery] = useState(() => params.get('q') ?? '')
   const [category, setCategory] = useState<CourseCategory | 'all'>('all')
   const [status, setStatus] = useState<CourseStatus | 'all'>('all')
 
@@ -33,11 +35,9 @@ export function CataloguePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F2EC] text-[#252923]">
-      <SiteHeader />
-      <main className="mx-auto max-w-6xl px-6 pb-20 pt-6">
+    <AppShell>
         <h1 className="font-serif text-4xl tracking-tight sm:text-5xl">Explore courses</h1>
-        <p className="mt-3 max-w-2xl text-[#252923]/75">
+        <p className="mt-3 max-w-2xl text-[var(--ink)]/75">
           3D CAD is fully interactive today. The other courses show their syllabus and open resources while their simulators are
           built.
         </p>
@@ -53,7 +53,7 @@ export function CataloguePage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search courses, e.g. “pointers” or “branch”"
-              className="w-full max-w-md rounded-md border border-[#252923]/20 bg-white px-3 py-2 text-sm outline-none focus-visible:border-[#56764B] focus-visible:ring-2 focus-visible:ring-[#56764B]/30"
+              className="w-full max-w-md rounded-md border border-[var(--ink)]/20 bg-[var(--surface)] px-3 py-2 text-sm outline-none focus-visible:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]/30"
             />
           </div>
           <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-2">
@@ -78,7 +78,7 @@ export function CataloguePage() {
           </div>
         </div>
 
-        <p className="mt-6 text-sm text-[#252923]/70" aria-live="polite">
+        <p className="mt-6 text-sm text-[var(--ink)]/70" aria-live="polite">
           {visible.length === COURSES.length ? `${COURSES.length} courses` : `${visible.length} of ${COURSES.length} courses`}
         </p>
 
@@ -91,15 +91,13 @@ export function CataloguePage() {
             ))}
           </ul>
         ) : (
-          <div className="mt-3 rounded-lg border border-dashed border-[#252923]/25 p-10 text-center">
+          <div className="mt-3 rounded-lg border border-dashed border-[var(--ink)]/25 p-10 text-center">
             <p className="font-medium">No courses match those filters.</p>
-            <button type="button" onClick={clear} className="mt-3 cursor-pointer text-sm font-medium text-[#3f5a37] underline underline-offset-4">
+            <button type="button" onClick={clear} className="mt-3 cursor-pointer text-sm font-medium text-[var(--accent-strong)] underline underline-offset-4">
               Clear search and filters
             </button>
           </div>
         )}
-      </main>
-      <SiteFooter />
-    </div>
+      </AppShell>
   )
 }

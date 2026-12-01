@@ -25,16 +25,11 @@ import {
   type LessonEngineState,
 } from '../../engine/lessonEngine'
 import { loadLessonProgress } from '../../engine/progressStorage'
-import type { SimulatorAdapter } from '../../engine/simulatorAdapter'
-import { cadAdapter } from '../../simulators/cad/cadAdapter'
 import { CadSimulator } from '../../simulators/cad/CadSimulator'
-import { deAdapter, type DeState } from '../../simulators/digital-electronics/deAdapter'
+import { type DeState } from '../../simulators/digital-electronics/deAdapter'
 import { DigitalElectronicsSimulator } from '../../simulators/digital-electronics/DigitalElectronicsSimulator'
-import { gitAdapter } from '../../simulators/git/gitAdapter'
 import { GitWorkspace } from '../../simulators/git/GitWorkspace'
-import { githubAdapter } from '../../simulators/github/githubAdapter'
 import { GithubWorkspace } from '../../simulators/github/GithubWorkspace'
-import { octaveAdapter } from '../../simulators/octave/octaveAdapter'
 import { OctaveWorkspace } from '../../simulators/octave/OctaveWorkspace'
 import { getHint } from '../../services/api'
 import { courseForLesson } from '../catalogue/courses'
@@ -48,6 +43,9 @@ import { CompletionPanel } from './CompletionPanel'
 import { ConfirmDialog } from './ConfirmDialog'
 import { LessonRail } from './LessonRail'
 import { ToolSwitcher } from './ToolSwitcher'
+import { adapterForTool, type AnySimAction } from './simulatorAdapters'
+import { ThemeToggle } from '../theme/ThemeToggle'
+import { CourseContentsMenu } from '../learning/CourseContentsMenu'
 
 const INACTIVITY_HINT_MS = 15_000
 const VOICE_KEY = 'sherpa.voice'
@@ -71,6 +69,15 @@ interface HintState {
 export interface LessonPlayerProps {
   lesson: Lesson
   generated?: { source: 'live' | 'fallback'; model?: string }
+  /**
+   * 'lab': independent mode for challenge labs and final projects. The step list becomes a task
+   * list, there are no automatic demonstrations, and Hint escalates: a nudge, then the clue,
+   * then a demonstration.
+   */
+  mode?: 'guided' | 'lab'
+  /** The reviewed lesson a lab is built from, for course navigation. Defaults to lesson.id. */
+  baseLessonId?: string
+  labKind?: 'lab' | 'project'
 }
 
 function resolveActiveTarget(stepId: string, defaultTarget: string, sim: AnySimState): string {
@@ -93,24 +100,9 @@ function resolveActiveTarget(stepId: string, defaultTarget: string, sim: AnySimS
   return defaultTarget
 }
 
-type AnySimAction = CadAction | GithubAction | GitAction | OctaveAction | DeAction
 
-function adapterForTool(tool: Lesson['tool']): SimulatorAdapter<AnySimState, AnySimAction> {
-  switch (tool) {
-    case 'onshape-sim':
-      return cadAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
-    case 'github-sim':
-      return githubAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
-    case 'git-sim':
-      return gitAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
-    case 'octave-sim':
-      return octaveAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
-    case 'digital-electronics-sim':
-      return deAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
-  }
-}
-
-export function LessonPlayer({ lesson, generated }: LessonPlayerProps) {
+export function LessonPlayer({ lesson, generated, mode = 'guided', baseLessonId, labKind = 'lab' }: LessonPlayerProps) {
+  const isLab = mode === 'lab'
   const adapter = adapterForTool(lesson.tool)
   const [engine, setEngine] = useState<LessonEngineState<AnySimState>>(() => createLessonEngine(lesson, adapter))
   const [voiceOn, setVoiceOn] = useState(readVoicePref)
@@ -118,6 +110,7 @@ export function LessonPlayer({ lesson, generated }: LessonPlayerProps) {
   const [confirmReset, setConfirmReset] = useState(false)
   const [hint, setHint] = useState<HintState | null>(null)
   const [hintLoading, setHintLoading] = useState(false)
+  const [labHintLevel, setLabHintLevel] = useState<{ key: string; level: number }>({ key: '', level: 0 })
   const [completedBefore] = useState(() => loadLessonProgress(lesson.id)?.status === 'completed')
   const [initialGhostVersion] = useState(() => engine.ghostDemoVersion)
   const engineRef = useRef(engine)
@@ -130,7 +123,7 @@ export function LessonPlayer({ lesson, generated }: LessonPlayerProps) {
   const activeTargetId = resolveActiveTarget(step.id, step.target, engine.simState)
   const stepKey = `${lesson.id}:${engine.stepIndex}`
   const playKey = `${stepKey}:${engine.ghostDemoVersion}`
-  const course = courseForLesson(lesson.id)
+  const course = courseForLesson(baseLessonId ?? lesson.id)
   const inProgress = engine.status === 'in_progress'
   const visibleHint = hint && hint.key === stepKey ? hint : null
   const feedback = inProgress ? (engine.mistakeFeedback ?? engine.lastValidationFailure) : null
@@ -141,6 +134,22 @@ export function LessonPlayer({ lesson, generated }: LessonPlayerProps) {
     async (reason: 'requested' | 'inactivity') => {
       const key = `${engineRef.current.lesson.id}:${engineRef.current.stepIndex}`
       const fallback = currentStep(engineRef.current).hint
+      if (isLab) {
+        // Progressive hints: nudge → clue → demonstration. Never automatic in a lab.
+        if (reason !== 'requested') return
+        const st = currentStep(engineRef.current)
+        const level = (labHintLevel.key === key ? labHintLevel.level : 0) + 1
+        setLabHintLevel({ key, level })
+        if (level === 1) {
+          setHint({ key, text: `Nudge (1 of 3): focus on “${st.title}”.${st.commonMistake ? ` A common slip here: ${st.commonMistake}` : ''}`, source: 'lesson' })
+        } else if (level === 2) {
+          setHint({ key, text: `Clue (2 of 3): ${st.hint}`, source: 'lesson' })
+        } else {
+          setHint({ key, text: `Demonstration (3 of 3): watch, then try it yourself. ${st.hint}`, source: 'lesson' })
+          setEngine((prev) => triggerGhostReplay(showStepHint(prev)))
+        }
+        return
+      }
       setHintLoading(reason === 'requested')
       setEngine((prev) => showStepHint(prev))
       try {
@@ -152,10 +161,10 @@ export function LessonPlayer({ lesson, generated }: LessonPlayerProps) {
         setHintLoading(false)
       }
     },
-    [getContext],
+    [getContext, isLab, labHintLevel],
   )
 
-  const isPractical = PRACTICAL_LESSONS.has(lesson.id)
+  const isPractical = isLab || PRACTICAL_LESSONS.has(lesson.id)
 
   useEffect(() => {
     if (isPractical || !inProgress || visibleHint || tutorPhase !== 'idle') return
@@ -181,7 +190,7 @@ export function LessonPlayer({ lesson, generated }: LessonPlayerProps) {
     setConfirmReset(false)
   }
 
-  const lessonIds = course?.lessonIds ?? []
+  const lessonIds = isLab ? [] : (course?.lessonIds ?? [])
   const nextId = lessonIds[lessonIds.indexOf(lesson.id) + 1]
   const nextLookup = nextId ? findLesson(nextId) : null
   const nextLesson = nextLookup && nextLookup.kind !== 'missing' ? { id: nextId, title: nextLookup.lesson.title } : null
@@ -193,33 +202,38 @@ export function LessonPlayer({ lesson, generated }: LessonPlayerProps) {
   const highlighted = inProgress ? activeTargetId : null
 
   return (
-    <div className="flex h-[calc(100dvh-var(--preview-banner,0px))] min-h-[560px] flex-col bg-[#F4F2EC] text-[#252923]">
-      <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-[#252923]/10 bg-white px-4">
+    <div className="flex h-[calc(100dvh-var(--preview-banner,0px))] min-h-[560px] flex-col bg-[var(--paper)] text-[var(--ink)]">
+      <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-[var(--ink)]/10 bg-[var(--surface)] px-4">
         <div className="flex min-w-0 items-center gap-2 text-sm">
-          <Link to="/" className="font-serif text-lg leading-none tracking-tight hover:text-[#56764B]">
+          <Link to="/" className="font-serif text-lg leading-none tracking-tight hover:text-[var(--accent)]">
             Sherpa
           </Link>
-          <span aria-hidden="true" className="text-[#252923]/30">
+          <span aria-hidden="true" className="text-[var(--ink)]/30">
             /
           </span>
           {course ? (
-            <Link to={`/courses/${course.id}`} className="truncate text-[#252923]/70 hover:text-[#56764B]">
+            <Link to={`/courses/${course.id}`} className="truncate text-[var(--ink)]/70 hover:text-[var(--accent)]">
               {course.title}
             </Link>
           ) : (
-            <Link to="/generate" className="truncate text-[#252923]/70 hover:text-[#56764B]">
+            <Link to="/generate" className="truncate text-[var(--ink)]/70 hover:text-[var(--accent)]">
               Generated lessons
             </Link>
           )}
-          <span aria-hidden="true" className="text-[#252923]/30">
+          <span aria-hidden="true" className="text-[var(--ink)]/30">
             /
           </span>
           <h1 className="truncate font-medium">{lesson.title}</h1>
+          {isLab && (
+            <span className="shrink-0 rounded bg-[var(--warn-bg)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--warn-ink)]">
+              {labKind === 'project' ? 'Final project' : 'Challenge lab'}
+            </span>
+          )}
           {generated && (
             <span
               className={[
                 'shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium',
-                generated.source === 'live' ? 'bg-[#CEDCC5] text-[#252923]' : 'bg-[#f3e6c8] text-[#5c4413]',
+                generated.source === 'live' ? 'bg-[var(--sage)] text-[var(--ink)]' : 'bg-[var(--warn-bg)] text-[var(--warn-ink)]',
               ].join(' ')}
             >
               {generated.source === 'live' ? 'Generated live by AI' : 'Offline fallback lesson'}
@@ -227,17 +241,19 @@ export function LessonPlayer({ lesson, generated }: LessonPlayerProps) {
           )}
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          {course && <CourseContentsMenu course={course} currentId={lesson.id} />}
           <ToolSwitcher current={lesson.tool} />
+          <ThemeToggle className="h-7 w-7" />
           <button
             type="button"
             onClick={() => setConfirmReset(true)}
-            className="cursor-pointer rounded-md border border-[#252923]/15 px-2.5 py-1 text-xs font-medium hover:bg-[#F4F2EC]"
+            className="cursor-pointer rounded-md border border-[var(--ink)]/15 px-2.5 py-1 text-xs font-medium hover:bg-[var(--paper)]"
           >
             Reset lesson
           </button>
           <Link
             to={course ? `/courses/${course.id}` : '/courses'}
-            className="rounded-md px-2.5 py-1 text-xs font-medium text-[#252923]/80 hover:bg-[#F4F2EC]"
+            className="rounded-md px-2.5 py-1 text-xs font-medium text-[var(--ink)]/80 hover:bg-[var(--paper)]"
           >
             Exit
           </Link>
@@ -258,11 +274,11 @@ export function LessonPlayer({ lesson, generated }: LessonPlayerProps) {
         />
         <div className="flex min-w-0 flex-1 flex-col">
           {completedBefore && inProgress && engine.stepIndex === 0 && (
-            <p className="border-b border-[#252923]/10 bg-[#CEDCC5]/30 px-4 py-1.5 text-xs text-[#252923]/80">
+            <p className="border-b border-[var(--ink)]/10 bg-[var(--sage)]/30 px-4 py-1.5 text-xs text-[var(--ink)]/80">
               You completed this lesson before. This is a fresh practice run.
             </p>
           )}
-          <main className="flex min-h-0 flex-1 flex-col p-2">
+          <main className="sim-surface flex min-h-0 flex-1 flex-col p-2">
             {lesson.tool === 'onshape-sim' && (
               <CadSimulator
                 state={engine.simState as CadState}
@@ -328,6 +344,7 @@ export function LessonPlayer({ lesson, generated }: LessonPlayerProps) {
             <CompletionPanel
               lesson={lesson}
               summary={completionSummary(lesson, engine.simState)}
+              {...(isLab ? { note: 'Completed without step-by-step guidance. It’s saved in My learning with its badge.' } : {})}
               nextLesson={nextLesson}
               courseHref={course ? `/courses/${course.id}` : null}
               onPracticeAgain={doReset}

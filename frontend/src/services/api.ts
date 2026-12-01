@@ -15,6 +15,7 @@ import {
   type TutorAnswer,
   type TutorContext,
   type TutorHintResponse,
+  type TutorTurn,
 } from '@sherpa/shared'
 import type { z } from 'zod'
 import { offlineAnswer, offlineHint, offlineLesson } from './offline'
@@ -93,12 +94,23 @@ export async function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
 const unreachable = (err: unknown) => err instanceof ApiClientError && err.code === 'UNREACHABLE'
 
 /** When the server can't be reached, answer from the same reviewed content the backend uses offline. */
-export async function askTutor(question: string, context: TutorContext, signal?: AbortSignal): Promise<TutorAnswer> {
+export interface AskOptions {
+  /** Recent conversation, oldest first; trimmed to the API limits here. */
+  history?: TutorTurn[]
+  detail?: 'brief' | 'detailed'
+}
+
+export async function askTutor(question: string, context: TutorContext, signal?: AbortSignal, options: AskOptions = {}): Promise<TutorAnswer> {
   const trimmed = question.trim().slice(0, API_LIMITS.questionChars)
+  const history = (options.history ?? [])
+    .filter((t) => t.text.trim())
+    .slice(-API_LIMITS.historyTurns)
+    .map((t) => ({ role: t.role, text: t.text.trim().slice(0, API_LIMITS.historyChars) }))
+  const body = { question: trimmed, context, ...(history.length ? { history } : {}), ...(options.detail ? { detail: options.detail } : {}) }
   try {
-    return await postJson(API_ROUTES.tutorAsk.path, { question: trimmed, context }, TutorAnswerSchema, API_LIMITS.requestTimeoutMs, signal)
+    return await postJson(API_ROUTES.tutorAsk.path, body, TutorAnswerSchema, API_LIMITS.requestTimeoutMs, signal)
   } catch (err) {
-    if (unreachable(err)) return offlineAnswer(trimmed, context)
+    if (unreachable(err)) return offlineAnswer(trimmed, context, history)
     throw err
   }
 }

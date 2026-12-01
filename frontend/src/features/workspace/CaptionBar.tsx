@@ -73,18 +73,18 @@ export function CaptionBar(props: CaptionBarProps) {
   })
 
   return (
-    <section aria-label="Narration" data-sherpa-reveal="narration" className="flex items-start gap-3 border-t border-[#252923]/10 bg-white py-3 pl-4 pr-4 md:pr-44">
+    <section aria-label="Narration" data-sherpa-reveal="narration" className="flex items-start gap-3 border-t border-[var(--ink)]/10 bg-[var(--surface)] py-3 pl-4 pr-4 md:pr-44">
       <div className="flex w-14 shrink-0 flex-col items-center">
         <Ecto size={48} mood={mood} mouth={speaking ? player.level : 0} />
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-x-2">
-          <span className="text-[11px] font-medium uppercase tracking-wider text-[#56764B]">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--accent)]">
             Step {props.stepNumber} of {props.stepCount}
           </span>
-          <h2 className="text-sm font-semibold text-[#252923]">{step.title}</h2>
+          <h2 className="text-sm font-semibold text-[var(--ink)]">{step.title}</h2>
         </div>
-        <p className="mt-1 max-w-3xl text-sm leading-relaxed text-[#252923]/85">{step.narration}</p>
+        <p className="mt-1 max-w-3xl text-sm leading-relaxed text-[var(--ink)]/85">{step.narration}</p>
         {feedback && (
           <p role="alert" className="mt-2 max-w-3xl rounded border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs text-red-800">
             <strong className="font-semibold">Not quite: </strong>
@@ -92,11 +92,11 @@ export function CaptionBar(props: CaptionBarProps) {
           </p>
         )}
         {hint && hint.text !== feedback && (
-          <p className="mt-2 max-w-3xl rounded border border-[#56764B]/40 bg-[#CEDCC5]/40 px-2.5 py-1.5 text-xs text-[#252923]">
+          <p className="mt-2 max-w-3xl rounded border border-[var(--accent)]/40 bg-[var(--sage)]/40 px-2.5 py-1.5 text-xs text-[var(--ink)]">
             <strong className="font-semibold">Hint: </strong>
             {hint.text}
-            {hint.source === 'live' && <span className="ml-2 text-[10px] text-[#252923]/75">Live AI hint</span>}
-            {hint.source === 'fallback' && <span className="ml-2 text-[10px] text-[#252923]/75">Reviewed hint</span>}
+            {hint.source === 'live' && <span className="ml-2 text-[10px] text-[var(--ink)]/75">Live AI hint</span>}
+            {hint.source === 'fallback' && <span className="ml-2 text-[10px] text-[var(--ink)]/75">Reviewed hint</span>}
           </p>
         )}
       </div>
@@ -106,14 +106,14 @@ export function CaptionBar(props: CaptionBarProps) {
             type="button"
             onClick={props.onRestartStep}
             title="Undo what you did in this step and try it again"
-            className="cursor-pointer rounded-md border border-[#252923]/15 bg-white px-3 py-1.5 text-xs font-medium hover:bg-[#F4F2EC]"
+            className="cursor-pointer rounded-md border border-[var(--ink)]/15 bg-[var(--surface)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--paper)]"
           >
             Restart step
           </button>
           <button
             type="button"
             onClick={props.onReplay}
-            className="cursor-pointer rounded-md border border-[#252923]/15 bg-white px-3 py-1.5 text-xs font-medium hover:bg-[#F4F2EC]"
+            className="cursor-pointer rounded-md border border-[var(--ink)]/15 bg-[var(--surface)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--paper)]"
           >
             Replay
           </button>
@@ -121,7 +121,7 @@ export function CaptionBar(props: CaptionBarProps) {
             type="button"
             onClick={props.onHint}
             disabled={props.hintLoading}
-            className="cursor-pointer rounded-md border border-[#56764B]/40 bg-[#CEDCC5]/40 px-3 py-1.5 text-xs font-medium hover:bg-[#CEDCC5]/70 disabled:cursor-wait disabled:opacity-60"
+            className="cursor-pointer rounded-md border border-[var(--accent)]/40 bg-[var(--sage)]/40 px-3 py-1.5 text-xs font-medium hover:bg-[var(--sage)]/70 disabled:cursor-wait disabled:opacity-60"
           >
             {props.hintLoading ? 'Getting hint…' : 'Hint'}
           </button>
@@ -129,12 +129,12 @@ export function CaptionBar(props: CaptionBarProps) {
             type="button"
             aria-pressed={voiceOn}
             onClick={props.onToggleVoice}
-            className="cursor-pointer rounded-md border border-[#252923]/15 bg-white px-3 py-1.5 text-xs font-medium hover:bg-[#F4F2EC]"
+            className="cursor-pointer rounded-md border border-[var(--ink)]/15 bg-[var(--surface)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--paper)]"
           >
             {voiceOn ? 'Voice on' : 'Voice off'}
           </button>
         </div>
-        <span className="text-[10px] text-[#252923]/75">{narrationLabel(narration.status, narration.source)}</span>
+        <span className="text-[10px] text-[var(--ink)]/75">{narrationLabel(narration.status, narration.source)}</span>
       </div>
     </section>
   )

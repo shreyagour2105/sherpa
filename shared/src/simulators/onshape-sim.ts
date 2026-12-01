@@ -11,8 +11,8 @@ export const CAD_PLANES = ['top', 'front', 'right'] as const
 export const CadPlaneSchema = z.enum(CAD_PLANES)
 export type CadPlane = z.infer<typeof CadPlaneSchema>
 
-export const CAD_MODES = ['part', 'sketch', 'extrude', 'fillet'] as const
-export const CAD_TOOLS = ['select', 'sketch', 'rectangle', 'extrude', 'fillet'] as const
+export const CAD_MODES = ['part', 'sketch', 'extrude', 'fillet', 'hole'] as const
+export const CAD_TOOLS = ['select', 'sketch', 'rectangle', 'extrude', 'fillet', 'hole'] as const
 export const CadToolSchema = z.enum(CAD_TOOLS)
 export type CadTool = z.infer<typeof CadToolSchema>
 
@@ -27,6 +27,8 @@ export const CAD_LIMITS = {
   filletRadius: { min: 0.5, max: 50 },
   /** Drawing area half-extent on any sketch plane. */
   sketchExtent: 250,
+  /** Circle sketched on the top face and cut through the solid. */
+  hole: { diameter: { min: 1, max: 100 }, depth: { min: 0.5, max: 500 }, maxCount: 6, edgeMargin: 1, spacing: 1 },
 } as const
 
 const mm = z.number().finite()
@@ -46,14 +48,23 @@ export const CadExtrudeFeatureSchema = z
 export const CadFilletFeatureSchema = z
   .object({ id: z.string().max(32), type: z.literal('fillet'), name: z.string().max(40), edgeId: CadEdgeIdSchema, radius: mm.positive() })
   .strict()
+/**
+ * A circle sketched on the top face of the solid and removed with Extrude Cut. (x, y) is the circle centre
+ * in the sketch plane's coordinates; `through` cuts the whole thickness, otherwise `depth` is the blind depth.
+ */
+export const CadHoleFeatureSchema = z
+  .object({ id: z.string().max(32), type: z.literal('hole'), name: z.string().max(40), x: mm, y: mm, diameter: mm.positive(), through: z.boolean(), depth: mm.positive() })
+  .strict()
 export const CadFeatureSchema = z.discriminatedUnion('type', [
   CadSketchFeatureSchema,
   CadExtrudeFeatureSchema,
   CadFilletFeatureSchema,
+  CadHoleFeatureSchema,
 ])
 export type CadSketchFeature = z.infer<typeof CadSketchFeatureSchema>
 export type CadExtrudeFeature = z.infer<typeof CadExtrudeFeatureSchema>
 export type CadFilletFeature = z.infer<typeof CadFilletFeatureSchema>
+export type CadHoleFeature = z.infer<typeof CadHoleFeatureSchema>
 export type CadFeature = z.infer<typeof CadFeatureSchema>
 
 export const CadSelectionSchema = z.union([
@@ -90,7 +101,11 @@ export const CadStateSchema = z
     extrudeDraft: z.object({ profileId: z.string().max(32).nullable(), depth: mm.positive() }).strict().nullable(),
     /** Fillet dialog draft (mode === 'fillet'). */
     filletDraft: z.object({ edgeId: CadEdgeIdSchema.nullable(), radius: mm.positive() }).strict().nullable(),
-    features: z.array(CadFeatureSchema).max(8),
+    /** Hole dialog draft (mode === 'hole'). */
+    holeDraft: z.object({ x: mm, y: mm, diameter: mm.positive(), through: z.boolean(), depth: mm.positive() }).strict().nullable().default(null),
+    /** Holes removed with Undo, newest last, available to Redo until a new hole is made. */
+    redoHoles: z.array(CadHoleFeatureSchema).max(6).default([]),
+    features: z.array(CadFeatureSchema).max(12),
     selection: CadSelectionSchema,
     camera: z
       .object({
@@ -139,6 +154,17 @@ export const CAD_TARGET_IDS = {
   propsFilletRadius: 'cad.props.fillet-radius',
   propsFilletConfirm: 'cad.props.fillet-confirm',
   propsFilletCancel: 'cad.props.fillet-cancel',
+  toolbarHole: 'cad.toolbar.hole',
+  toolbarUndo: 'cad.toolbar.undo',
+  toolbarRedo: 'cad.toolbar.redo',
+  treeHole: 'cad.tree.hole',
+  propsHoleX: 'cad.props.hole-x',
+  propsHoleY: 'cad.props.hole-y',
+  propsHoleDiameter: 'cad.props.hole-diameter',
+  propsHoleDepth: 'cad.props.hole-depth',
+  propsHoleThrough: 'cad.props.hole-through',
+  propsHoleConfirm: 'cad.props.hole-confirm',
+  propsHoleCancel: 'cad.props.hole-cancel',
 } as const
 export type CadTargetId = (typeof CAD_TARGET_IDS)[keyof typeof CAD_TARGET_IDS]
 
@@ -185,6 +211,17 @@ const cadTargets: TargetSpec[] = [
   t(ids.propsFilletRadius, 'Fillet radius', 'dom', ['type', 'point']),
   t(ids.propsFilletConfirm, 'Confirm fillet', 'dom', ['click', 'point']),
   t(ids.propsFilletCancel, 'Cancel fillet', 'dom', ['click', 'point']),
+  t(ids.toolbarHole, 'Hole tool', 'dom', ['click', 'point']),
+  t(ids.toolbarUndo, 'Undo last hole', 'dom', ['click', 'point']),
+  t(ids.toolbarRedo, 'Redo hole', 'dom', ['click', 'point']),
+  t(ids.treeHole, 'Hole (feature tree)', 'dom', ['click', 'point']),
+  t(ids.propsHoleX, 'Hole position X', 'dom', ['type', 'point']),
+  t(ids.propsHoleY, 'Hole position Y', 'dom', ['type', 'point']),
+  t(ids.propsHoleDiameter, 'Hole diameter', 'dom', ['type', 'point']),
+  t(ids.propsHoleDepth, 'Hole depth', 'dom', ['type', 'point']),
+  t(ids.propsHoleThrough, 'Through all', 'dom', ['click', 'point']),
+  t(ids.propsHoleConfirm, 'Confirm hole', 'dom', ['click', 'point']),
+  t(ids.propsHoleCancel, 'Cancel hole', 'dom', ['click', 'point']),
 ]
 
 export const CAD_ACTION_TYPES = [
@@ -203,6 +240,13 @@ export const CAD_ACTION_TYPES = [
   'set_fillet_radius',
   'confirm_fillet',
   'cancel_fillet',
+  'place_hole',
+  'set_hole',
+  'set_hole_through',
+  'confirm_hole',
+  'cancel_hole',
+  'undo',
+  'redo',
   'select_object',
   'camera',
   'reset_view',
@@ -225,6 +269,13 @@ export const CadActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('set_fillet_radius'), target, value: z.number() }).strict(),
   z.object({ type: z.literal('confirm_fillet'), target }).strict(),
   z.object({ type: z.literal('cancel_fillet'), target }).strict(),
+  z.object({ type: z.literal('place_hole'), target, x: mm, y: mm }).strict(),
+  z.object({ type: z.literal('set_hole'), target, field: z.enum(['x', 'y', 'diameter', 'depth']), value: z.number() }).strict(),
+  z.object({ type: z.literal('set_hole_through'), target, through: z.boolean() }).strict(),
+  z.object({ type: z.literal('confirm_hole'), target }).strict(),
+  z.object({ type: z.literal('cancel_hole'), target }).strict(),
+  z.object({ type: z.literal('undo'), target }).strict(),
+  z.object({ type: z.literal('redo'), target }).strict(),
   z.object({ type: z.literal('select_object'), target, selection: CadSelectionSchema }).strict(),
   z.object({ type: z.literal('camera'), target, mode: z.enum(['orbit', 'zoom', 'pan']) }).strict(),
   z.object({ type: z.literal('reset_view'), target }).strict(),
@@ -265,6 +316,55 @@ export const CAD_CAPABILITIES: SimulatorCapabilities = {
     'fillet.radius': dim('Draft fillet radius in mm'),
     'fillet.count': { type: 'number', min: 0, max: 8, description: 'Fillet features in the part' },
     'fillet.appliedRadius': dim('Applied fillet radius in mm'),
+    'hole.active': { type: 'boolean', description: 'Hole dialog is open' },
+    'hole.count': { type: 'number', min: 0, max: 12, description: 'Holes cut in the part' },
+    'hole.throughCount': { type: 'number', min: 0, max: 12, description: 'Through holes' },
+    'hole.blindCount': { type: 'number', min: 0, max: 12, description: 'Blind holes' },
+    'hole.minDiameter': dim('Smallest hole diameter in mm'),
+    'hole.maxDiameter': dim('Largest hole diameter in mm'),
+    'hole.undoCount': { type: 'number', min: 0, max: 12, description: 'Holes available to redo' },
+    'hole1.x': { type: 'number', min: -10_000, max: 10_000, nullable: true, description: 'Hole 1 centre X in mm' },
+    'hole1.y': { type: 'number', min: -10_000, max: 10_000, nullable: true, description: 'Hole 1 centre Y in mm' },
+    'hole1.u': dim('Hole 1 centre measured from the left edge of the face, in mm'),
+    'hole1.v': dim('Hole 1 centre measured from the bottom edge of the face, in mm'),
+    'hole1.diameter': dim('Hole 1 diameter in mm'),
+    'hole1.through': { type: 'boolean', description: 'Hole 1 goes all the way through' },
+    'hole1.depth': dim('Hole 1 cut depth in mm'),
+    'hole2.x': { type: 'number', min: -10_000, max: 10_000, nullable: true, description: 'Hole 2 centre X in mm' },
+    'hole2.y': { type: 'number', min: -10_000, max: 10_000, nullable: true, description: 'Hole 2 centre Y in mm' },
+    'hole2.u': dim('Hole 2 centre measured from the left edge of the face, in mm'),
+    'hole2.v': dim('Hole 2 centre measured from the bottom edge of the face, in mm'),
+    'hole2.diameter': dim('Hole 2 diameter in mm'),
+    'hole2.through': { type: 'boolean', description: 'Hole 2 goes all the way through' },
+    'hole2.depth': dim('Hole 2 cut depth in mm'),
+    'hole3.x': { type: 'number', min: -10_000, max: 10_000, nullable: true, description: 'Hole 3 centre X in mm' },
+    'hole3.y': { type: 'number', min: -10_000, max: 10_000, nullable: true, description: 'Hole 3 centre Y in mm' },
+    'hole3.u': dim('Hole 3 centre measured from the left edge of the face, in mm'),
+    'hole3.v': dim('Hole 3 centre measured from the bottom edge of the face, in mm'),
+    'hole3.diameter': dim('Hole 3 diameter in mm'),
+    'hole3.through': { type: 'boolean', description: 'Hole 3 goes all the way through' },
+    'hole3.depth': dim('Hole 3 cut depth in mm'),
+    'hole4.x': { type: 'number', min: -10_000, max: 10_000, nullable: true, description: 'Hole 4 centre X in mm' },
+    'hole4.y': { type: 'number', min: -10_000, max: 10_000, nullable: true, description: 'Hole 4 centre Y in mm' },
+    'hole4.u': dim('Hole 4 centre measured from the left edge of the face, in mm'),
+    'hole4.v': dim('Hole 4 centre measured from the bottom edge of the face, in mm'),
+    'hole5.x': { type: 'number', min: -10_000, max: 10_000, nullable: true, description: 'Hole 5 centre X in mm' },
+    'hole5.y': { type: 'number', min: -10_000, max: 10_000, nullable: true, description: 'Hole 5 centre Y in mm' },
+    'hole5.u': dim('Hole 5 centre measured from the left edge of the face, in mm'),
+    'hole5.v': dim('Hole 5 centre measured from the bottom edge of the face, in mm'),
+    'hole5.diameter': dim('Hole 5 diameter in mm'),
+    'hole5.through': { type: 'boolean', description: 'Hole 5 goes all the way through' },
+    'hole5.depth': dim('Hole 5 cut depth in mm'),
+    'hole6.x': { type: 'number', min: -10_000, max: 10_000, nullable: true, description: 'Hole 6 centre X in mm' },
+    'hole6.y': { type: 'number', min: -10_000, max: 10_000, nullable: true, description: 'Hole 6 centre Y in mm' },
+    'hole6.u': dim('Hole 6 centre measured from the left edge of the face, in mm'),
+    'hole6.v': dim('Hole 6 centre measured from the bottom edge of the face, in mm'),
+    'hole6.diameter': dim('Hole 6 diameter in mm'),
+    'hole6.through': { type: 'boolean', description: 'Hole 6 goes all the way through' },
+    'hole6.depth': dim('Hole 6 cut depth in mm'),
+    'hole4.diameter': dim('Hole 4 diameter in mm'),
+    'hole4.through': { type: 'boolean', description: 'Hole 4 goes all the way through' },
+    'hole4.depth': dim('Hole 4 cut depth in mm'),
     'selection.kind': { type: 'enum', values: ['none', 'plane', 'profile', 'solid', 'edge'], description: 'Selected object kind' },
     'selection.id': { type: 'string', maxLength: 32, nullable: true, description: 'Selected object id' },
     'camera.orbitCount': { type: 'number', min: 0, max: 1e6, description: 'Orbit gestures performed' },

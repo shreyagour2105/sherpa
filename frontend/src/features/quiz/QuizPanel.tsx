@@ -9,9 +9,12 @@ import {
 
 interface QuizPanelProps {
   questions: readonly QuizQuestion[]
+  courseTitle?: string
+  /** Called once each time every question has been checked, with the final score. */
+  onFinished?: (score: { correct: number; total: number }) => void
 }
 
-export function QuizPanel({ questions }: QuizPanelProps) {
+export function QuizPanel({ questions, courseTitle = 'this course', onFinished }: QuizPanelProps) {
   const [index, setIndex] = useState(0)
   const [draftSelections, setDraftSelections] = useState<Record<string, QuizOptionKey>>({})
   const [checkedAnswers, setCheckedAnswers] = useState<Record<string, QuizOptionKey>>({})
@@ -25,12 +28,16 @@ export function QuizPanel({ questions }: QuizPanelProps) {
   const stats = scoreQuiz(questions, checkedAnswers)
 
   const handleSelect = (opt: QuizOptionKey) => {
+    if (checkedPick) return // an answer is final once checked
     setDraftSelections((prev) => ({ ...prev, [question.id]: opt }))
   }
 
   const handleCheck = () => {
-    if (!selected) return
-    setCheckedAnswers((prev) => ({ ...prev, [question.id]: selected }))
+    if (!selected || checkedPick) return
+    const next = { ...checkedAnswers, [question.id]: selected }
+    setCheckedAnswers(next)
+    const s = scoreQuiz(questions, next)
+    if (s.answered === s.total) onFinished?.({ correct: s.correct, total: s.total })
   }
 
   const handleResetQuiz = () => {
@@ -41,27 +48,28 @@ export function QuizPanel({ questions }: QuizPanelProps) {
 
   return (
     <section
+      id="assessment"
       aria-labelledby="course-quiz-heading"
-      className="mt-10 rounded-lg border border-[#252923]/15 bg-white p-5"
+      className="mt-10 rounded-lg border border-[var(--ink)]/15 bg-[var(--surface)] p-5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#252923]/10 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ink)]/10 pb-3">
         <div>
-          <h2 id="course-quiz-heading" className="font-serif text-2xl text-[#252923]">
-            Practice Quiz
+          <h2 id="course-quiz-heading" className="font-serif text-2xl text-[var(--ink)]">
+            Assessment
           </h2>
-          <p className="text-xs text-[#252923]/70">
-            Test your understanding across all {questions.length} Digital Electronics questions.
+          <p className="text-xs text-[var(--ink)]/70">
+            {questions.length} questions on {courseTitle}. Each answer is final once checked; 80% earns the assessment badge.
           </p>
         </div>
         <div className="flex items-center gap-3 text-xs">
-          <span className="rounded bg-[#F4F2EC] px-2.5 py-1 font-medium text-[#252923]">
+          <span className="rounded bg-[var(--paper)] px-2.5 py-1 font-medium text-[var(--ink)]">
             Score: {stats.correct}/{stats.answered} checked
           </span>
           {stats.answered > 0 && (
             <button
               type="button"
               onClick={handleResetQuiz}
-              className="cursor-pointer rounded border border-[#252923]/15 px-2.5 py-1 font-medium text-[#252923] hover:bg-[#F4F2EC]"
+              className="cursor-pointer rounded border border-[var(--ink)]/15 px-2.5 py-1 font-medium text-[var(--ink)] hover:bg-[var(--paper)]"
             >
               Reset quiz
             </button>
@@ -69,17 +77,17 @@ export function QuizPanel({ questions }: QuizPanelProps) {
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#252923]/70">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink)]/70">
         <span>
           Question {index + 1} of {questions.length} · <strong>{question.topic}</strong>
         </span>
-        <span className="rounded border border-[#252923]/15 px-2 py-0.5 font-medium text-[#252923]">
+        <span className="rounded border border-[var(--ink)]/15 px-2 py-0.5 font-medium text-[var(--ink)]">
           {question.difficulty}
         </span>
       </div>
 
       <fieldset className="mt-3">
-        <legend className="text-base font-medium leading-snug text-[#252923]">{question.question}</legend>
+        <legend className="text-base font-medium leading-snug text-[var(--ink)]">{question.question}</legend>
         <div className="mt-3 space-y-2">
           {QUIZ_OPTION_KEYS.map((key) => {
             const isPicked = selected === key
@@ -92,12 +100,12 @@ export function QuizPanel({ questions }: QuizPanelProps) {
                 className={[
                   'flex cursor-pointer items-start gap-3 rounded-md border px-3.5 py-2.5 text-sm transition-colors',
                   isCorrectChoice
-                    ? 'border-[#56764B] bg-[#CEDCC5]/45'
+                    ? 'border-[var(--accent)] bg-[var(--sage)]/45'
                     : isWrongChecked
-                      ? 'border-red-300 bg-red-50'
+                      ? 'border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/40'
                       : isPicked
-                        ? 'border-[#56764B] bg-[#FAF9F5]'
-                        : 'border-[#252923]/15 bg-white hover:bg-[#FAF9F5]',
+                        ? 'border-[var(--accent)] bg-[var(--surface-2)]'
+                        : 'border-[var(--ink)]/15 bg-[var(--surface)] hover:bg-[var(--surface-2)]',
                 ].join(' ')}
               >
                 <input
@@ -105,8 +113,9 @@ export function QuizPanel({ questions }: QuizPanelProps) {
                   name={`quiz-${question.id}`}
                   value={key}
                   checked={isPicked}
+                  disabled={Boolean(checkedPick)}
                   onChange={() => handleSelect(key)}
-                  className="mt-0.5 accent-[#56764B]"
+                  className="mt-0.5 accent-[var(--accent)]"
                 />
                 <span>
                   <strong className="mr-1.5 font-mono text-xs">{key}.</strong>
@@ -124,8 +133,8 @@ export function QuizPanel({ questions }: QuizPanelProps) {
           className={[
             'mt-4 rounded-md border p-3.5 text-sm',
             result.isCorrect
-              ? 'border-[#56764B]/40 bg-[#CEDCC5]/35 text-[#252923]'
-              : 'border-red-200 bg-red-50 text-red-900',
+              ? 'border-[var(--accent)]/40 bg-[var(--sage)]/35 text-[var(--ink)]'
+              : 'border-red-200 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200',
           ].join(' ')}
         >
           <p className="font-semibold">
@@ -138,7 +147,7 @@ export function QuizPanel({ questions }: QuizPanelProps) {
       )}
 
       {stats.answered === stats.total && (
-        <p className="mt-4 rounded-md border border-[#56764B]/30 bg-[#FAF9F5] px-3.5 py-2.5 text-xs font-medium text-[#252923]">
+        <p className="mt-4 rounded-md border border-[var(--accent)]/30 bg-[var(--surface-2)] px-3.5 py-2.5 text-xs font-medium text-[var(--ink)]">
           Quiz complete: you answered {stats.correct} out of {stats.total} questions correctly.
         </p>
       )}
@@ -149,7 +158,7 @@ export function QuizPanel({ questions }: QuizPanelProps) {
             type="button"
             disabled={index === 0}
             onClick={() => setIndex((i) => Math.max(0, i - 1))}
-            className="cursor-pointer rounded-md border border-[#252923]/20 px-3 py-1.5 text-xs font-medium hover:bg-[#F4F2EC] disabled:cursor-not-allowed disabled:opacity-45"
+            className="cursor-pointer rounded-md border border-[var(--ink)]/20 px-3 py-1.5 text-xs font-medium hover:bg-[var(--paper)] disabled:cursor-not-allowed disabled:opacity-45"
           >
             Previous
           </button>
@@ -157,7 +166,7 @@ export function QuizPanel({ questions }: QuizPanelProps) {
             type="button"
             disabled={index >= questions.length - 1}
             onClick={() => setIndex((i) => Math.min(questions.length - 1, i + 1))}
-            className="cursor-pointer rounded-md border border-[#252923]/20 px-3 py-1.5 text-xs font-medium hover:bg-[#F4F2EC] disabled:cursor-not-allowed disabled:opacity-45"
+            className="cursor-pointer rounded-md border border-[var(--ink)]/20 px-3 py-1.5 text-xs font-medium hover:bg-[var(--paper)] disabled:cursor-not-allowed disabled:opacity-45"
           >
             Next question
           </button>
@@ -165,9 +174,9 @@ export function QuizPanel({ questions }: QuizPanelProps) {
 
         <button
           type="button"
-          disabled={!selected}
+          disabled={!selected || Boolean(checkedPick)}
           onClick={handleCheck}
-          className="cursor-pointer rounded-md bg-[#252923] px-4 py-1.5 text-xs font-medium text-[#F4F2EC] hover:bg-[#3a3f37] disabled:cursor-not-allowed disabled:opacity-45"
+          className="cursor-pointer rounded-md bg-[var(--ink)] px-4 py-1.5 text-xs font-medium text-[var(--paper)] hover:bg-[var(--ink-hover)] disabled:cursor-not-allowed disabled:opacity-45"
         >
           Check answer
         </button>

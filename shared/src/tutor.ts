@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { PrimitiveSchema } from './predicates'
 import { SimulatorIdSchema } from './lesson'
+import { ASSESSMENT_MODES } from './assessment'
 
 /**
  * Compact, bounded snapshot of the learner's situation sent to the tutor.
@@ -30,6 +31,8 @@ export const TutorContextSchema = z
       .nullable(),
     lastValidationFailure: z.string().max(280).nullable(),
     incorrectAttempts: z.number().int().min(0).max(1000),
+    /** Present in challenge labs and final projects: Ecto explains controls and errors only. */
+    assessmentMode: z.enum(ASSESSMENT_MODES).optional(),
   })
   .strict()
 export type TutorContext = z.infer<typeof TutorContextSchema>

@@ -66,10 +66,14 @@ test.describe('Sherpa integrated 9-step CAD hero lesson', () => {
     await expect(page.getByRole('heading', { name: 'Select a solid edge' })).toBeVisible()
 
     // Step 7: Select 3D top edge
+    // The toolbar can wrap onto a second row in some modes, so measure the canvas again here.
+    const liveBox = (await canvas.boundingBox())!
+    const ecx = liveBox.x + liveBox.width / 2
+    const ecy = liveBox.y + liveBox.height / 2
     const edgeProbes: Array<[number, number]> = []
     for (const dy of [-28, -20, -36, -12, -44, -4, 4]) {
       for (const dx of [0, -24, 24, -48, 48]) {
-        edgeProbes.push([cx + dx, cy + dy])
+        edgeProbes.push([ecx + dx, ecy + dy])
       }
     }
     let edgeSelected = false

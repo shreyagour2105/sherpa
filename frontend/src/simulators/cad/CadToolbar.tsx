@@ -1,6 +1,7 @@
 import { CAD_TARGET_IDS, type CadAction, type CadState } from '@sherpa/shared'
-import { Box, Check, Pencil, RefreshCw, RotateCcw, Spline, Square, X } from 'lucide-react'
-import { getExtrude, getFillet, getSketch } from './cadReducer'
+import { Box, Check, CircleDashed, Pencil, Redo2, RefreshCw, RotateCcw, Spline, Square, Undo2, X } from 'lucide-react'
+import { CAD_LIMITS } from '@sherpa/shared'
+import { getExtrude, getFillet, getHoles, getSketch } from './cadReducer'
 
 interface CadToolbarProps {
   state: CadState
@@ -16,6 +17,9 @@ export function CadToolbar({ state, onAction, onResetAll, highlightedTarget }: C
   const inSketch = state.mode === 'sketch'
   const inExtrude = state.mode === 'extrude'
   const inFillet = state.mode === 'fillet'
+  const inHole = state.mode === 'hole'
+  const holes = getHoles(state)
+  const lastIsHole = state.features[state.features.length - 1]?.type === 'hole'
 
   const btnClass = (targetId: string, active = false) => {
     const isHighlighted = highlightedTarget === targetId
@@ -35,7 +39,7 @@ export function CadToolbar({ state, onAction, onResetAll, highlightedTarget }: C
           type="button"
           data-sherpa-target={CAD_TARGET_IDS.toolbarSketch}
           className={btnClass(CAD_TARGET_IDS.toolbarSketch, inSketch)}
-          disabled={inExtrude || inFillet || (!inSketch && sketch !== null)}
+          disabled={inExtrude || inFillet || inHole || (!inSketch && sketch !== null)}
           onClick={() => onAction({ type: 'select_tool', target: CAD_TARGET_IDS.toolbarSketch, tool: 'sketch' })}
         >
           <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
@@ -84,7 +88,7 @@ export function CadToolbar({ state, onAction, onResetAll, highlightedTarget }: C
           type="button"
           data-sherpa-target={CAD_TARGET_IDS.toolbarExtrude}
           className={btnClass(CAD_TARGET_IDS.toolbarExtrude, inExtrude)}
-          disabled={inSketch || inFillet || !sketch || extrude !== null}
+          disabled={inSketch || inFillet || inHole || !sketch || extrude !== null}
           onClick={() => onAction({ type: 'select_tool', target: CAD_TARGET_IDS.toolbarExtrude, tool: 'extrude' })}
         >
           <Box className="w-3.5 h-3.5" aria-hidden="true" />
@@ -95,11 +99,47 @@ export function CadToolbar({ state, onAction, onResetAll, highlightedTarget }: C
           type="button"
           data-sherpa-target={CAD_TARGET_IDS.toolbarFillet}
           className={btnClass(CAD_TARGET_IDS.toolbarFillet, inFillet)}
-          disabled={inSketch || inExtrude || !extrude || fillet !== null}
+          disabled={inSketch || inExtrude || inHole || !extrude || fillet !== null || holes.length > 0}
           onClick={() => onAction({ type: 'select_tool', target: CAD_TARGET_IDS.toolbarFillet, tool: 'fillet' })}
         >
           <Spline className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Fillet</span>
+        </button>
+
+        <button
+          type="button"
+          data-sherpa-target={CAD_TARGET_IDS.toolbarHole}
+          className={btnClass(CAD_TARGET_IDS.toolbarHole, inHole)}
+          disabled={inSketch || inExtrude || inFillet || !extrude || fillet !== null || (!inHole && holes.length >= CAD_LIMITS.hole.maxCount)}
+          onClick={() => onAction({ type: 'select_tool', target: CAD_TARGET_IDS.toolbarHole, tool: 'hole' })}
+        >
+          <CircleDashed className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Hole</span>
+        </button>
+
+        <button
+          type="button"
+          data-sherpa-target={CAD_TARGET_IDS.toolbarUndo}
+          aria-label="Undo last hole"
+          title="Undo last hole"
+          className={btnClass(CAD_TARGET_IDS.toolbarUndo)}
+          disabled={state.mode !== 'part' || !lastIsHole}
+          onClick={() => onAction({ type: 'undo', target: CAD_TARGET_IDS.toolbarUndo })}
+        >
+          <Undo2 className="w-3.5 h-3.5" aria-hidden="true" />
+          <span className="sr-only">Undo</span>
+        </button>
+        <button
+          type="button"
+          data-sherpa-target={CAD_TARGET_IDS.toolbarRedo}
+          aria-label="Redo hole"
+          title="Redo hole"
+          className={btnClass(CAD_TARGET_IDS.toolbarRedo)}
+          disabled={state.mode !== 'part' || state.redoHoles.length === 0}
+          onClick={() => onAction({ type: 'redo', target: CAD_TARGET_IDS.toolbarRedo })}
+        >
+          <Redo2 className="w-3.5 h-3.5" aria-hidden="true" />
+          <span className="sr-only">Redo</span>
         </button>
       </div>
 
