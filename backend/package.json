@@ -15,7 +15,8 @@
     "audio:pregen": "tsx scripts/pregenerate-audio.ts",
     "validate:content": "tsx scripts/validate-content.ts",
     "check:gemini": "tsx scripts/check-gemini.ts",
-    "list:voices": "tsx scripts/list-voices.ts"
+    "list:voices": "tsx scripts/list-voices.ts",
+    "setup": "tsx scripts/setup.ts"
   },
   "dependencies": {
     "@aws-sdk/client-bedrock": "^3.1182.0",
