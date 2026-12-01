@@ -22,8 +22,8 @@ if (deps.llm && config.llmProvider === 'gemini') {
 if (!deps.llm) log.warn('No AI provider configured (Bedrock: AWS_REGION / BEDROCK_MODEL_ID): AI routes serve labelled fallbacks')
 if (!deps.voice) log.warn('ElevenLabs not configured (ELEVENLABS_API_KEY / ELEVENLABS_VOICE_ID): only pre-generated narration plays')
 
-const server = createApp(deps).listen(config.port, () => {
-  console.log(`[sherpa-api] listening on http://localhost:${config.port}`)
+const server = createApp(deps).listen(config.port, '0.0.0.0', () => {
+  console.log(`[sherpa-api] listening on http://0.0.0.0:${config.port}`)
 })
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {

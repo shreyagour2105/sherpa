@@ -272,4 +272,57 @@ describe('sherpa api scaffold', () => {
       deps.llm = prevLlm
     }
   })
+
+  it('serves built frontend SPA routes and assets while keeping API 404s JSON and missing assets 404', async () => {
+    const { mkdtemp, mkdir, writeFile, rm } = await import('node:fs/promises')
+    const { tmpdir } = await import('node:os')
+    const path = await import('node:path')
+    const dir = await mkdtemp(path.join(tmpdir(), 'sherpa-spa-test-'))
+    await mkdir(path.join(dir, 'assets'), { recursive: true })
+    await writeFile(path.join(dir, 'index.html'), '<!doctype html><html><body><div id="root">sherpa-spa</div></body></html>')
+    await writeFile(path.join(dir, 'assets', 'app-123.js'), 'console.log("ok")')
+    await writeFile(path.join(dir, 'assets', 'app-123.css'), 'body{margin:0}')
+
+    const spaDeps = await buildDeps(loadConfig({ PORT: '0', NODE_ENV: 'test', FRONTEND_DIR: dir }))
+    const spaServer = await new Promise<Server>((resolve) => {
+      const s = createApp(spaDeps).listen(0, () => resolve(s))
+    })
+    const spaBase = `http://127.0.0.1:${(spaServer.address() as AddressInfo).port}`
+
+    try {
+      for (const route of ['/', '/courses', '/learn/de-and-gate']) {
+        const res = await fetch(`${spaBase}${route}`)
+        expect(res.status).toBe(200)
+        expect(res.headers.get('content-type')).toContain('text/html')
+        expect(await res.text()).toContain('sherpa-spa')
+      }
+
+      const js = await fetch(`${spaBase}/assets/app-123.js`)
+      expect(js.status).toBe(200)
+      expect(js.headers.get('cache-control')).toContain('immutable')
+      expect(await js.text()).toContain('console.log("ok")')
+
+      const css = await fetch(`${spaBase}/assets/app-123.css`)
+      expect(css.status).toBe(200)
+      expect(css.headers.get('cache-control')).toContain('immutable')
+
+      const health = await fetch(`${spaBase}/api/health`)
+      expect(health.status).toBe(200)
+      expect(HealthResponseSchema.parse(await health.json()).status).toBe('ok')
+
+      const apiMissing = await fetch(`${spaBase}/api/does-not-exist`)
+      expect(apiMissing.status).toBe(404)
+      expect(ApiErrorSchema.parse(await apiMissing.json()).error.code).toBe('NOT_FOUND')
+
+      const assetMissing = await fetch(`${spaBase}/assets/missing.js`)
+      expect(assetMissing.status).toBe(404)
+      expect(await assetMissing.text()).not.toContain('sherpa-spa')
+
+      const mapMissing = await fetch(`${spaBase}/index.js.map`)
+      expect(mapMissing.status).toBe(404)
+    } finally {
+      await new Promise<void>((resolve) => spaServer.close(() => resolve()))
+      await rm(dir, { recursive: true, force: true })
+    }
+  })
 })
