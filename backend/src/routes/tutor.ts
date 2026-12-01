@@ -20,8 +20,14 @@ import { deterministicHint } from '../services/hints'
 import { generateStructured } from '../services/llm'
 import { validateBody, type AppError } from '../validation/http'
 
-const AiAnswerSchema = z.object({ answer: z.string().trim().min(1).max(600), suggestedTarget: z.string().max(80).optional() }).strict()
-const AiHintSchema = z.object({ hint: z.string().trim().min(1).max(300), suggestedTarget: z.string().max(80).optional() }).strict()
+const AiAnswerSchema = z.object({
+  answer: z.string().trim().min(1).max(1200),
+  suggestedTarget: z.string().max(80).nullish().transform((v) => v ?? undefined),
+})
+const AiHintSchema = z.object({
+  hint: z.string().trim().min(1).max(300),
+  suggestedTarget: z.string().max(80).nullish().transform((v) => v ?? undefined),
+})
 
 /**
  * Backend-accepted superset of TutorHintRequest. `reason` is OPTIONAL:
@@ -94,13 +100,21 @@ async function answer(d: Deps, input: TutorAskRequest, signal: AbortSignal): Pro
   const valid = targetsFor(ctx)
   const keepTarget = (t?: string) => (t && valid.includes(t) ? t : undefined)
 
+  const isStepHelpQuestion = /\b(next|step|stuck|hint|help|what should i do|what do i do)\b/i.test(input.question)
+
   const offline = (): TutorAnswer => {
     const faq = matchFaq(d.content.faq, input.question, ctx.simulator)
     if (faq) return { answer: faq.answer, source: 'fallback', suggestedTarget: keepTarget(faq.suggestedTarget) }
+    if (isStepHelpQuestion) {
+      return {
+        answer: `Offline guidance doesn't cover that specific question. For the current step (${ctx.stepTitle}): ${ctx.stepHint}`.slice(0, 2000),
+        source: 'fallback',
+        suggestedTarget: keepTarget(findLesson(d, ctx.lessonId)?.steps.find((s) => s.id === ctx.stepId)?.target),
+      }
+    }
     return {
-      answer: `Offline guidance doesn't cover that specific question. For the current step (${ctx.stepTitle}): ${ctx.stepHint}`.slice(0, 2000),
+      answer: "Offline guidance doesn't cover that specific question while live AI is unavailable. Click Hint if you want guidance on the current step.",
       source: 'fallback',
-      suggestedTarget: keepTarget(findLesson(d, ctx.lessonId)?.steps.find((s) => s.id === ctx.stepId)?.target),
     }
   }
 
@@ -108,7 +122,7 @@ async function answer(d: Deps, input: TutorAskRequest, signal: AbortSignal): Pro
 
   const catalogue = d.content.courses.map((c) => `${c.title} [${c.status}]`).join('; ')
   try {
-    const { value } = await generateStructured({
+    const { value, attempts, latencyMs } = await generateStructured({
       llm: d.llm,
       system: tutorSystemPrompt(valid, catalogue),
       user: tutorUserPrompt(input.question, ctx),
@@ -117,10 +131,21 @@ async function answer(d: Deps, input: TutorAskRequest, signal: AbortSignal): Pro
       temperature: 0.3,
       signal,
     })
+    d.log.info({ provider: d.config.llmProvider, model: d.llm.modelId, latencyMs, attempts, source: 'live' }, 'tutor live answer ok')
     return { answer: value.answer, source: 'live', suggestedTarget: keepTarget(value.suggestedTarget) }
   } catch (e) {
     if (signal.aborted) throw e // client cancelled or deadline hit: stop, don't do more work
-    d.log.warn({ code: (e as AppError).code, message: (e as AppError).message, model: d.llm.modelId }, 'tutor live answer failed; using offline answer')
+    const err = e as AppError
+    d.log.warn(
+      {
+        provider: d.config.llmProvider,
+        model: d.llm.modelId,
+        code: err.code,
+        message: err.message,
+        ...(err.details ? { validationIssues: err.details } : {}),
+      },
+      'tutor live answer failed; using offline answer',
+    )
     return offline()
   }
 }

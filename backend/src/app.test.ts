@@ -213,4 +213,63 @@ describe('sherpa api scaffold', () => {
       deps.voice = prevVoice
     }
   })
+
+  it('covers sketch, plane, and extrude FAQs offline without returning unrelated step instructions for off-topic queries, and tolerates null suggestedTarget', async () => {
+    const cadLesson = deps.content.lessons.get('cad-orientation')!
+    const step = cadLesson.steps[0]
+    const cadContext = {
+      lessonId: cadLesson.id,
+      lessonTitle: cadLesson.title,
+      simulator: 'onshape-sim' as const,
+      stepId: step.id,
+      stepIndex: 0,
+      stepCount: cadLesson.steps.length,
+      stepTitle: step.title,
+      stepNarration: step.narration,
+      stepHint: step.hint,
+      commonMistake: step.commonMistake,
+      lessonStatus: 'in_progress' as const,
+      simulatorState: {},
+      lastAction: null,
+      lastValidationFailure: null,
+      incorrectAttempts: 0,
+    }
+
+    const faqChecks = [
+      { q: 'How do I create a sketch?', expectText: 'Click Sketch in the top toolbar' },
+      { q: 'How do I select a plane?', expectText: 'Click Top, Front, or Right' },
+      { q: 'How do I extrude a sketch?', expectText: 'click Extrude' },
+    ]
+    for (const c of faqChecks) {
+      const res = await post('/api/tutor/ask', { question: c.q, context: cadContext })
+      expect(res.status).toBe(200)
+      const parsed = TutorAnswerSchema.parse(await res.json())
+      expect(parsed.source).toBe('fallback')
+      expect(parsed.answer).toContain(c.expectText)
+    }
+
+    const offTopic = await post('/api/tutor/ask', { question: 'What is the weather today?', context: cadContext })
+    expect(offTopic.status).toBe(200)
+    const offParsed = TutorAnswerSchema.parse(await offTopic.json())
+    expect(offParsed.source).toBe('fallback')
+    expect(offParsed.answer).not.toContain('Press and hold the left mouse button')
+
+    const prevLlm = deps.llm
+    deps.llm = {
+      modelId: 'gemini:gemini-3.1-flash-lite',
+      complete: async () => ({
+        text: JSON.stringify({ answer: '2 + 3 is 5.', suggestedTarget: null, reasoning: 'extra key' }),
+        latencyMs: 8,
+      }),
+    }
+    try {
+      const res = await post('/api/tutor/ask', { question: 'What is 2+3?', context: cadContext })
+      expect(res.status).toBe(200)
+      const parsed = TutorAnswerSchema.parse(await res.json())
+      expect(parsed.source).toBe('live')
+      expect(parsed.answer).toBe('2 + 3 is 5.')
+    } finally {
+      deps.llm = prevLlm
+    }
+  })
 })

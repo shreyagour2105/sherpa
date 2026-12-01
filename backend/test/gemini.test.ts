@@ -52,4 +52,45 @@ describe('Gemini backup provider', () => {
     )
     expect(geminiMissingKey.llm).toBeUndefined() // Never silently fall back to Bedrock when gemini is chosen
   })
+
+  it('retries transient HTTP 503 and 429 responses up to the bounded limit', async () => {
+    let calls = 0
+    const impl = (async () => {
+      calls++
+      if (calls === 1) return new Response(JSON.stringify({}), { status: 503 })
+      if (calls === 2) return new Response(JSON.stringify({}), { status: 429 })
+      return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"answer":"recovered"}' }] }, finishReason: 'STOP' }] }), {
+        status: 200,
+      })
+    }) as unknown as typeof fetch
+
+    const llm = new GeminiLlm({ apiKey: 'k', model: 'gemini-3.1-flash-lite', timeoutMs: 1000, retryDelaysMs: [1, 1], fetchImpl: impl })
+    const res = await llm.complete({ system: 'S', user: 'U', maxTokens: 64 })
+    expect(calls).toBe(3)
+    expect(res.text).toBe('{"answer":"recovered"}')
+  })
+
+  it('uses the configured secondary Gemini model when primary fails with 503', async () => {
+    const urls: string[] = []
+    const impl = (async (url: string) => {
+      urls.push(url)
+      if (url.includes('gemini-3.1-flash-lite')) return new Response(JSON.stringify({}), { status: 503 })
+      return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"answer":"secondary ok"}' }] }, finishReason: 'STOP' }] }), {
+        status: 200,
+      })
+    }) as unknown as typeof fetch
+
+    const llm = new GeminiLlm({
+      apiKey: 'k',
+      model: 'gemini-3.1-flash-lite',
+      fallbackModel: 'gemini-2.5-flash',
+      timeoutMs: 1000,
+      retryDelaysMs: [1],
+      fetchImpl: impl,
+    })
+    const res = await llm.complete({ system: 'S', user: 'U', maxTokens: 64 })
+    expect(res.text).toBe('{"answer":"secondary ok"}')
+    expect(urls.filter((u) => u.includes('gemini-3.1-flash-lite')).length).toBe(2)
+    expect(urls.some((u) => u.includes('gemini-2.5-flash'))).toBe(true)
+  })
 })

@@ -13,7 +13,7 @@ export interface ServerConfig {
   integrations: { bedrock: boolean; elevenlabs: boolean }
   /** Which AI provider to use. Bedrock is the production choice; gemini is a temporary, explicit backup. */
   llmProvider: 'bedrock' | 'gemini'
-  gemini: { apiKey?: string; model: string; configured: boolean }
+  gemini: { apiKey?: string; model: string; fallbackModel?: string; configured: boolean }
   bedrock: { region?: string; modelId?: string; timeoutMs: number; maxTokensLesson: number; maxTokensTutor: number }
   elevenlabs: { apiKey?: string; voiceId?: string; ttsModel: string; sttModel: string; timeoutMs: number }
   github: { token?: string; tourEnabled: boolean }
@@ -53,6 +53,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     gemini: {
       apiKey: value(env.GEMINI_API_KEY),
       model: value(env.GEMINI_MODEL) ?? 'gemini-3.7-flash',
+      fallbackModel: value(env.GEMINI_FALLBACK_MODEL),
       configured: env.LLM_PROVIDER?.trim().toLowerCase() === 'gemini' && present(env.GEMINI_API_KEY),
     },
     bedrock: {
