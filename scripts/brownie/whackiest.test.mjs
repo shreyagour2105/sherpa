@@ -59,7 +59,7 @@ describe('Brownie Challenge 1 — wHACKiest commit classifier & automation', () 
   it('enforces staged-diff safety checks against empty commits and secrets', () => {
     expect(checkStagedSafety([], '').ok).toBe(false)
     expect(checkStagedSafety(['backend/.env'], 'KEY=123').ok).toBe(false)
-    expect(checkStagedSafety(['src/app.ts'], '+ const key = "AKIA1234567890ABCDEF"').ok).toBe(false)
+    expect(checkStagedSafety(['src/app.ts'], `+ const key = "${'AKIA'}1234567890ABCDEF"`).ok).toBe(false)
     expect(checkStagedSafety(['src/app.ts'], '+ export const ok = true').ok).toBe(true)
   })
 

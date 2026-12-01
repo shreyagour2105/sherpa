@@ -74,7 +74,11 @@ export function checkStagedSafety(files, diffText) {
       issues.push(`Refusing to commit sensitive file: ${f}`)
     }
   }
-  if (SECRET_DIFF_RE.test(diffText)) {
+  const addedLines = diffText
+    .split(/\r?\n/)
+    .filter((l) => l.startsWith('+') && !l.startsWith('+++'))
+    .join('\n')
+  if (SECRET_DIFF_RE.test(addedLines)) {
     issues.push('Potential secret or private key detected in staged diff.')
   }
   return { ok: issues.length === 0, issues }
