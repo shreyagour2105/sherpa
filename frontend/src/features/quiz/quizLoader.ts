@@ -1,5 +1,4 @@
 import { z } from 'zod'
-import digitalElectronicsQuizRaw from '../../../../content/educational/digital-electronics-quiz.json'
 
 export const QUIZ_OPTION_KEYS = ['A', 'B', 'C', 'D'] as const
 export type QuizOptionKey = (typeof QUIZ_OPTION_KEYS)[number]
@@ -29,14 +28,18 @@ export type QuizQuestion = z.infer<typeof QuizQuestionSchema>
 
 const QuizBankSchema = z.array(QuizQuestionSchema).min(1)
 
-const parsedDeQuiz = QuizBankSchema.safeParse(digitalElectronicsQuizRaw)
-const DIGITAL_ELECTRONICS_QUIZ: readonly QuizQuestion[] = parsedDeQuiz.success ? parsedDeQuiz.data : []
+/** Every course assessment is a reviewed JSON bank in content/educational/<course-id>-quiz.json. */
+const banks = import.meta.glob<unknown>('../../../../content/educational/*-quiz.json', { eager: true, import: 'default' })
+
+const QUIZZES = new Map<string, readonly QuizQuestion[]>()
+for (const [path, raw] of Object.entries(banks)) {
+  const courseId = /([a-z0-9-]+)-quiz\.json$/.exec(path)?.[1]
+  const parsed = QuizBankSchema.safeParse(raw)
+  if (courseId && parsed.success) QUIZZES.set(courseId, parsed.data)
+}
 
 export function getQuizForCourse(courseId: string): readonly QuizQuestion[] {
-  if (courseId === 'digital-electronics') {
-    return DIGITAL_ELECTRONICS_QUIZ
-  }
-  return []
+  return QUIZZES.get(courseId) ?? []
 }
 
 export interface QuizCheckResult {

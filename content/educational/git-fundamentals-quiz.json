@@ -1,0 +1,114 @@
+[
+  {
+    "id": "GIT01",
+    "topic": "Setup",
+    "difficulty": "Easy",
+    "question": "What does git init do?",
+    "options": {
+      "A": "Downloads a repository",
+      "B": "Creates a new, empty Git repository in the current folder",
+      "C": "Commits all files",
+      "D": "Deletes history"
+    },
+    "correct_option": "B",
+    "explanation": "git init creates the .git directory that stores the repository's history and configuration."
+  },
+  {
+    "id": "GIT02",
+    "topic": "Status",
+    "difficulty": "Easy",
+    "question": "Which command shows which files are modified, staged or untracked?",
+    "options": {
+      "A": "git log",
+      "B": "git status",
+      "C": "git diff --stat",
+      "D": "git show"
+    },
+    "correct_option": "B",
+    "explanation": "git status summarises the working tree and staging area."
+  },
+  {
+    "id": "GIT03",
+    "topic": "Staging",
+    "difficulty": "Easy",
+    "question": "What does git add do?",
+    "options": {
+      "A": "Creates a commit",
+      "B": "Moves changes into the staging area for the next commit",
+      "C": "Pushes to GitHub",
+      "D": "Creates a branch"
+    },
+    "correct_option": "B",
+    "explanation": "git add stages changes. Only staged changes go into the next commit."
+  },
+  {
+    "id": "GIT04",
+    "topic": "Commits",
+    "difficulty": "Easy",
+    "question": "Which command records the staged changes as a commit with a message?",
+    "options": {
+      "A": "git commit -m \"message\"",
+      "B": "git save \"message\"",
+      "C": "git push \"message\"",
+      "D": "git add -m \"message\""
+    },
+    "correct_option": "A",
+    "explanation": "git commit -m records staged changes with the given message."
+  },
+  {
+    "id": "GIT05",
+    "topic": "History",
+    "difficulty": "Easy",
+    "question": "Which command lists previous commits, newest first?",
+    "options": {
+      "A": "git status",
+      "B": "git log",
+      "C": "git branch",
+      "D": "git init"
+    },
+    "correct_option": "B",
+    "explanation": "git log shows commit history with hashes, authors, dates and messages."
+  },
+  {
+    "id": "GIT06",
+    "topic": "Diff",
+    "difficulty": "Medium",
+    "question": "git diff with no arguments shows differences between which two things?",
+    "options": {
+      "A": "The last two commits",
+      "B": "The working tree and the staging area",
+      "C": "Two branches",
+      "D": "The remote and local"
+    },
+    "correct_option": "B",
+    "explanation": "Plain git diff shows unstaged changes: working tree compared with the staging area. git diff --staged compares staged changes with the last commit."
+  },
+  {
+    "id": "GIT07",
+    "topic": "Branching",
+    "difficulty": "Medium",
+    "question": "After git switch -c feature, where do new commits go?",
+    "options": {
+      "A": "main",
+      "B": "feature",
+      "C": "Both branches",
+      "D": "Nowhere until you push"
+    },
+    "correct_option": "B",
+    "explanation": "git switch -c creates the branch and switches to it, so new commits are added to feature."
+  },
+  {
+    "id": "GIT08",
+    "topic": "Merging",
+    "difficulty": "Medium",
+    "question": "When does Git report a merge conflict?",
+    "options": {
+      "A": "Whenever two branches exist",
+      "B": "When both branches changed the same lines differently",
+      "C": "When a file is added",
+      "D": "When you merge into an empty branch"
+    },
+    "correct_option": "B",
+    "explanation": "A conflict happens when Git can't decide between two different changes to the same part of a file."
+  }
+]
