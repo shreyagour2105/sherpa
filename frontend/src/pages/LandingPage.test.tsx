@@ -25,15 +25,21 @@ describe('Interactive courses showcase', () => {
     const { default: userEvent } = await import('@testing-library/user-event')
     render(<LandingPage />, { wrapper: MemoryRouter })
     const tabs = screen.getAllByRole('tab')
-    expect(tabs.map((t) => t.textContent)).toEqual(['3D CAD', 'GitHub'])
+    expect(tabs.map((t) => t.textContent)).toEqual([
+      '3D CAD',
+      'Digital Electronics',
+      'GitHub',
+      'Git Fundamentals',
+      'MATLAB and GNU Octave',
+    ])
     expect(screen.getByRole('tabpanel')).toHaveTextContent('3D CAD Fundamentals')
     expect(screen.getByRole('link', { name: 'Start the 3D CAD course' })).toHaveAttribute('href', '/learn/cad-orientation')
     tabs[0].focus()
     await userEvent.keyboard('{ArrowRight}')
-    expect(screen.getByRole('tab', { name: 'GitHub' })).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByRole('tab', { name: 'GitHub' })).toHaveFocus()
-    expect(screen.getByRole('tabpanel')).toHaveTextContent('GitHub Essentials')
-    expect(screen.getByRole('link', { name: 'Start the GitHub course' })).toHaveAttribute('href', '/learn/github-repo-tour')
+    expect(screen.getByRole('tab', { name: 'Digital Electronics' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Digital Electronics' })).toHaveFocus()
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('Digital Electronics')
+    expect(screen.getByRole('link', { name: 'Start the Digital Electronics course' })).toHaveAttribute('href', '/learn/de-and-gate')
     expect(screen.getByText('Next up:')).toBeInTheDocument()
   })
 })
