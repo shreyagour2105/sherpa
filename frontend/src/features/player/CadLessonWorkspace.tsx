@@ -1,10 +1,6 @@
 import { parseAndCheckLesson, type CadAction, type CadState } from '@sherpa/shared'
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
 import heroLessonRaw from '../../../../content/lessons/cad-sketch-extrude.json'
-import { Ecto } from '../ecto/Ecto'
-import { ectoEmotion } from '../ecto/ectoEmotion'
-import { GhostOverlay } from '../ecto/GhostOverlay'
 import {
   buildTutorContext,
   createLessonEngine,
@@ -64,9 +60,7 @@ export function CadLessonWorkspace() {
     <div className="min-h-screen flex flex-col bg-[#f4f2ec] text-[#252923]">
       <header className="px-4 py-2.5 bg-white border-b border-black/10 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <Link to="/" className="font-semibold tracking-tight text-base hover:text-[#56764b]">
-            Sherpa
-          </Link>
+          <span className="font-semibold tracking-tight text-base">Sherpa</span>
           <span className="text-neutral-400">/</span>
           <h1 className="text-sm font-medium">{engine.lesson.title}</h1>
         </div>
@@ -115,17 +109,6 @@ export function CadLessonWorkspace() {
           </div>
         ) : (
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div className="flex items-start gap-3">
-            <Ecto
-              size={44}
-              className="shrink-0"
-              emotion={ectoEmotion({
-                status: engine.status,
-                hasMistake: Boolean(engine.mistakeFeedback || engine.lastValidationFailure),
-                hintVisible: engine.hintVisible,
-                stepEmotion: step.emotion,
-              })}
-            />
             <div className="space-y-1 max-w-3xl">
               <div className="flex items-center gap-2">
                 <h2 className="text-sm font-semibold">{step.title}</h2>
@@ -145,7 +128,6 @@ export function CadLessonWorkspace() {
                 </p>
               )}
             </div>
-            </div>
 
             <div className="flex items-center gap-2 shrink-0">
               <button
@@ -153,7 +135,7 @@ export function CadLessonWorkspace() {
                 onClick={() => setEngine((prev) => (prev ? triggerGhostReplay(prev) : prev))}
                 className="px-3 py-1.5 text-xs font-medium rounded border border-black/15 bg-white hover:bg-[#f4f2ec] cursor-pointer"
               >
-                Show me again
+                Show target ({engine.ghostDemoVersion})
               </button>
               <button
                 type="button"
@@ -175,12 +157,6 @@ export function CadLessonWorkspace() {
           highlightedTarget={highlightedTarget}
         />
       </main>
-
-      <GhostOverlay
-        targetId={highlightedTarget}
-        action={engine.status === 'in_progress' ? step.ghostAction : null}
-        replayKey={engine.ghostDemoVersion}
-      />
 
       <footer className="px-4 py-1.5 text-[11px] text-neutral-500 bg-white border-t border-black/10 flex flex-wrap items-center justify-between gap-2">
         <span>Source: {engine.lesson.sources[0]?.title}</span>
