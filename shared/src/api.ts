@@ -86,8 +86,17 @@ export const GenerateLessonResponseSchema = z
 export type GenerateLessonResponse = z.infer<typeof GenerateLessonResponseSchema>
 
 // POST /api/tutor/ask
+export const TutorHistoryTurnSchema = z
+  .object({ role: z.enum(['learner', 'ecto']), text: z.string().trim().min(1).max(600) })
+  .strict()
+export type TutorHistoryTurn = z.infer<typeof TutorHistoryTurnSchema>
+
 export const TutorAskRequestSchema = z
-  .object({ question: z.string().trim().min(1).max(API_LIMITS.questionChars), context: TutorContextSchema })
+  .object({
+    question: z.string().trim().min(1).max(API_LIMITS.questionChars),
+    context: TutorContextSchema,
+    history: z.array(TutorHistoryTurnSchema).max(6).optional(),
+  })
   .strict()
 export type TutorAskRequest = z.infer<typeof TutorAskRequestSchema>
 export const TutorAnswerSchema = z

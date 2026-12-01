@@ -102,7 +102,19 @@ JSON shape: {"answer": string, "suggestedTarget"?: string}
 ${SAFETY}`
 }
 
-export function tutorUserPrompt(question: string, ctx: TutorContext): string {
+export function tutorUserPrompt(
+  question: string,
+  ctx: TutorContext,
+  history?: readonly { role: 'learner' | 'ecto'; text: string }[],
+): string {
+  const historyBlock =
+    history && history.length > 0
+      ? `Recent conversation:\n${untrusted(
+          'history',
+          history.map((h) => `${h.role === 'learner' ? 'Learner' : 'Ecto'}: ${h.text}`).join('\n'),
+          2000,
+        )}`
+      : ''
   return [
     `Lesson: ${ctx.lessonTitle} (${ctx.simulator}), status ${ctx.lessonStatus}`,
     `Step ${ctx.stepIndex + 1}/${ctx.stepCount}: ${ctx.stepTitle}\nNarration: ${ctx.stepNarration}\nReviewed hint: ${ctx.stepHint}\nKnown common mistake: ${ctx.commonMistake}`,
@@ -110,6 +122,7 @@ export function tutorUserPrompt(question: string, ctx: TutorContext): string {
     ctx.lastAction ? `Last learner action: ${ctx.lastAction.type} on ${ctx.lastAction.target} — ${ctx.lastAction.ok ? 'ok' : 'rejected'}${ctx.lastAction.message ? ` (${ctx.lastAction.message})` : ''}` : 'No learner action yet in this step.',
     ctx.lastValidationFailure ? `Last validation failure: ${ctx.lastValidationFailure}` : '',
     `Incorrect attempts on this step: ${ctx.incorrectAttempts}`,
+    historyBlock,
     `Learner question:\n${untrusted('question', question, 1000)}`,
   ]
     .filter(Boolean)

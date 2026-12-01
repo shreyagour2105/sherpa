@@ -52,10 +52,10 @@ export async function buildDeps(config: ServerConfig): Promise<Deps> {
   }
 }
 
-function limiter(perMinute: number) {
+function limiter(perWindow: number, windowMs = 60_000) {
   return rateLimit({
-    windowMs: 60_000,
-    limit: perMinute,
+    windowMs,
+    limit: perWindow,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     handler: (_req, res) => sendError(res, 'RATE_LIMITED', 'Too many requests. Please wait a moment and try again.'),
@@ -95,8 +95,8 @@ export function createApp(d: Deps) {
   app.use('/audio', express.static(path.join(d.content.dir, 'audio'), { maxAge: '1h', index: false, dotfiles: 'ignore' }))
 
   app.use('/api', limiter(60))
-  app.use([API_ROUTES.generateLesson.path, '/api/tutor', API_ROUTES.githubTour.path], limiter(20))
-  app.use('/api/voice', limiter(30))
+  app.use([API_ROUTES.generateLesson.path, '/api/tutor', API_ROUTES.githubTour.path], limiter(20), limiter(120, 60 * 60_000))
+  app.use('/api/voice', limiter(30), limiter(120, 60 * 60_000))
   app.use(express.json({ limit: API_LIMITS.jsonBodyBytes }))
   const normal = requestDeadline(API_LIMITS.requestTimeoutMs)
   const long = requestDeadline(GENERATE_DEADLINE_MS)

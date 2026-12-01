@@ -132,6 +132,39 @@
       "simulators": ["octave-sim"],
       "keywordGroups": [["plot", "graph", "figure"], ["why", "wrong", "incorrect", "empty", "length"]],
       "answer": "plot(x, y) needs x and y vectors of the exact same length. Generate x with linspace or a colon range, compute y from x, and call plot(x, y)."
+    },
+    {
+      "id": "git-undo-commit",
+      "simulators": ["git-sim", "github-sim"],
+      "keywordGroups": [["undo", "revert", "reset"], ["commit"]],
+      "answer": "Use git revert <commit> to safely create a new commit that undoes an earlier commit without rewriting shared history, or git reset --soft HEAD~1 locally to uncommit while keeping staged changes."
+    },
+    {
+      "id": "de-and-gate",
+      "simulators": ["digital-electronics-sim"],
+      "keywordGroups": [["and"], ["gate", "output", "when", "high", "true", "truth"]],
+      "answer": "An AND gate outputs 1 (HIGH) only when both Input A and Input B are 1. If either input is 0, the output is 0 (LOW).",
+      "suggestedTarget": "de.gate.and"
+    },
+    {
+      "id": "de-output-low",
+      "simulators": ["digital-electronics-sim"],
+      "keywordGroups": [["output"], ["low", "zero", "off", "false"]],
+      "answer": "Check your active gate and input toggles: for an AND gate, both Input A and Input B must be 1 for the output to go HIGH (1).",
+      "suggestedTarget": "de.input.a"
+    },
+    {
+      "id": "de-half-adder",
+      "simulators": ["digital-electronics-sim"],
+      "keywordGroups": [["half-adder", "half adder"], ["how", "work", "explain", "sum", "carry", "what"]],
+      "answer": "A half-adder adds two 1-bit inputs A and B using an XOR gate for the Sum (A XOR B) and an AND gate for the Carry (A AND B).",
+      "suggestedTarget": "de.mode.half-adder"
+    },
+    {
+      "id": "de-demorgan",
+      "simulators": ["digital-electronics-sim"],
+      "keywordGroups": [["morgan", "demorgan"], ["theorem", "law", "explain", "what"]],
+      "answer": "De Morgan's theorem states that NOT (A AND B) equals (NOT A) OR (NOT B), and NOT (A OR B) equals (NOT A) AND (NOT B)."
     }
   ]
 }

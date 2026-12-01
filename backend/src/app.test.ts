@@ -1,6 +1,6 @@
 import type { AddressInfo } from 'node:net'
 import type { Server } from 'node:http'
-import { ApiErrorSchema, GenerateLessonResponseSchema, HealthResponseSchema, SIMULATOR_IDS, TutorAnswerSchema, type SimulatorId } from '@sherpa/shared'
+import { ApiErrorSchema, GenerateLessonResponseSchema, HealthResponseSchema, SIMULATOR_IDS, TutorAnswerSchema, TutorHintResponseSchema, type SimulatorId } from '@sherpa/shared'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { buildDeps, createApp } from './app'
 import { loadConfig } from './config'
@@ -323,6 +323,104 @@ describe('sherpa api scaffold', () => {
     } finally {
       await new Promise<void>((resolve) => spaServer.close(() => resolve()))
       await rm(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('forwards bounded conversation history to the LLM and provides simulator-aware hints across all five courses', async () => {
+    const testServer = await new Promise<Server>((resolve) => {
+      const s = createApp(deps).listen(0, () => resolve(s))
+    })
+    const testBase = `http://127.0.0.1:${(testServer.address() as AddressInfo).port}`
+    const postLocal = (path: string, body: unknown) =>
+      fetch(`${testBase}${path}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+
+    try {
+      const deLesson = deps.content.lessons.get('de-and-gate')!
+      const step = deLesson.steps[0]
+      const deContext = {
+        lessonId: deLesson.id,
+        lessonTitle: deLesson.title,
+        simulator: 'digital-electronics-sim' as const,
+        stepId: step.id,
+        stepIndex: 0,
+        stepCount: deLesson.steps.length,
+        stepTitle: step.title,
+        stepNarration: step.narration,
+        stepHint: step.hint,
+        commonMistake: step.commonMistake,
+        lessonStatus: 'in_progress' as const,
+        simulatorState: { mode: 'single-gate', 'gate.type': 'AND', 'input.a': 0, 'input.b': 1, 'output.value': 0 },
+        lastAction: null,
+        lastValidationFailure: null,
+        incorrectAttempts: 0,
+      }
+
+      // Offline DE + Git FAQs
+      const deAnd = await postLocal('/api/tutor/ask', { question: 'When does an AND gate output 1?', context: deContext })
+      expect(deAnd.status).toBe(200)
+      expect(TutorAnswerSchema.parse(await deAnd.json()).answer).toContain('both Input A and Input B are 1')
+
+      const deMorgan = await postLocal('/api/tutor/ask', { question: "Explain De Morgan's theorem.", context: deContext })
+      expect(deMorgan.status).toBe(200)
+      expect(TutorAnswerSchema.parse(await deMorgan.json()).answer).toContain('NOT (A AND B)')
+
+      // History forwarding to LLM
+      const prevLlm = deps.llm
+      let seenPrompt = ''
+      deps.llm = {
+        modelId: 'gemini:gemini-3.1-flash-lite',
+        complete: async ({ user }) => {
+          seenPrompt = user
+          return { text: JSON.stringify({ answer: 'A half-adder uses XOR for Sum and AND for Carry.' }), latencyMs: 5 }
+        },
+      }
+      try {
+        const res = await postLocal('/api/tutor/ask', {
+          question: 'How does that relate to a half-adder?',
+          context: deContext,
+          history: [
+            { role: 'learner', text: 'When does an AND gate output 1?' },
+            { role: 'ecto', text: 'Only when both inputs are 1.' },
+          ],
+        })
+        expect(res.status).toBe(200)
+        expect(TutorAnswerSchema.parse(await res.json()).source).toBe('live')
+        expect(seenPrompt).toContain('Recent conversation:')
+        expect(seenPrompt).toContain('Learner: When does an AND gate output 1?')
+      } finally {
+        deps.llm = prevLlm
+      }
+
+      // Simulator-aware hint for Git when repo is uninitialized
+      const gitLesson = deps.content.lessons.get('git-init')!
+      const gitHint = await postLocal('/api/tutor/hint', {
+        reason: 'requested',
+        context: {
+          lessonId: gitLesson.id,
+          lessonTitle: gitLesson.title,
+          simulator: 'git-sim',
+          stepId: gitLesson.steps[1]?.id ?? gitLesson.steps[0].id,
+          stepIndex: 0,
+          stepCount: gitLesson.steps.length,
+          stepTitle: gitLesson.steps[0].title,
+          stepNarration: gitLesson.steps[0].narration,
+          stepHint: gitLesson.steps[0].hint,
+          commonMistake: gitLesson.steps[0].commonMistake,
+          lessonStatus: 'in_progress',
+          simulatorState: { initialized: false, 'staged.count': 0 },
+          lastAction: null,
+          lastValidationFailure: null,
+          incorrectAttempts: 0,
+        },
+      })
+      expect(gitHint.status).toBe(200)
+      expect(TutorHintResponseSchema.parse(await gitHint.json()).hint).toContain('git init')
+    } finally {
+      await new Promise<void>((resolve) => testServer.close(() => resolve()))
     }
   })
 })

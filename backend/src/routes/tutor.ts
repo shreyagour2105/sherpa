@@ -125,7 +125,7 @@ async function answer(d: Deps, input: TutorAskRequest, signal: AbortSignal): Pro
     const { value, attempts, latencyMs } = await generateStructured({
       llm: d.llm,
       system: tutorSystemPrompt(valid, catalogue),
-      user: tutorUserPrompt(input.question, ctx),
+      user: tutorUserPrompt(input.question, ctx, input.history),
       schema: AiAnswerSchema,
       maxTokens: d.config.bedrock.maxTokensTutor,
       temperature: 0.3,

@@ -63,7 +63,13 @@ export function useTutor({ getContext, speakAnswers, onRecordingStart, onSession
   const streamRef = useRef<MediaStream | null>(null)
   const stopTimerRef = useRef<number | null>(null)
   const lastAnswerRef = useRef<string | null>(null)
+  const messagesRef = useRef<TutorMessage[]>([])
+  const ttsCacheRef = useRef<Map<string, Blob>>(new Map())
   const askRef = useRef<(q: string, viaVoice?: boolean) => Promise<void>>(async () => undefined)
+
+  useEffect(() => {
+    messagesRef.current = messages
+  }, [messages])
 
   const push = useCallback((message: Omit<TutorMessage, 'id'>) => {
     const id = nextId.current++
@@ -80,9 +86,18 @@ export function useTutor({ getContext, speakAnswers, onRecordingStart, onSession
     async (text: string, messageId: number, signal: AbortSignal) => {
       setPhase('speaking')
       try {
-        if (!(await liveVoiceConfigured())) throw new Error('Voice service not configured')
-        const audio = await synthesizeSpeech(text, signal)
-        await player.play(audio.blob)
+        let blob = ttsCacheRef.current.get(text)
+        if (!blob) {
+          if (!(await liveVoiceConfigured())) throw new Error('Voice service not configured')
+          const audio = await synthesizeSpeech(text, signal)
+          blob = audio.blob
+          if (ttsCacheRef.current.size >= 10) {
+            const firstKey = ttsCacheRef.current.keys().next().value
+            if (firstKey !== undefined) ttsCacheRef.current.delete(firstKey)
+          }
+          ttsCacheRef.current.set(text, blob)
+        }
+        await player.play(blob)
       } catch (err) {
         if (signal.aborted) return
         setMessages((prev) => prev.map((m) => (m.id === messageId ? { ...m, audioUnavailable: true } : m)))
@@ -101,10 +116,11 @@ export function useTutor({ getContext, speakAnswers, onRecordingStart, onSession
       abortRef.current = controller
       player.stop()
       setError(null)
+      const history = messagesRef.current.slice(-6).map((m) => ({ role: m.role, text: m.text.slice(0, 600) }))
       push({ role: 'learner', text, viaVoice })
       setPhase('thinking')
       try {
-        const answer = await askTutor(text, getContext(), controller.signal)
+        const answer = await askTutor(text, getContext(), controller.signal, history)
         if (controller.signal.aborted) return
         lastAnswerRef.current = answer.answer
         const id = push({ role: 'ecto', text: answer.answer, source: answer.source })
