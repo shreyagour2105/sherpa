@@ -7,6 +7,7 @@ import {
   currentStep,
   dispatchLessonAction,
   resetLessonEngine,
+  restartCurrentStep,
   showStepHint,
   triggerGhostReplay,
   type LessonEngineState,
@@ -228,6 +229,10 @@ export function CadLessonPlayer({ lesson, generated }: CadLessonPlayerProps) {
               hintLoading={hintLoading}
               onReplay={() => setEngine((prev) => triggerGhostReplay(prev))}
               onHint={() => void requestHint('requested')}
+              onRestartStep={() => {
+                setEngine((prev) => restartCurrentStep(prev))
+                setNudge(null)
+              }}
               stepEmotion={step.emotion}
             />
           ) : (

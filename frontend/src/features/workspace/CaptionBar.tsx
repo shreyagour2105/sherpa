@@ -19,6 +19,7 @@ export interface CaptionBarProps {
   hint: { text: string; source: 'live' | 'fallback' | 'lesson' } | null
   onReplay: () => void
   onHint: () => void
+  onRestartStep: () => void
   hintLoading: boolean
   stepEmotion?: Emotion
 }
@@ -101,6 +102,14 @@ export function CaptionBar(props: CaptionBarProps) {
       </div>
       <div className="flex shrink-0 flex-col items-end gap-2">
         <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={props.onRestartStep}
+            title="Undo what you did in this step and try it again"
+            className="cursor-pointer rounded-md border border-[#252923]/15 bg-white px-3 py-1.5 text-xs font-medium hover:bg-[#F4F2EC]"
+          >
+            Restart step
+          </button>
           <button
             type="button"
             onClick={props.onReplay}

@@ -19,7 +19,7 @@ describe('CourseDetailPage', () => {
   it('lists real lessons for the interactive CAD course', () => {
     at('/courses/cad-fundamentals')
     expect(screen.getByRole('heading', { level: 1, name: '3D CAD Fundamentals' })).toBeInTheDocument()
-    expect(screen.getAllByRole('link', { name: 'Open lesson' })).toHaveLength(2)
+    expect(screen.getAllByRole('link', { name: 'Open lesson' })).toHaveLength(5)
   })
 
   it('shows an upcoming course as a syllabus preview with no lesson links', () => {
