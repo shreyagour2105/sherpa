@@ -229,7 +229,7 @@ export function applyGithubAction(state: GhState, action: GhAction): GhState {
       return accept({ view: 'commits', branchMenuOpen: false, codeMenuOpen: false })
 
     case 'toggle_code_menu':
-      if (state.view !== 'code') return reject('The Code menu is on the Code tab.')
+      if (state.view !== 'code' && state.view !== 'commits') return reject('The Code menu is on the Code tab.')
       return accept({ codeMenuOpen: !state.codeMenuOpen, branchMenuOpen: false })
     case 'copy_clone_url':
       if (!state.codeMenuOpen) return reject('Open the Code menu first.')

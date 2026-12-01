@@ -32,13 +32,20 @@ const TAB: Record<string, string> = {
  * leads to it. Pages reached by a button inside a tab (new issue, new PR)
  * are left alone: the lesson's previous step already took the learner there.
  */
+const CONVERSATION_CONTROLS: readonly string[] = [G.prComment, G.prCommentSubmit, G.prMerge, G.prMergeConfirm, G.prDeleteBranch]
+const FILE_ROWS: readonly string[] = [G.fileReadme, G.fileApp, G.fileWorkflow, G.fileLicense]
+const point = (target: string) => ({ target, action: { type: 'click' as const, target } })
+
 export function githubGuideTarget(step: LessonStep, s: GhState): { target: string; action: GhostAction } | null {
   const area = areaOf(step.target)
   if (area === 'anywhere') return null
+  // Same page, hidden behind a sub-view.
+  if (s.view === 'pull' && CONVERSATION_CONTROLS.includes(step.target) && s.prTab !== 'conversation') return point(G.prTabConversation)
+  if (s.view === 'code' && FILE_ROWS.includes(step.target) && s.openPath && !s.editing) return point(G.fileClose)
   const onPage =
     area === s.view ||
     (area === 'code' && (s.view === 'commits' || (step.target === G.compareBanner && s.view === 'pulls' && comparableBranch(s) !== null)))
   if (onPage) return null
   const tab = TAB[area]
-  return tab ? { target: tab, action: { type: 'click', target: tab } } : null
+  return tab ? point(tab) : null
 }

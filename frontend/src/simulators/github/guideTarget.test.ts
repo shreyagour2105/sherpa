@@ -20,3 +20,21 @@ describe('githubGuideTarget', () => {
     expect(githubGuideTarget(stepFor(G.releasesNew), onIssues)?.target).toBe(G.tabReleases)
   })
 })
+
+describe('githubGuideTarget inside a page', () => {
+  it('points at Conversation when the comment box or Merge is on another pull request tab', () => {
+    let s = createInitialGithubState()
+    for (const a of [
+      { type: 'open_compare', target: G.compareBanner },
+      { type: 'create_pull', target: G.prCreate },
+      { type: 'pr_tab', target: G.prTabChecks, tab: 'checks' },
+    ] as const) s = applyGithubAction(s, a)
+    expect(githubGuideTarget(stepFor(G.prComment), s)?.target).toBe(G.prTabConversation)
+    expect(githubGuideTarget(stepFor(G.prMerge), s)?.target).toBe(G.prTabConversation)
+    expect(githubGuideTarget(stepFor(G.prTabFiles), s)).toBeNull()
+  })
+  it('points back to the file list when another file is open', () => {
+    const s = applyGithubAction(createInitialGithubState(), { type: 'open_file', target: G.fileApp, path: 'src/app.js' })
+    expect(githubGuideTarget(stepFor(G.fileReadme), s)?.target).toBe(G.fileClose)
+  })
+})

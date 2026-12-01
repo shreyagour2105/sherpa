@@ -72,8 +72,10 @@ export function GithubSimulator({ state, onAction, highlightedTarget }: Props) {
         type="button"
         data-sherpa-target={id}
         aria-current={active ? 'page' : undefined}
+        disabled={state.editing}
+        title={state.editing ? 'Commit or cancel your edit first' : undefined}
         onClick={act({ type: 'navigate', target: id, view })}
-        className={`-mb-px cursor-pointer border-b-2 px-3 py-2 text-sm ${active ? 'border-[#c2603a] font-semibold' : 'border-transparent text-[#252923]/75 hover:text-[#252923]'} ${hl(id)}`}
+        className={`-mb-px cursor-pointer border-b-2 px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50 ${active ? 'border-[#c2603a] font-semibold' : 'border-transparent text-[#252923]/75 hover:text-[#252923]'} ${hl(id)}`}
       >
         {label}
         {count !== undefined && count > 0 && <span className="ml-1.5 rounded-full bg-[#252923]/10 px-1.5 text-[11px]">{count}</span>}
@@ -179,6 +181,8 @@ function CodeView({ state, onAction, hl, text }: ViewProps & { text: TextProps }
             type="button"
             data-sherpa-target={G.branchMenu}
             aria-expanded={state.branchMenuOpen}
+            disabled={state.editing}
+            title={state.editing ? 'Commit or cancel your edit before switching branches' : undefined}
             onClick={() => onAction({ type: 'toggle_branch_menu', target: G.branchMenu })}
             className={`${btn} ${hl(G.branchMenu)}`}
           >
@@ -214,7 +218,14 @@ function CodeView({ state, onAction, hl, text }: ViewProps & { text: TextProps }
           )}
         </div>
         <span className="text-xs text-[#252923]/70">{state.branches.length} branches</span>
-        <button type="button" data-sherpa-target={G.codeHistory} onClick={() => onAction({ type: 'view_history', target: G.codeHistory })} className={`ml-auto cursor-pointer text-xs font-medium text-[#3f5a37] hover:underline ${hl(G.codeHistory)}`}>
+        <button
+          type="button"
+          data-sherpa-target={G.codeHistory}
+          disabled={state.editing}
+          title={state.editing ? 'Commit or cancel your edit first' : undefined}
+          onClick={() => onAction({ type: 'view_history', target: G.codeHistory })}
+          className={`ml-auto cursor-pointer text-xs font-medium text-[#3f5a37] hover:underline disabled:cursor-not-allowed disabled:opacity-50 ${hl(G.codeHistory)}`}
+        >
           🕓 {branch.commits.length} commits
         </button>
         <div className="relative">
@@ -230,8 +241,13 @@ function CodeView({ state, onAction, hl, text }: ViewProps & { text: TextProps }
                   type="button"
                   data-sherpa-target={G.codeCloneCopy}
                   onClick={() => {
-                    void navigator.clipboard?.writeText(REPO.cloneUrl).catch(() => undefined)
                     onAction({ type: 'copy_clone_url', target: G.codeCloneCopy })
+                    // Embedded previews may block the clipboard; the lesson doesn't depend on it.
+                    try {
+                      void navigator.clipboard?.writeText(REPO.cloneUrl).catch(() => undefined)
+                    } catch {
+                      /* clipboard unavailable */
+                    }
                   }}
                   className={`${btn} ${hl(G.codeCloneCopy)}`}
                 >
@@ -301,7 +317,14 @@ function FileView({ state, onAction, hl, text }: ViewProps & { text: TextProps }
     <Box>
       <div className="flex items-center justify-between gap-2 border-b border-[#252923]/10 bg-[#F4F2EC] px-3 py-2">
         <div className="flex items-center gap-2 text-sm">
-          <button type="button" data-sherpa-target={G.fileClose} onClick={() => onAction({ type: 'close_file', target: G.fileClose })} className={`cursor-pointer text-[#3f5a37] hover:underline ${hl(G.fileClose)}`}>
+          <button
+            type="button"
+            data-sherpa-target={G.fileClose}
+            disabled={state.editing}
+            title={state.editing ? 'Commit or cancel your edit first' : undefined}
+            onClick={() => onAction({ type: 'close_file', target: G.fileClose })}
+            className={`cursor-pointer text-[#3f5a37] hover:underline disabled:cursor-not-allowed disabled:no-underline disabled:opacity-60 ${hl(G.fileClose)}`}
+          >
             {REPO.name}
           </button>
           <span className="text-[#252923]/75">/</span>
@@ -325,7 +348,14 @@ function FileView({ state, onAction, hl, text }: ViewProps & { text: TextProps }
             <button type="button" data-sherpa-target={G.editorCancel} onClick={() => onAction({ type: 'cancel_edit', target: G.editorCancel })} className={btn}>
               Cancel changes
             </button>
-            <button type="button" data-sherpa-target={G.commitOpen} onClick={() => onAction({ type: 'open_commit_dialog', target: G.commitOpen })} className={`${primary} ${hl(G.commitOpen)}`}>
+            <button
+              type="button"
+              data-sherpa-target={G.commitOpen}
+              disabled={state.text.editorDraft === (branch.files[path] ?? '')}
+              title={state.text.editorDraft === (branch.files[path] ?? '') ? 'Change the file first' : undefined}
+              onClick={() => onAction({ type: 'open_commit_dialog', target: G.commitOpen })}
+              className={`${primary} ${hl(G.commitOpen)}`}
+            >
               Commit changes…
             </button>
           </div>
