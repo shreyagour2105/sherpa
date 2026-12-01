@@ -91,11 +91,11 @@ npm run test:e2e     # Playwright + Axe Core browser suite
 
 ### Recent Commits
 
+- `16ba3a8 tune: lock challenge labs and projects until the course lessons are done`
+- `55d83bb scribble: update generated README sections [skip ci]`
 - `3659f79 checkpoint: e2e for the learning platform, tracker and Antigravity handoff`
 - `54bf04b tune: Ecto offline troubleshooting, lesson recommendations, browser voice stop`
 - `4206d59 brainwave: Digital Electronics practice — Boolean calculator, predictions, truth tables, circuit lab, full adder`
-- `088a8cf brainwave: course contents, challenge labs, final projects, assessments, XP, streaks and badges`
-- `967cbd9 polish: dark and light themes, responsive navigation, theme tokens across every page`
 
 ### wHACKiest Commit Prefixes
 
