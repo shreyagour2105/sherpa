@@ -7,9 +7,14 @@ import { CAD_CAPABILITIES } from './simulators/onshape-sim'
 import { GITHUB_CAPABILITIES } from './simulators/github-sim'
 import { GIT_CAPABILITIES } from './simulators/git-sim'
 import { OCTAVE_CAPABILITIES } from './simulators/octave-sim'
+import { PRACTICE_CAPABILITIES } from './simulators/practice'
 
 /** Capability registry for all implemented Sherpa simulators. */
 export const SIMULATOR_REGISTRY: Partial<Record<SimulatorId, SimulatorCapabilities>> = {
+  // The lightweight per-course practice simulators (Python, C, KiCad, Linux,
+  // Web, Security and Blender). The richer dedicated simulators below win for
+  // the ids they share (Git, Octave and Arduino).
+  ...PRACTICE_CAPABILITIES,
   'onshape-sim': CAD_CAPABILITIES,
   'github-sim': GITHUB_CAPABILITIES,
   'git-sim': GIT_CAPABILITIES,

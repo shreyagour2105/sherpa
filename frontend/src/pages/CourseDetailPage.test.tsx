@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
 import { CourseDetailPage } from './CourseDetailPage'
@@ -36,11 +36,10 @@ describe('CourseDetailPage', () => {
     expect(screen.getByRole('link', { name: 'Arduino Documentation' })).toHaveAttribute('href', 'https://docs.arduino.cc/')
   })
 
-  it('shows an upcoming course as a syllabus preview with no lesson links', () => {
+  it('lists the practice-simulator lessons for a newer course', () => {
     at('/courses/pcb-design')
-    expect(screen.getByText('This course is a syllabus preview.')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Planned modules' })).toBeInTheDocument()
-    expect(within(screen.getByRole('main')).queryByRole('link', { name: /Open lesson|Start learning|Continue/ })).toBeNull()
+    expect(screen.getByRole('heading', { level: 1, name: 'KiCad and PCB Design' })).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'Open lesson' })).toHaveLength(3)
     expect(screen.getByRole('link', { name: 'KiCad Documentation' })).toHaveAttribute('href', 'https://docs.kicad.org/')
   })
 

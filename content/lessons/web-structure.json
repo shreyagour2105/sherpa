@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "id": "web-structure",
+  "tool": "web-sim",
+  "title": "Structure a page with HTML",
+  "description": "HTML describes what each part of a page is: a heading, a paragraph, a link, a list. Build a small page and watch the preview update as you type.",
+  "difficulty": "beginner",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for this practice simulator. No third-party text or assets were copied."
+    },
+    {
+      "title": "MDN Web Docs: Learn web development",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "Mozilla and individual contributors",
+      "licence": "CC BY-SA 2.5"
+    }
+  ],
+  "steps": [
+    {
+      "id": "h1",
+      "title": "Add a main heading",
+      "target": "web.editor",
+      "narration": "Everything visible goes between <body> and </body>. On the empty line inside the body, type <h1>Hello, web</h1>. The preview on the right updates as you type.",
+      "ghostAction": {
+        "type": "type",
+        "target": "web.editor",
+        "value": "<h1>Hello, web</h1>"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "html.hasH1",
+        "value": true
+      },
+      "hint": "Click the empty line between <body> and </body> and type <h1>Hello, web</h1>",
+      "commonMistake": "Forgetting the closing tag. Most elements need an opening <h1> and a closing </h1>.",
+      "emotion": "encouraging",
+      "path": "index.html"
+    },
+    {
+      "id": "p",
+      "title": "Add a paragraph",
+      "target": "web.editor",
+      "narration": "Under the heading, add a paragraph: <p>This is my first web page.</p>. Browsers add space around paragraphs for you.",
+      "ghostAction": {
+        "type": "type",
+        "target": "web.editor",
+        "value": "<p>This is my first web page.</p>"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "html.hasParagraph",
+        "value": true
+      },
+      "hint": "Type <p>This is my first web page.</p> on a new line below the heading.",
+      "commonMistake": "Using <br> to space things out. Wrap text in <p> instead and let CSS handle spacing.",
+      "path": "index.html"
+    },
+    {
+      "id": "a",
+      "title": "Add a link",
+      "target": "web.editor",
+      "narration": "Links use the a element. The href attribute says where it goes: <a href=\"https://developer.mozilla.org\">MDN Web Docs</a>",
+      "ghostAction": {
+        "type": "type",
+        "target": "web.editor",
+        "value": "<a href=\"https://developer.mozilla.org\">MDN Web Docs</a>"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "html.hasLink",
+            "value": true
+          },
+          {
+            "op": "notEquals",
+            "field": "html.linkHref",
+            "value": null
+          }
+        ]
+      },
+      "hint": "Type <a href=\"https://developer.mozilla.org\">MDN Web Docs</a> — the address goes in quotes.",
+      "commonMistake": "Putting the address between the tags. That’s the text people click; the address goes in href.",
+      "emotion": "curious",
+      "path": "index.html"
+    },
+    {
+      "id": "ul",
+      "title": "Add a list",
+      "target": "web.editor",
+      "narration": "Lists group related items. Type <ul>, then two items like <li>HTML</li> and <li>CSS</li>, then </ul>.",
+      "ghostAction": {
+        "type": "type",
+        "target": "web.editor",
+        "value": "<ul><li>HTML</li><li>CSS</li></ul>"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "html.hasList",
+        "value": true
+      },
+      "hint": "Type <ul><li>HTML</li><li>CSS</li></ul> below the link.",
+      "commonMistake": "Writing items as separate paragraphs with dashes. A real list is easier to read and style, and screen readers announce it as a list.",
+      "emotion": "celebrating",
+      "path": "index.html"
+    }
+  ]
+}

@@ -1,7 +1,9 @@
 import { Link, useParams } from 'react-router-dom'
 import { SiteFooter, SiteHeader } from '../components/SiteHeader'
 import { findLesson } from '../features/lessons/lessonRegistry'
-import { LessonPlayer } from '../features/workspace/LessonPlayer'
+import { PracticeLessonPlayer } from '../features/workspace/PracticeLessonPlayer'
+import { RichLessonPlayer } from '../features/workspace/RichLessonPlayer'
+import { PRACTICE_SIMS } from '../simulators/practice/registry'
 
 function NotPlayable({ title, body }: { title: string; body: string }) {
   return (
@@ -37,12 +39,14 @@ export function LearnPage() {
     )
   }
 
+  const { lesson } = found
+  const practice = PRACTICE_SIMS[lesson.tool as keyof typeof PRACTICE_SIMS]
+  const generated = found.kind === 'generated' ? { source: found.source, model: found.model } : undefined
+
   // key: a fresh engine per lesson
-  return (
-    <LessonPlayer
-      key={found.lesson.id}
-      lesson={found.lesson}
-      generated={found.kind === 'generated' ? { source: found.source, model: found.model } : undefined}
-    />
-  )
+  if (practice) {
+    return <PracticeLessonPlayer key={lesson.id} lesson={lesson} sim={practice} />
+  }
+
+  return <RichLessonPlayer key={lesson.id} lesson={lesson} generated={generated} />
 }

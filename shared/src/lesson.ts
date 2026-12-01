@@ -8,6 +8,13 @@ export const SIMULATOR_IDS = [
   'octave-sim',
   'digital-electronics-sim',
   'arduino-sim',
+  'linux-sim',
+  'python-sim',
+  'c-sim',
+  'kicad-sim',
+  'web-sim',
+  'security-sim',
+  'blender-sim',
 ] as const
 export const SimulatorIdSchema = z.enum(SIMULATOR_IDS)
 export type SimulatorId = z.infer<typeof SimulatorIdSchema>

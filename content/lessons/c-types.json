@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "id": "c-types",
+  "tool": "c-sim",
+  "title": "Types: why 7 / 2 is 3 in C",
+  "description": "Work out an average and discover integer division. Change the variable type, the printf format, and add a cast to get the right answer.",
+  "difficulty": "intermediate",
+  "estimatedDuration": 6,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for this practice simulator. No third-party text or assets were copied."
+    },
+    {
+      "title": "C reference (cppreference.com)",
+      "url": "https://en.cppreference.com/w/c",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "cppreference.com contributors",
+      "licence": "CC BY-SA 3.0"
+    },
+    {
+      "title": "GCC online documentation",
+      "url": "https://gcc.gnu.org/onlinedocs/",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "Free Software Foundation"
+    }
+  ],
+  "steps": [
+    {
+      "id": "run",
+      "title": "Build and run",
+      "target": "c.term.input",
+      "narration": "Compile and run average.c: type gcc average.c -o average, then ./average. 7 divided by 2 should be 3.5 — what does it print?",
+      "ghostAction": {
+        "type": "type",
+        "target": "c.term.input",
+        "value": "gcc average.c -o average"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "run.upToDate",
+            "value": true
+          },
+          {
+            "op": "inRange",
+            "field": "run.count",
+            "min": 1,
+            "max": 1000000000.0
+          }
+        ]
+      },
+      "hint": "Type gcc average.c -o average, press Enter, then type ./average.",
+      "commonMistake": "Assuming the computer is right. Always check results against what you expect.",
+      "emotion": "curious"
+    },
+    {
+      "id": "double",
+      "title": "Use a decimal type",
+      "target": "c.editor",
+      "narration": "An int can only hold whole numbers. On line 6 change int average to double average, and on line 7 change %d to %.2f so printf shows two decimals.",
+      "ghostAction": {
+        "type": "type",
+        "target": "c.editor",
+        "value": "double average"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "source.averageType",
+            "value": "double"
+          },
+          {
+            "op": "equals",
+            "field": "source.formatFloat",
+            "value": true
+          }
+        ]
+      },
+      "hint": "Line 6: double average = total / count;  Line 7: printf(\"Average: %.2f\\n\", average);",
+      "commonMistake": "Changing only the type. printf’s %d must match: use %f (or %.2f) for a double.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "rebuild",
+      "title": "Rebuild and run",
+      "target": "c.term.input",
+      "narration": "Build and run again. You’ll get 3.00, not 3.50: total and count are both ints, so C divides them as whole numbers before storing the result.",
+      "ghostAction": {
+        "type": "type",
+        "target": "c.term.input",
+        "value": "gcc average.c -o average"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "run.upToDate",
+            "value": true
+          },
+          {
+            "op": "equals",
+            "field": "source.averageType",
+            "value": "double"
+          }
+        ]
+      },
+      "hint": "Type gcc average.c -o average, then ./average.",
+      "commonMistake": "Thinking the type of the result decides the division. In C, the operands decide.",
+      "mistakes": [
+        {
+          "when": {
+            "op": "all",
+            "conditions": [
+              {
+                "op": "equals",
+                "field": "build.upToDate",
+                "value": false
+              },
+              {
+                "op": "equals",
+                "field": "run.upToDate",
+                "value": false
+              },
+              {
+                "op": "inRange",
+                "field": "run.count",
+                "min": 2,
+                "max": 1000000000.0
+              }
+            ]
+          },
+          "feedback": "That printed the old result: ./program runs the last build, not your edited file. Run gcc again first, then run the program."
+        }
+      ]
+    },
+    {
+      "id": "cast",
+      "title": "Cast before dividing",
+      "target": "c.editor",
+      "narration": "Make one side a double before the division: change line 6 to double average = (double) total / count;",
+      "ghostAction": {
+        "type": "type",
+        "target": "c.editor",
+        "value": "(double) total"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "source.usesCast",
+        "value": true
+      },
+      "hint": "Put (double) right before total on line 6.",
+      "commonMistake": "Casting the whole result: (double)(total / count) still divides as integers first."
+    },
+    {
+      "id": "check",
+      "title": "Rebuild and check",
+      "target": "c.term.input",
+      "narration": "Build and run one last time. Average: 3.50 — correct at last.",
+      "ghostAction": {
+        "type": "type",
+        "target": "c.term.input",
+        "value": "gcc average.c -o average"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "run.upToDate",
+            "value": true
+          },
+          {
+            "op": "equals",
+            "field": "source.usesCast",
+            "value": true
+          },
+          {
+            "op": "equals",
+            "field": "run.output",
+            "value": "Average: 3.50"
+          }
+        ]
+      },
+      "hint": "Type gcc average.c -o average, then ./average.",
+      "commonMistake": "Trusting output you haven’t checked by hand at least once.",
+      "mistakes": [
+        {
+          "when": {
+            "op": "all",
+            "conditions": [
+              {
+                "op": "equals",
+                "field": "build.upToDate",
+                "value": false
+              },
+              {
+                "op": "equals",
+                "field": "run.upToDate",
+                "value": false
+              },
+              {
+                "op": "inRange",
+                "field": "run.count",
+                "min": 2,
+                "max": 1000000000.0
+              }
+            ]
+          },
+          "feedback": "That printed the old result: ./program runs the last build, not your edited file. Run gcc again first, then run the program."
+        }
+      ],
+      "emotion": "celebrating"
+    }
+  ]
+}

@@ -1,4 +1,17 @@
-import type { CadAction, CadState, Lesson, TutorContext } from '@sherpa/shared'
+import type {
+  ArduinoAction,
+  CadAction,
+  CadState,
+  DeAction,
+  GitAction,
+  GitState,
+  GithubAction,
+  GithubState,
+  Lesson,
+  OctaveAction,
+  OctaveState,
+  TutorContext,
+} from '@sherpa/shared'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -13,8 +26,19 @@ import {
   type LessonEngineState,
 } from '../../engine/lessonEngine'
 import { loadLessonProgress } from '../../engine/progressStorage'
+import type { SimulatorAdapter } from '../../engine/simulatorAdapter'
+import { ArduinoSimulator } from '../../simulators/arduino/ArduinoSimulator'
+import { arduinoAdapter, type ArduinoState } from '../../simulators/arduino/arduinoAdapter'
 import { cadAdapter } from '../../simulators/cad/cadAdapter'
 import { CadSimulator } from '../../simulators/cad/CadSimulator'
+import { deAdapter, type DeState } from '../../simulators/digital-electronics/deAdapter'
+import { DigitalElectronicsSimulator } from '../../simulators/digital-electronics/DigitalElectronicsSimulator'
+import { gitAdapter } from '../../simulators/git/gitAdapter'
+import { GitWorkspace } from '../../simulators/git/GitWorkspace'
+import { githubAdapter } from '../../simulators/github/githubAdapter'
+import { GithubWorkspace } from '../../simulators/github/GithubWorkspace'
+import { octaveAdapter } from '../../simulators/octave/octaveAdapter'
+import { OctaveWorkspace } from '../../simulators/octave/OctaveWorkspace'
 import { getHint } from '../../services/api'
 import { courseForLesson } from '../catalogue/courses'
 import { GhostOverlay } from '../ecto/GhostOverlay'
@@ -22,7 +46,7 @@ import { findLesson } from '../lessons/lessonRegistry'
 import { TutorPanel } from '../tutor/TutorPanel'
 import type { TutorPhase } from '../tutor/useTutor'
 import { CaptionBar } from './CaptionBar'
-import { completionSummary } from './completionSummary'
+import { completionSummary, type AnySimState } from './completionSummary'
 import { CompletionPanel } from './CompletionPanel'
 import { ConfirmDialog } from './ConfirmDialog'
 import { LessonRail } from './LessonRail'
@@ -30,6 +54,8 @@ import { ToolSwitcher } from './ToolSwitcher'
 
 const INACTIVITY_HINT_MS = 15_000
 const VOICE_KEY = 'sherpa.voice'
+
+const PRACTICAL_LESSONS = new Set(['cad-mounting-bracket', 'git-workflow-challenge', 'octave-signal-project'])
 
 function readVoicePref(): boolean {
   try {
@@ -45,31 +71,55 @@ interface HintState {
   source: 'live' | 'fallback' | 'lesson'
 }
 
-export interface CadLessonPlayerProps {
+export interface RichLessonPlayerProps {
   lesson: Lesson
   generated?: { source: 'live' | 'fallback'; model?: string }
 }
 
-function resolveActiveTarget(stepId: string, defaultTarget: string, sim: CadState): string {
-  if (stepId === 'draw-rectangle' && sim.activeTool === 'rectangle' && !sim.activeSketch?.rectangle) {
-    return 'cad.viewport'
-  }
-  if (stepId === 'apply-dimensions' && sim.activeSketch?.rectangle) {
-    return sim.activeSketch.rectangle.width === 60 ? 'cad.props.height' : 'cad.props.width'
-  }
-  if (stepId === 'extrude-solid' && sim.mode === 'extrude' && sim.extrudeDraft) {
-    if (!sim.extrudeDraft.profileId) return 'cad.props.extrude-profile'
-    return sim.extrudeDraft.depth === 20 ? 'cad.props.extrude-confirm' : 'cad.props.depth'
-  }
-  if (stepId === 'apply-fillet' && sim.mode === 'fillet' && sim.filletDraft) {
-    if (!sim.filletDraft.edgeId) return 'cad.props.fillet-edge'
-    return sim.filletDraft.radius === 3 ? 'cad.props.fillet-confirm' : 'cad.props.fillet-radius'
+function resolveActiveTarget(stepId: string, defaultTarget: string, sim: AnySimState): string {
+  if ('activeSketch' in sim) {
+    if (stepId === 'draw-rectangle' && sim.activeTool === 'rectangle' && !sim.activeSketch?.rectangle) {
+      return 'cad.viewport'
+    }
+    if (stepId === 'apply-dimensions' && sim.activeSketch?.rectangle) {
+      return sim.activeSketch.rectangle.width === 60 ? 'cad.props.height' : 'cad.props.width'
+    }
+    if (stepId === 'extrude-solid' && sim.mode === 'extrude' && sim.extrudeDraft) {
+      if (!sim.extrudeDraft.profileId) return 'cad.props.extrude-profile'
+      return sim.extrudeDraft.depth === 20 ? 'cad.props.extrude-confirm' : 'cad.props.depth'
+    }
+    if (stepId === 'apply-fillet' && sim.mode === 'fillet' && sim.filletDraft) {
+      if (!sim.filletDraft.edgeId) return 'cad.props.fillet-edge'
+      return sim.filletDraft.radius === 3 ? 'cad.props.fillet-confirm' : 'cad.props.fillet-radius'
+    }
   }
   return defaultTarget
 }
 
-export function CadLessonPlayer({ lesson, generated }: CadLessonPlayerProps) {
-  const [engine, setEngine] = useState<LessonEngineState<CadState>>(() => createLessonEngine(lesson, cadAdapter))
+type AnySimAction = CadAction | GithubAction | GitAction | OctaveAction | DeAction | ArduinoAction
+
+function adapterForTool(tool: Lesson['tool']): SimulatorAdapter<AnySimState, AnySimAction> {
+  switch (tool) {
+    case 'onshape-sim':
+      return cadAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
+    case 'github-sim':
+      return githubAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
+    case 'git-sim':
+      return gitAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
+    case 'octave-sim':
+      return octaveAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
+    case 'digital-electronics-sim':
+      return deAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
+    case 'arduino-sim':
+      return arduinoAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
+    default:
+      throw new Error(`No rich simulator adapter for ${tool}`)
+  }
+}
+
+export function RichLessonPlayer({ lesson, generated }: RichLessonPlayerProps) {
+  const adapter = adapterForTool(lesson.tool)
+  const [engine, setEngine] = useState<LessonEngineState<AnySimState>>(() => createLessonEngine(lesson, adapter))
   const [voiceOn, setVoiceOn] = useState(readVoicePref)
   const [tutorPhase, setTutorPhase] = useState<TutorPhase>('idle')
   const [confirmReset, setConfirmReset] = useState(false)
@@ -92,7 +142,7 @@ export function CadLessonPlayer({ lesson, generated }: CadLessonPlayerProps) {
   const visibleHint = hint && hint.key === stepKey ? hint : null
   const feedback = inProgress ? (engine.mistakeFeedback ?? engine.lastValidationFailure) : null
 
-  const getContext = useCallback((): TutorContext => buildTutorContext(engineRef.current, cadAdapter), [])
+  const getContext = useCallback((): TutorContext => buildTutorContext(engineRef.current, adapter), [adapter])
 
   const requestHint = useCallback(
     async (reason: 'requested' | 'inactivity') => {
@@ -112,10 +162,8 @@ export function CadLessonPlayer({ lesson, generated }: CadLessonPlayerProps) {
     [getContext],
   )
 
-  const isPractical = lesson.id === 'cad-mounting-bracket'
+  const isPractical = PRACTICAL_LESSONS.has(lesson.id)
 
-  // Inactivity hint: 15 s on a step without any simulator change. Never auto-advances.
-  // Disabled for practical exercises so learners work independently unless they request a hint.
   useEffect(() => {
     if (isPractical || !inProgress || visibleHint || tutorPhase !== 'idle') return
     const timer = window.setTimeout(() => void requestHint('inactivity'), INACTIVITY_HINT_MS)
@@ -133,9 +181,9 @@ export function CadLessonPlayer({ lesson, generated }: CadLessonPlayerProps) {
     })
   }
 
-  const handleAction = (action: CadAction) => setEngine((prev) => dispatchLessonAction(prev, cadAdapter, action))
+  const handleAction = (action: AnySimAction) => setEngine((prev) => dispatchLessonAction(prev, adapter, action))
   const doReset = () => {
-    setEngine((prev) => resetLessonEngine(prev, cadAdapter))
+    setEngine((prev) => resetLessonEngine(prev, adapter))
     setHint(null)
     setConfirmReset(false)
   }
@@ -148,6 +196,8 @@ export function CadLessonPlayer({ lesson, generated }: CadLessonPlayerProps) {
   const announcement = inProgress
     ? `Step ${engine.stepIndex + 1} of ${lesson.steps.length}: ${step.title}`
     : `All ${lesson.steps.length} steps done. Well done — ${lesson.title} is finished.`
+
+  const highlighted = inProgress ? activeTargetId : null
 
   return (
     <div className="flex h-[calc(100dvh-var(--preview-banner,0px))] min-h-[560px] flex-col bg-[#F4F2EC] text-[#252923]">
@@ -184,7 +234,7 @@ export function CadLessonPlayer({ lesson, generated }: CadLessonPlayerProps) {
           )}
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <ToolSwitcher current="onshape-sim" />
+          <ToolSwitcher current={lesson.tool} />
           <button
             type="button"
             onClick={() => setConfirmReset(true)}
@@ -220,12 +270,54 @@ export function CadLessonPlayer({ lesson, generated }: CadLessonPlayerProps) {
             </p>
           )}
           <main className="flex min-h-0 flex-1 flex-col p-2">
-            <CadSimulator
-              state={engine.simState}
-              onAction={handleAction}
-              onResetAll={() => setConfirmReset(true)}
-              highlightedTarget={inProgress ? activeTargetId : null}
-            />
+            {lesson.tool === 'onshape-sim' && (
+              <CadSimulator
+                state={engine.simState as CadState}
+                onAction={(a: CadAction) => handleAction(a)}
+                onResetAll={() => setConfirmReset(true)}
+                highlightedTarget={highlighted}
+              />
+            )}
+            {lesson.tool === 'github-sim' && (
+              <GithubWorkspace
+                state={engine.simState as GithubState}
+                onAction={(a: GithubAction) => handleAction(a)}
+                onResetAll={() => setConfirmReset(true)}
+                highlightedTarget={highlighted}
+              />
+            )}
+            {lesson.tool === 'git-sim' && (
+              <GitWorkspace
+                state={engine.simState as GitState}
+                onAction={(a: GitAction) => handleAction(a)}
+                onResetAll={() => setConfirmReset(true)}
+                highlightedTarget={highlighted}
+              />
+            )}
+            {lesson.tool === 'octave-sim' && (
+              <OctaveWorkspace
+                state={engine.simState as OctaveState}
+                onAction={(a: OctaveAction) => handleAction(a)}
+                onResetAll={() => setConfirmReset(true)}
+                highlightedTarget={highlighted}
+              />
+            )}
+            {lesson.tool === 'digital-electronics-sim' && (
+              <DigitalElectronicsSimulator
+                state={engine.simState as DeState}
+                onAction={(a: DeAction) => handleAction(a)}
+                onResetAll={() => setConfirmReset(true)}
+                highlightedTarget={highlighted}
+              />
+            )}
+            {lesson.tool === 'arduino-sim' && (
+              <ArduinoSimulator
+                state={engine.simState as ArduinoState}
+                onAction={(a: ArduinoAction) => handleAction(a)}
+                onResetAll={() => setConfirmReset(true)}
+                highlightedTarget={highlighted}
+              />
+            )}
           </main>
           {inProgress ? (
             <CaptionBar
@@ -269,14 +361,14 @@ export function CadLessonPlayer({ lesson, generated }: CadLessonPlayerProps) {
 
       <TutorPanel
         getContext={getContext}
-        context={buildTutorContext(engine, cadAdapter)}
+        context={buildTutorContext(engine, adapter)}
         onPhaseChange={setTutorPhase}
       />
 
       <ConfirmDialog
         open={confirmReset}
         title="Reset this lesson?"
-        body="Your part and progress in this lesson will be cleared and you’ll start again from step 1."
+        body="Your progress in this lesson will be cleared and you’ll start again from step 1."
         confirmLabel="Reset lesson"
         onConfirm={doReset}
         onCancel={() => setConfirmReset(false)}

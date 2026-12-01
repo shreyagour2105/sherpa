@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "id": "linux-navigate",
+  "tool": "linux-sim",
+  "title": "Find your way around the filesystem",
+  "description": "Learn where you are, what’s around you and how to move: pwd, ls, cd and cat. The live file panel shows each move as you make it.",
+  "difficulty": "beginner",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for this practice simulator. No third-party text or assets were copied."
+    },
+    {
+      "title": "GNU Coreutils manual",
+      "url": "https://www.gnu.org/software/coreutils/manual/coreutils.html",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "Free Software Foundation"
+    },
+    {
+      "title": "The Linux Command Line",
+      "url": "https://linuxcommand.org/tlcl.php",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "William Shotts",
+      "licence": "CC BY-NC-ND 4.0"
+    }
+  ],
+  "steps": [
+    {
+      "id": "pwd",
+      "title": "Where am I?",
+      "target": "linux.term.input",
+      "narration": "A shell always has a current directory. Type pwd (print working directory) and press Enter. /home/learner is your home folder, shown as ~ in the prompt.",
+      "ghostAction": {
+        "type": "type",
+        "target": "linux.term.input",
+        "value": "pwd"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "lastCommand",
+        "value": "pwd"
+      },
+      "hint": "Click the terminal, type pwd and press Enter.",
+      "commonMistake": "Losing track of where you are. When in doubt, run pwd.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "ls",
+      "title": "List what’s here",
+      "target": "linux.term.input",
+      "narration": "Type ls to list this directory. Names ending in / are directories; the rest are files. Compare it with the file panel on the left.",
+      "ghostAction": {
+        "type": "type",
+        "target": "linux.term.input",
+        "value": "ls"
+      },
+      "completion": {
+        "op": "inRange",
+        "field": "ls.runs",
+        "min": 1,
+        "max": 1000000000.0
+      },
+      "hint": "Type ls and press Enter.",
+      "commonMistake": "Typing LS in capitals. Linux commands and file names are case-sensitive.",
+      "cliExplanation": "ls -l shows one entry per line with permissions and owner."
+    },
+    {
+      "id": "cd",
+      "title": "Move into Documents",
+      "target": "linux.term.input",
+      "narration": "Change directory with cd. Type cd Documents — capital D, because names are case-sensitive. Watch the prompt and the file panel update.",
+      "ghostAction": {
+        "type": "type",
+        "target": "linux.term.input",
+        "value": "cd Documents"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "cwd",
+        "value": "~/Documents"
+      },
+      "hint": "Type cd Documents and press Enter.",
+      "commonMistake": "cd documents with a lowercase d. To the shell that’s a different name.",
+      "emotion": "curious"
+    },
+    {
+      "id": "cat",
+      "title": "Read a file",
+      "target": "linux.term.input",
+      "narration": "Print a file with cat. Type cat notes.txt. Because you’re inside Documents, the short name is enough — that’s a relative path.",
+      "ghostAction": {
+        "type": "type",
+        "target": "linux.term.input",
+        "value": "cat notes.txt"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "cat.lastFile",
+        "value": "~/Documents/notes.txt"
+      },
+      "hint": "Type cat notes.txt and press Enter.",
+      "commonMistake": "Using cat on a directory. cat reads files; use ls to look inside a directory."
+    },
+    {
+      "id": "up",
+      "title": "Go back up",
+      "target": "linux.term.input",
+      "narration": "Type cd .. to go up one level. Two dots always mean “the directory above”. You’re back home: the prompt shows ~ again.",
+      "ghostAction": {
+        "type": "type",
+        "target": "linux.term.input",
+        "value": "cd .."
+      },
+      "completion": {
+        "op": "equals",
+        "field": "cwd",
+        "value": "~"
+      },
+      "hint": "Type cd .. (cd, a space, then two dots).",
+      "commonMistake": "Forgetting the space: cd.. isn’t a command in most shells.",
+      "emotion": "celebrating",
+      "cliExplanation": "cd on its own, or cd ~, also takes you home from anywhere."
+    }
+  ]
+}

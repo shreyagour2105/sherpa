@@ -3,135 +3,647 @@
   "entries": [
     {
       "id": "cad-why-dimension",
-      "simulators": ["onshape-sim"],
-      "keywordGroups": [["dimension", "measure", "size", "60", "40"], ["why", "need", "before", "purpose", "point"]],
+      "simulators": [
+        "onshape-sim"
+      ],
+      "keywordGroups": [
+        [
+          "dimension",
+          "measure",
+          "size",
+          "60",
+          "40"
+        ],
+        [
+          "why",
+          "need",
+          "before",
+          "purpose",
+          "point"
+        ]
+      ],
       "answer": "Dimensions turn a rough drawing into an exact one. The solid copies the sketch's size, so you set 60 by 40 millimetres while it's still a flat sketch and easy to change.",
       "suggestedTarget": "cad.props.width"
     },
     {
       "id": "cad-sketch-vs-solid",
-      "simulators": ["onshape-sim"],
-      "keywordGroups": [["sketch", "2d", "flat"], ["solid", "3d", "body", "difference", "block", "part", "start", "why", "first"]],
+      "simulators": [
+        "onshape-sim"
+      ],
+      "keywordGroups": [
+        [
+          "sketch",
+          "2d",
+          "flat"
+        ],
+        [
+          "solid",
+          "3d",
+          "body",
+          "difference",
+          "block",
+          "part",
+          "start",
+          "why",
+          "first"
+        ]
+      ],
       "answer": "A sketch defines the two-dimensional shape and dimensions of your part. Extrusion then turns that profile into a three-dimensional solid."
     },
     {
       "id": "cad-reset-view",
-      "simulators": ["onshape-sim"],
+      "simulators": [
+        "onshape-sim"
+      ],
       "keywordGroups": [
-        ["default", "reset", "back", "starting", "original", "home", "recenter", "center", "restore"],
-        ["view", "camera", "orientation", "zoom", "lost", "cad", "model", "3d", "screen"]
+        [
+          "default",
+          "reset",
+          "back",
+          "starting",
+          "original",
+          "home",
+          "recenter",
+          "center",
+          "restore"
+        ],
+        [
+          "view",
+          "camera",
+          "orientation",
+          "zoom",
+          "lost",
+          "cad",
+          "model",
+          "3d",
+          "screen"
+        ]
       ],
       "answer": "Click Reset view to restore the default camera orientation.",
       "suggestedTarget": "cad.toolbar.reset-view"
     },
     {
       "id": "cad-extrude-not-working",
-      "simulators": ["onshape-sim"],
-      "keywordGroups": [["extrude", "extrusion"], ["not", "won't", "cant", "can't", "doesn't", "fail", "grey", "disabled", "working", "nothing"]],
+      "simulators": [
+        "onshape-sim"
+      ],
+      "keywordGroups": [
+        [
+          "extrude",
+          "extrusion"
+        ],
+        [
+          "not",
+          "won't",
+          "cant",
+          "can't",
+          "doesn't",
+          "fail",
+          "grey",
+          "disabled",
+          "working",
+          "nothing"
+        ]
+      ],
       "answer": "Extrude needs a finished sketch profile and a depth above zero. Click Finish sketch first, then choose Extrude, select the profile and enter a depth such as 20 millimetres.",
       "suggestedTarget": "cad.toolbar.finish-sketch"
     },
     {
       "id": "cad-what-is-extrude",
-      "simulators": ["onshape-sim"],
-      "keywordGroups": [["what", "mean", "meaning"], ["extrude", "extrusion"]],
+      "simulators": [
+        "onshape-sim"
+      ],
+      "keywordGroups": [
+        [
+          "what",
+          "mean",
+          "meaning"
+        ],
+        [
+          "extrude",
+          "extrusion"
+        ]
+      ],
       "answer": "Extruding pushes a closed 2D sketch straight out to give it thickness. A 60 by 40 millimetre rectangle extruded 20 millimetres becomes a 60 by 40 by 20 block."
     },
     {
       "id": "cad-how-extrude",
-      "simulators": ["onshape-sim"],
+      "simulators": [
+        "onshape-sim"
+      ],
       "keywordGroups": [
-        ["extrude", "extrusion"],
-        ["how", "do", "make", "solid", "3d", "depth"]
+        [
+          "extrude",
+          "extrusion"
+        ],
+        [
+          "how",
+          "do",
+          "make",
+          "solid",
+          "3d",
+          "depth"
+        ]
       ],
       "answer": "Click Finish sketch if you are still sketching, then click Extrude, select your closed sketch profile, enter a positive depth, and confirm.",
       "suggestedTarget": "cad.toolbar.extrude"
     },
     {
       "id": "cad-create-sketch",
-      "simulators": ["onshape-sim"],
+      "simulators": [
+        "onshape-sim"
+      ],
       "keywordGroups": [
-        ["sketch", "draw", "rectangle", "profile"],
-        ["create", "start", "make", "new", "begin", "how"]
+        [
+          "sketch",
+          "draw",
+          "rectangle",
+          "profile"
+        ],
+        [
+          "create",
+          "start",
+          "make",
+          "new",
+          "begin",
+          "how"
+        ]
       ],
       "answer": "Click Sketch in the top toolbar, select a plane such as Top, draw your shape in the viewport, and click Finish sketch when done.",
       "suggestedTarget": "cad.toolbar.sketch"
     },
     {
       "id": "cad-which-plane",
-      "simulators": ["onshape-sim"],
+      "simulators": [
+        "onshape-sim"
+      ],
       "keywordGroups": [
-        ["plane", "top", "front", "right"],
-        ["which", "why", "difference", "choose", "select", "pick", "where", "how"]
+        [
+          "plane",
+          "top",
+          "front",
+          "right"
+        ],
+        [
+          "which",
+          "why",
+          "difference",
+          "choose",
+          "select",
+          "pick",
+          "where",
+          "how"
+        ]
       ],
       "answer": "Click Top, Front, or Right in the feature tree to select a sketch plane. Top is horizontal like a table, while Front and Right are vertical.",
       "suggestedTarget": "cad.tree.plane.top"
     },
     {
       "id": "cad-fillet",
-      "simulators": ["onshape-sim"],
-      "keywordGroups": [["fillet", "round edge", "rounded"]],
+      "simulators": [
+        "onshape-sim"
+      ],
+      "keywordGroups": [
+        [
+          "fillet",
+          "round edge",
+          "rounded"
+        ]
+      ],
       "answer": "A fillet rounds off a sharp edge with a curve of a chosen radius, making parts safer to handle and stronger at corners. Select an edge on the solid, choose Fillet, set the radius (such as 3 mm) and confirm."
     },
     {
       "id": "git-why-branch",
-      "simulators": ["github-sim", "git-sim"],
-      "keywordGroups": [["branch"], ["why", "need", "purpose", "use"]],
+      "simulators": [
+        "github-sim",
+        "git-sim"
+      ],
+      "keywordGroups": [
+        [
+          "branch"
+        ],
+        [
+          "why",
+          "need",
+          "purpose",
+          "use"
+        ]
+      ],
       "answer": "A branch is a separate line of work. You change things there without touching the main version, and merge them in only when they're ready and reviewed."
     },
     {
       "id": "git-vs-github",
-      "simulators": ["github-sim", "git-sim", "onshape-sim"],
-      "keywordGroups": [["git"], ["github"], ["difference", "vs", "versus", "same", "different"]],
+      "simulators": [
+        "github-sim",
+        "git-sim",
+        "onshape-sim"
+      ],
+      "keywordGroups": [
+        [
+          "git"
+        ],
+        [
+          "github"
+        ],
+        [
+          "difference",
+          "vs",
+          "versus",
+          "same",
+          "different"
+        ]
+      ],
       "answer": "Git is a version-control tool that tracks changes to files on your computer. GitHub is a website that hosts Git repositories online and adds collaboration features like pull requests."
     },
     {
       "id": "gh-why-pr",
-      "simulators": ["github-sim"],
-      "keywordGroups": [["pull request", "pr"], ["why", "need", "purpose"]],
+      "simulators": [
+        "github-sim"
+      ],
+      "keywordGroups": [
+        [
+          "pull request",
+          "pr"
+        ],
+        [
+          "why",
+          "need",
+          "purpose"
+        ]
+      ],
       "answer": "A pull request proposes your branch changes to the base branch (usually main) so teammates can inspect the diff, leave review comments, and approve before merging."
     },
     {
       "id": "gh-cant-merge",
-      "simulators": ["github-sim"],
-      "keywordGroups": [["merge"], ["can't", "cant", "cannot", "not", "why", "disabled", "blocked"]],
+      "simulators": [
+        "github-sim"
+      ],
+      "keywordGroups": [
+        [
+          "merge"
+        ],
+        [
+          "can't",
+          "cant",
+          "cannot",
+          "not",
+          "why",
+          "disabled",
+          "blocked"
+        ]
+      ],
       "answer": "A pull request can only be merged once it contains a committed change on the compare branch and is open. Commit your edit on the branch, open the pull request, then click Merge."
     },
     {
       "id": "git-untracked",
-      "simulators": ["git-sim"],
-      "keywordGroups": [["untracked"], ["why", "what", "mean"]],
+      "simulators": [
+        "git-sim"
+      ],
+      "keywordGroups": [
+        [
+          "untracked"
+        ],
+        [
+          "why",
+          "what",
+          "mean"
+        ]
+      ],
       "answer": "An untracked file exists in your working directory, but Git has not been told to track it yet. Run git add <filename> to stage it for your next commit."
     },
     {
       "id": "git-head",
-      "simulators": ["git-sim"],
-      "keywordGroups": [["head"], ["what", "mean", "pointer"]],
+      "simulators": [
+        "git-sim"
+      ],
+      "keywordGroups": [
+        [
+          "head"
+        ],
+        [
+          "what",
+          "mean",
+          "pointer"
+        ]
+      ],
       "answer": "HEAD is Git's pointer to the branch (or commit) you currently have checked out. When you switch branches or make a commit, HEAD moves with your active branch."
     },
     {
       "id": "git-empty-commit",
-      "simulators": ["git-sim"],
-      "keywordGroups": [["commit"], ["empty", "nothing", "staged", "won't", "fail"]],
+      "simulators": [
+        "git-sim"
+      ],
+      "keywordGroups": [
+        [
+          "commit"
+        ],
+        [
+          "empty",
+          "nothing",
+          "staged",
+          "won't",
+          "fail"
+        ]
+      ],
       "answer": "git commit only records changes that have been placed in the staging area. Run git add <file> first, then run git commit -m \"your message\"."
     },
     {
       "id": "octave-matrix-mult",
-      "simulators": ["octave-sim"],
-      "keywordGroups": [["matrix", "multiplication", "multiply"], ["fail", "error", "dimension", "element", "element-wise"]],
+      "simulators": [
+        "octave-sim"
+      ],
+      "keywordGroups": [
+        [
+          "matrix",
+          "multiplication",
+          "multiply"
+        ],
+        [
+          "fail",
+          "error",
+          "dimension",
+          "element",
+          "element-wise"
+        ]
+      ],
       "answer": "Matrix multiplication (A * B) requires the number of columns in A to match the number of rows in B. For element-by-element multiplication of same-sized matrices, use .* instead of *."
     },
     {
       "id": "octave-one-based",
-      "simulators": ["octave-sim"],
-      "keywordGroups": [["index", "indexing", "one-based"], ["why", "start", "zero", "one"]],
+      "simulators": [
+        "octave-sim"
+      ],
+      "keywordGroups": [
+        [
+          "index",
+          "indexing",
+          "one-based"
+        ],
+        [
+          "why",
+          "start",
+          "zero",
+          "one"
+        ]
+      ],
       "answer": "MATLAB and GNU Octave use 1-based indexing to match standard mathematical notation: the first row and first column of a matrix A is A(1, 1)."
     },
     {
       "id": "octave-plot",
-      "simulators": ["octave-sim"],
-      "keywordGroups": [["plot", "graph", "figure"], ["why", "wrong", "incorrect", "empty", "length"]],
+      "simulators": [
+        "octave-sim"
+      ],
+      "keywordGroups": [
+        [
+          "plot",
+          "graph",
+          "figure"
+        ],
+        [
+          "why",
+          "wrong",
+          "incorrect",
+          "empty",
+          "length"
+        ]
+      ],
       "answer": "plot(x, y) needs x and y vectors of the exact same length. Generate x with linspace or a colon range, compute y from x, and call plot(x, y)."
+    },
+    {
+      "id": "git-why-stage",
+      "simulators": [
+        "git-sim"
+      ],
+      "keywordGroups": [
+        [
+          "stage",
+          "staging",
+          "git add"
+        ],
+        [
+          "why",
+          "what",
+          "before"
+        ]
+      ],
+      "answer": "Staging lets you choose exactly what goes into the next commit. You might change three files but only want two in this snapshot — git add picks them, git commit saves them with one message. git status shows what's staged."
+    },
+    {
+      "id": "linux-what-command",
+      "simulators": [
+        "linux-sim"
+      ],
+      "keywordGroups": [
+        [
+          "command",
+          "does",
+          "mean"
+        ],
+        [
+          "what",
+          "how",
+          "explain"
+        ]
+      ],
+      "answer": "Type man followed by the command name (for example man grep) to read what it does and which options it takes. In this practice shell, help lists every command available."
+    },
+    {
+      "id": "octave-dot",
+      "simulators": [
+        "octave-sim"
+      ],
+      "keywordGroups": [
+        [
+          "dot",
+          ".*",
+          ".^",
+          "element"
+        ],
+        [
+          "when",
+          "why",
+          "what",
+          "need"
+        ]
+      ],
+      "answer": "Without a dot, * and ^ are matrix operations: they follow the rules of linear algebra, so the sizes must fit. With a dot (.* ./ .^) the operation is done element by element on matching positions. For lists of numbers you usually want the dot."
+    },
+    {
+      "id": "python-error",
+      "simulators": [
+        "python-sim"
+      ],
+      "keywordGroups": [
+        [
+          "error",
+          "traceback",
+          "typeerror",
+          "nameerror",
+          "syntaxerror"
+        ]
+      ],
+      "answer": "Read a Python error from the bottom up. The last line names the error type and what went wrong — for example TypeError: can only concatenate str (not \"int\") to str means you tried to join text and a number; wrap the number in str()."
+    },
+    {
+      "id": "c-compiler-error",
+      "simulators": [
+        "c-sim"
+      ],
+      "keywordGroups": [
+        [
+          "error",
+          "compiler",
+          "gcc"
+        ],
+        [
+          "read",
+          "mean",
+          "what",
+          "how"
+        ]
+      ],
+      "answer": "gcc errors look like file:line:column: error: message. Go to that line first. A missing semicolon is often reported at the start of the next statement, so also check the end of the line above."
+    },
+    {
+      "id": "arduino-setup-loop",
+      "simulators": [
+        "arduino-sim"
+      ],
+      "keywordGroups": [
+        [
+          "setup",
+          "loop"
+        ]
+      ],
+      "answer": "setup() runs once when the board powers up or resets — use it to configure pins and start Serial. loop() then runs over and over for as long as the board has power, so it holds the behaviour you want repeated."
+    },
+    {
+      "id": "kicad-footprint",
+      "simulators": [
+        "kicad-sim"
+      ],
+      "keywordGroups": [
+        [
+          "footprint"
+        ]
+      ],
+      "answer": "A symbol says what a part does in the circuit; a footprint is the exact copper pads and holes it gets soldered to on the board. The same resistor symbol can use many footprints depending on the package you buy."
+    },
+    {
+      "id": "web-html-css-js",
+      "simulators": [
+        "web-sim"
+      ],
+      "keywordGroups": [
+        [
+          "html",
+          "css",
+          "javascript",
+          "js"
+        ],
+        [
+          "together",
+          "difference",
+          "fit",
+          "what"
+        ]
+      ],
+      "answer": "HTML says what things are (a heading, a list, a button). CSS says how they look (colour, spacing, layout). JavaScript says what happens when people interact (a click updates a number). Keeping them in separate files keeps each one simple."
+    },
+    {
+      "id": "security-real",
+      "simulators": [
+        "security-sim"
+      ],
+      "keywordGroups": [
+        [
+          "real",
+          "actually",
+          "happen",
+          "attack"
+        ]
+      ],
+      "answer": "These flaws appear in real applications and lists like the OWASP Top 10 track them. This lab is a made-up app that only runs inside the page. Only test systems you own or have written permission to test."
+    },
+    {
+      "id": "blender-modifier",
+      "simulators": [
+        "blender-sim"
+      ],
+      "keywordGroups": [
+        [
+          "modifier"
+        ]
+      ],
+      "answer": "A modifier changes how an object looks without changing its original mesh. You can adjust it, reorder it or remove it at any time — Bevel rounds edges, Subdivision smooths the shape, Mirror copies one half to the other."
+    },
+    {
+      "id": "de-half-adder",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "half-adder",
+          "half adder"
+        ],
+        [
+          "sum",
+          "carry",
+          "how"
+        ]
+      ],
+      "answer": "A half-adder adds two bits. Sum is A XOR B: 1 when exactly one input is 1. Carry is A AND B: 1 only when both are 1. So 1 + 1 gives Sum 0 and Carry 1 — binary 10, which is 2."
+    },
+    {
+      "id": "de-truth-table-rows",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "truth table"
+        ],
+        [
+          "rows",
+          "how many",
+          "many"
+        ]
+      ],
+      "answer": "A truth table has one row for every combination of inputs: 2 to the power of the number of inputs. Two inputs give 4 rows (00, 01, 10, 11); a single-input NOT gate gives 2."
+    },
+    {
+      "id": "de-or-xor",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "xor"
+        ],
+        [
+          "or",
+          "difference"
+        ]
+      ],
+      "answer": "OR outputs 1 when at least one input is 1, including when both are. XOR (exclusive OR) outputs 1 only when the inputs are different, so 1 and 1 gives 0."
+    },
+    {
+      "id": "de-and-output",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "and gate"
+        ],
+        [
+          "output",
+          "when",
+          "one"
+        ]
+      ],
+      "answer": "An AND gate outputs 1 only when every input is 1. With two inputs, that's just the 1, 1 row; every other combination gives 0."
     }
   ]
 }

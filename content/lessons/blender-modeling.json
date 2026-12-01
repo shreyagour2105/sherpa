@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "id": "blender-modeling",
+  "tool": "blender-sim",
+  "title": "Modifiers and shading",
+  "description": "Soften hard edges with a Bevel modifier and make a sphere look round with smooth shading — without editing a single vertex.",
+  "difficulty": "beginner",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for this practice simulator. No third-party text or assets were copied."
+    },
+    {
+      "title": "Blender Manual",
+      "url": "https://docs.blender.org/manual/en/latest/",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "Blender Foundation",
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "steps": [
+    {
+      "id": "select",
+      "title": "Select the cube",
+      "target": "bl.outliner.cube",
+      "narration": "Click Cube in the Outliner. Real objects rarely have perfectly sharp edges; let’s round them off.",
+      "ghostAction": {
+        "type": "click",
+        "target": "bl.outliner.cube"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "selected",
+        "value": "Cube"
+      },
+      "hint": "Click Cube in the Outliner.",
+      "commonMistake": "Applying a modifier to the wrong object.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "bevel",
+      "title": "Add a Bevel modifier",
+      "target": "bl.mod.add-bevel",
+      "narration": "Open the Modifiers tab and click Add Modifier: Bevel. A modifier changes the shape without changing the original mesh, so you can tweak or remove it any time.",
+      "ghostAction": {
+        "type": "click",
+        "target": "bl.mod.add-bevel"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "cube.bevel",
+        "value": true
+      },
+      "hint": "Modifiers tab in the properties panel, then Add Modifier: Bevel.",
+      "commonMistake": "Modelling bevels by hand. A modifier is quicker and stays editable.",
+      "emotion": "curious",
+      "path": "Cube"
+    },
+    {
+      "id": "segments",
+      "title": "Round the edges",
+      "target": "bl.mod.segments",
+      "narration": "Set Segments to 3. More segments make a smoother curve on each edge — and more geometry to render.",
+      "ghostAction": {
+        "type": "type",
+        "target": "bl.mod.segments",
+        "value": "3"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "cube.bevelSegments",
+        "value": 3
+      },
+      "hint": "Type 3 in the Segments box under Bevel.",
+      "commonMistake": "Using huge segment counts. Past a few, nobody can see the difference.",
+      "path": "Cube"
+    },
+    {
+      "id": "smooth",
+      "title": "Shade the sphere smooth",
+      "target": "bl.object.shade-smooth",
+      "narration": "Select the sphere: it looks faceted, like a disco ball. Click Shade Smooth in the header. The shape is the same, but light now blends across the faces.",
+      "ghostAction": {
+        "type": "click",
+        "target": "bl.object.shade-smooth"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "sphere.smooth",
+        "value": true
+      },
+      "hint": "Click Sphere in the Outliner, then Shade Smooth at the top of the viewport.",
+      "commonMistake": "Adding more faces to make it look smooth. Smooth shading is free.",
+      "allowedTargets": [
+        "bl.outliner.sphere"
+      ],
+      "emotion": "celebrating",
+      "path": "Sphere"
+    }
+  ]
+}

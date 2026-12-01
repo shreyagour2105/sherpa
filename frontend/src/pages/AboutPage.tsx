@@ -74,9 +74,9 @@ export function AboutPage() {
           </h2>
           <ul className="mt-3 space-y-2 leading-relaxed text-[#252923]/80">
             <li>The simulators are original, simplified practice environments. They aren’t affiliated with, and don’t control, Onshape, GitHub or any other product.</li>
-            <li>Only courses marked Interactive can be played. The others are honest syllabus previews.</li>
+            <li>Every course here can be played in its own practice simulator. A course that’s still being built is labelled as such and never shows a fake lesson.</li>
             <li>There are no accounts. Your progress is saved only in your browser.</li>
-            <li>Sherpa is designed for desktop learning. The site works on phones, but the CAD workspace needs a larger screen.</li>
+            <li>Sherpa is designed for desktop learning. The site works on phones, but the practice workspaces need a laptop-sized screen.</li>
           </ul>
         </section>
 

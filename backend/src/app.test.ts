@@ -1,6 +1,7 @@
 import type { AddressInfo } from 'node:net'
 import type { Server } from 'node:http'
 import { ApiErrorSchema, GenerateLessonResponseSchema, HealthResponseSchema, SIMULATOR_IDS, TutorAnswerSchema, type SimulatorId } from '@sherpa/shared'
+import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { buildDeps, createApp } from './app'
 import { loadConfig } from './config'
@@ -61,10 +62,14 @@ describe('sherpa api scaffold', () => {
     expect(tour.status).toBe(422)
   })
 
-  it('registers all Digital Electronics lessons and accepts /api/tutor/ask across all five simulators', async () => {
+  it('registers all Digital Electronics lessons and accepts /api/tutor/ask across every simulator', async () => {
     for (const id of ['de-and-gate', 'de-or-not-gates', 'de-nand-nor-xor', 'de-truth-tables', 'de-half-adder']) {
       expect(deps.content.lessons.has(id)).toBe(true)
     }
+
+    // A fresh app instance keeps the 13 simulator probes from consuming the
+    // shared server's per-minute AI rate limit before the other tests run.
+    const tutorApp = createApp(deps)
 
     const sampleLessonBySim: Record<SimulatorId, string> = {
       'onshape-sim': 'cad-orientation',
@@ -73,33 +78,42 @@ describe('sherpa api scaffold', () => {
       'git-sim': 'git-init',
       'octave-sim': 'octave-command-window',
       'arduino-sim': 'arduino-blink',
+      'linux-sim': 'linux-navigate',
+      'python-sim': 'python-values',
+      'c-sim': 'c-compile-run',
+      'kicad-sim': 'kicad-schematic',
+      'web-sim': 'web-structure',
+      'security-sim': 'sec-sql-injection',
+      'blender-sim': 'blender-objects',
     }
 
     for (const simulator of SIMULATOR_IDS) {
       const lesson = deps.content.lessons.get(sampleLessonBySim[simulator])!
       const step = lesson.steps[0]
-      const res = await post('/api/tutor/ask', {
-        question: simulator === 'digital-electronics-sim' ? 'When does an AND gate output 1?' : 'What should I do next?',
-        context: {
-          lessonId: lesson.id,
-          lessonTitle: lesson.title,
-          simulator,
-          stepId: step.id,
-          stepIndex: 0,
-          stepCount: lesson.steps.length,
-          stepTitle: step.title,
-          stepNarration: step.narration,
-          stepHint: step.hint,
-          commonMistake: step.commonMistake,
-          lessonStatus: 'in_progress',
-          simulatorState: simulator === 'digital-electronics-sim' ? { mode: 'single-gate', 'gate.type': 'AND', 'input.a': 0, 'input.b': 1, 'output.value': 0 } : {},
-          lastAction: null,
-          lastValidationFailure: null,
-          incorrectAttempts: 0,
-        },
-      })
+      const res = await request(tutorApp)
+        .post('/api/tutor/ask')
+        .send({
+          question: simulator === 'digital-electronics-sim' ? 'When does an AND gate output 1?' : 'What should I do next?',
+          context: {
+            lessonId: lesson.id,
+            lessonTitle: lesson.title,
+            simulator,
+            stepId: step.id,
+            stepIndex: 0,
+            stepCount: lesson.steps.length,
+            stepTitle: step.title,
+            stepNarration: step.narration,
+            stepHint: step.hint,
+            commonMistake: step.commonMistake,
+            lessonStatus: 'in_progress',
+            simulatorState: simulator === 'digital-electronics-sim' ? { mode: 'single-gate', 'gate.type': 'AND', 'input.a': 0, 'input.b': 1, 'output.value': 0 } : {},
+            lastAction: null,
+            lastValidationFailure: null,
+            incorrectAttempts: 0,
+          },
+        })
       expect(res.status).toBe(200)
-      const parsed = TutorAnswerSchema.parse(await res.json())
+      const parsed = TutorAnswerSchema.parse(res.body)
       expect(parsed.source).toBe('fallback')
     }
   })

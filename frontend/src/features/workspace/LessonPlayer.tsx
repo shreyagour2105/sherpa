@@ -1,18 +1,5 @@
-import type {
-  ArduinoAction,
-  CadAction,
-  CadState,
-  DeAction,
-  GitAction,
-  GitState,
-  GithubAction,
-  GithubState,
-  Lesson,
-  OctaveAction,
-  OctaveState,
-  TutorContext,
-} from '@sherpa/shared'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import type { GhostAction, Lesson, LessonStep, SimulatorId, TutorContext } from '@sherpa/shared'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
   buildTutorContext,
@@ -27,18 +14,6 @@ import {
 } from '../../engine/lessonEngine'
 import { loadLessonProgress } from '../../engine/progressStorage'
 import type { SimulatorAdapter } from '../../engine/simulatorAdapter'
-import { ArduinoSimulator } from '../../simulators/arduino/ArduinoSimulator'
-import { arduinoAdapter, type ArduinoState } from '../../simulators/arduino/arduinoAdapter'
-import { cadAdapter } from '../../simulators/cad/cadAdapter'
-import { CadSimulator } from '../../simulators/cad/CadSimulator'
-import { deAdapter, type DeState } from '../../simulators/digital-electronics/deAdapter'
-import { DigitalElectronicsSimulator } from '../../simulators/digital-electronics/DigitalElectronicsSimulator'
-import { gitAdapter } from '../../simulators/git/gitAdapter'
-import { GitWorkspace } from '../../simulators/git/GitWorkspace'
-import { githubAdapter } from '../../simulators/github/githubAdapter'
-import { GithubWorkspace } from '../../simulators/github/GithubWorkspace'
-import { octaveAdapter } from '../../simulators/octave/octaveAdapter'
-import { OctaveWorkspace } from '../../simulators/octave/OctaveWorkspace'
 import { getHint } from '../../services/api'
 import { courseForLesson } from '../catalogue/courses'
 import { GhostOverlay } from '../ecto/GhostOverlay'
@@ -46,7 +21,6 @@ import { findLesson } from '../lessons/lessonRegistry'
 import { TutorPanel } from '../tutor/TutorPanel'
 import type { TutorPhase } from '../tutor/useTutor'
 import { CaptionBar } from './CaptionBar'
-import { completionSummary, type AnySimState } from './completionSummary'
 import { CompletionPanel } from './CompletionPanel'
 import { ConfirmDialog } from './ConfirmDialog'
 import { LessonRail } from './LessonRail'
@@ -54,8 +28,6 @@ import { ToolSwitcher } from './ToolSwitcher'
 
 const INACTIVITY_HINT_MS = 15_000
 const VOICE_KEY = 'sherpa.voice'
-
-const PRACTICAL_LESSONS = new Set(['cad-mounting-bracket', 'git-workflow-challenge', 'octave-signal-project'])
 
 function readVoicePref(): boolean {
   try {
@@ -71,60 +43,57 @@ interface HintState {
   source: 'live' | 'fallback' | 'lesson'
 }
 
-export interface LessonPlayerProps {
+type BaseAction = { type: string; target: string }
+
+export interface SimulatorRenderProps<TState, TAction> {
+  state: TState
+  onAction: (action: TAction) => void
+  onResetAll: () => void
+  highlightedTarget: string | null
+}
+
+export interface LessonPlayerProps<TState extends { revision: number }, TAction extends BaseAction> {
   lesson: Lesson
   generated?: { source: 'live' | 'fallback'; model?: string }
+  tool: SimulatorId
+  adapter: SimulatorAdapter<TState, TAction>
+  renderSimulator: (props: SimulatorRenderProps<TState, TAction>) => ReactNode
+  /** One sentence describing what the learner actually made, read from the simulator state. */
+  summarize: (lesson: Lesson, state: TState) => string
+  /** Optional extra guidance for an action the engine treats as neutral. undefined = no change. */
+  inspectAction?: (step: LessonStep, action: TAction) => string | null | undefined
+  /** Optional override for the ghost cursor's small label. */
+  ghostLabel?: (step: LessonStep) => string | null
+  /**
+   * Optional: when the step's control isn't on screen yet (another tab or page),
+   * return the control that leads there so Ecto can point at it instead.
+   */
+  guideTarget?: (step: LessonStep, state: TState) => { target: string; action: GhostAction } | null
+  /** Optional line under the completion summary (e.g. where the course quiz is). */
+  completionNote?: string
 }
 
-function resolveActiveTarget(stepId: string, defaultTarget: string, sim: AnySimState): string {
-  if ('activeSketch' in sim) {
-    if (stepId === 'draw-rectangle' && sim.activeTool === 'rectangle' && !sim.activeSketch?.rectangle) {
-      return 'cad.viewport'
-    }
-    if (stepId === 'apply-dimensions' && sim.activeSketch?.rectangle) {
-      return sim.activeSketch.rectangle.width === 60 ? 'cad.props.height' : 'cad.props.width'
-    }
-    if (stepId === 'extrude-solid' && sim.mode === 'extrude' && sim.extrudeDraft) {
-      if (!sim.extrudeDraft.profileId) return 'cad.props.extrude-profile'
-      return sim.extrudeDraft.depth === 20 ? 'cad.props.extrude-confirm' : 'cad.props.depth'
-    }
-    if (stepId === 'apply-fillet' && sim.mode === 'fillet' && sim.filletDraft) {
-      if (!sim.filletDraft.edgeId) return 'cad.props.fillet-edge'
-      return sim.filletDraft.radius === 3 ? 'cad.props.fillet-confirm' : 'cad.props.fillet-radius'
-    }
-  }
-  return defaultTarget
-}
-
-type AnySimAction = CadAction | GithubAction | GitAction | OctaveAction | DeAction | ArduinoAction
-
-function adapterForTool(tool: Lesson['tool']): SimulatorAdapter<AnySimState, AnySimAction> {
-  switch (tool) {
-    case 'onshape-sim':
-      return cadAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
-    case 'github-sim':
-      return githubAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
-    case 'git-sim':
-      return gitAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
-    case 'octave-sim':
-      return octaveAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
-    case 'digital-electronics-sim':
-      return deAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
-    case 'arduino-sim':
-      return arduinoAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
-  }
-}
-
-export function LessonPlayer({ lesson, generated }: LessonPlayerProps) {
-  const adapter = adapterForTool(lesson.tool)
-  const [engine, setEngine] = useState<LessonEngineState<AnySimState>>(() => createLessonEngine(lesson, adapter))
+/** Simulator-agnostic lesson workspace: rail, captions, Ecto, ghost overlay, tutor, reset, completion. */
+export function LessonPlayer<TState extends { revision: number }, TAction extends BaseAction>({
+  lesson,
+  generated,
+  tool,
+  adapter,
+  renderSimulator,
+  summarize,
+  inspectAction,
+  ghostLabel,
+  guideTarget,
+  completionNote,
+}: LessonPlayerProps<TState, TAction>) {
+  const [engine, setEngine] = useState<LessonEngineState<TState>>(() => createLessonEngine(lesson, adapter))
   const [voiceOn, setVoiceOn] = useState(readVoicePref)
   const [tutorPhase, setTutorPhase] = useState<TutorPhase>('idle')
   const [confirmReset, setConfirmReset] = useState(false)
   const [hint, setHint] = useState<HintState | null>(null)
   const [hintLoading, setHintLoading] = useState(false)
+  const [nudge, setNudge] = useState<{ key: string; text: string } | null>(null)
   const [completedBefore] = useState(() => loadLessonProgress(lesson.id)?.status === 'completed')
-  const [initialGhostVersion] = useState(() => engine.ghostDemoVersion)
   const engineRef = useRef(engine)
 
   useEffect(() => {
@@ -132,13 +101,16 @@ export function LessonPlayer({ lesson, generated }: LessonPlayerProps) {
   }, [engine])
 
   const step = currentStep(engine)
-  const activeTargetId = resolveActiveTarget(step.id, step.target, engine.simState)
   const stepKey = `${lesson.id}:${engine.stepIndex}`
   const playKey = `${stepKey}:${engine.ghostDemoVersion}`
   const course = courseForLesson(lesson.id)
   const inProgress = engine.status === 'in_progress'
   const visibleHint = hint && hint.key === stepKey ? hint : null
-  const feedback = inProgress ? (engine.mistakeFeedback ?? engine.lastValidationFailure) : null
+  const visibleNudge = nudge && nudge.key === stepKey ? nudge.text : null
+  const guide = inProgress ? (guideTarget?.(step, engine.simState) ?? null) : null
+  const pointTarget = guide?.target ?? step.target
+  const pointAction = guide?.action ?? step.ghostAction
+  const feedback = inProgress ? (engine.mistakeFeedback ?? engine.lastValidationFailure ?? visibleNudge) : null
 
   const getContext = useCallback((): TutorContext => buildTutorContext(engineRef.current, adapter), [adapter])
 
@@ -160,13 +132,12 @@ export function LessonPlayer({ lesson, generated }: LessonPlayerProps) {
     [getContext],
   )
 
-  const isPractical = PRACTICAL_LESSONS.has(lesson.id)
-
+  // Inactivity hint: 15 s on a step without any simulator change. Never auto-advances.
   useEffect(() => {
-    if (isPractical || !inProgress || visibleHint || tutorPhase !== 'idle') return
+    if (!inProgress || visibleHint || tutorPhase !== 'idle') return
     const timer = window.setTimeout(() => void requestHint('inactivity'), INACTIVITY_HINT_MS)
     return () => window.clearTimeout(timer)
-  }, [isPractical, inProgress, visibleHint, tutorPhase, engine.stepIndex, engine.simState.revision, requestHint])
+  }, [inProgress, visibleHint, tutorPhase, engine.stepIndex, engine.simState.revision, requestHint])
 
   const toggleVoice = () => {
     setVoiceOn((on) => {
@@ -179,7 +150,11 @@ export function LessonPlayer({ lesson, generated }: LessonPlayerProps) {
     })
   }
 
-  const handleAction = (action: AnySimAction) => setEngine((prev) => dispatchLessonAction(prev, adapter, action))
+  const handleAction = (action: TAction) => {
+    const text = inProgress ? inspectAction?.(step, action) : undefined
+    if (text !== undefined) setNudge(text ? { key: stepKey, text } : null)
+    setEngine((prev) => dispatchLessonAction(prev, adapter, action))
+  }
   const doReset = () => {
     setEngine((prev) => resetLessonEngine(prev, adapter))
     setHint(null)
@@ -194,8 +169,6 @@ export function LessonPlayer({ lesson, generated }: LessonPlayerProps) {
   const announcement = inProgress
     ? `Step ${engine.stepIndex + 1} of ${lesson.steps.length}: ${step.title}`
     : `All ${lesson.steps.length} steps done. Well done — ${lesson.title} is finished.`
-
-  const highlighted = inProgress ? activeTargetId : null
 
   return (
     <div className="flex h-[calc(100dvh-var(--preview-banner,0px))] min-h-[560px] flex-col bg-[#F4F2EC] text-[#252923]">
@@ -232,7 +205,7 @@ export function LessonPlayer({ lesson, generated }: LessonPlayerProps) {
           )}
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <ToolSwitcher current={lesson.tool} />
+          <ToolSwitcher current={tool} />
           <button
             type="button"
             onClick={() => setConfirmReset(true)}
@@ -268,54 +241,12 @@ export function LessonPlayer({ lesson, generated }: LessonPlayerProps) {
             </p>
           )}
           <main className="flex min-h-0 flex-1 flex-col p-2">
-            {lesson.tool === 'onshape-sim' && (
-              <CadSimulator
-                state={engine.simState as CadState}
-                onAction={(a: CadAction) => handleAction(a)}
-                onResetAll={() => setConfirmReset(true)}
-                highlightedTarget={highlighted}
-              />
-            )}
-            {lesson.tool === 'github-sim' && (
-              <GithubWorkspace
-                state={engine.simState as GithubState}
-                onAction={(a: GithubAction) => handleAction(a)}
-                onResetAll={() => setConfirmReset(true)}
-                highlightedTarget={highlighted}
-              />
-            )}
-            {lesson.tool === 'git-sim' && (
-              <GitWorkspace
-                state={engine.simState as GitState}
-                onAction={(a: GitAction) => handleAction(a)}
-                onResetAll={() => setConfirmReset(true)}
-                highlightedTarget={highlighted}
-              />
-            )}
-            {lesson.tool === 'octave-sim' && (
-              <OctaveWorkspace
-                state={engine.simState as OctaveState}
-                onAction={(a: OctaveAction) => handleAction(a)}
-                onResetAll={() => setConfirmReset(true)}
-                highlightedTarget={highlighted}
-              />
-            )}
-            {lesson.tool === 'digital-electronics-sim' && (
-              <DigitalElectronicsSimulator
-                state={engine.simState as DeState}
-                onAction={(a: DeAction) => handleAction(a)}
-                onResetAll={() => setConfirmReset(true)}
-                highlightedTarget={highlighted}
-              />
-            )}
-            {lesson.tool === 'arduino-sim' && (
-              <ArduinoSimulator
-                state={engine.simState as ArduinoState}
-                onAction={(a: ArduinoAction) => handleAction(a)}
-                onResetAll={() => setConfirmReset(true)}
-                highlightedTarget={highlighted}
-              />
-            )}
+            {renderSimulator({
+              state: engine.simState,
+              onAction: handleAction,
+              onResetAll: () => setConfirmReset(true),
+              highlightedTarget: inProgress ? pointTarget : null,
+            })}
           </main>
           {inProgress ? (
             <CaptionBar
@@ -333,28 +264,31 @@ export function LessonPlayer({ lesson, generated }: LessonPlayerProps) {
               onHint={() => void requestHint('requested')}
               onRestartStep={() => {
                 setEngine((prev) => restartCurrentStep(prev))
-                setHint(null)
+                setNudge(null)
               }}
               stepEmotion={step.emotion}
             />
           ) : (
             <CompletionPanel
               lesson={lesson}
-              summary={completionSummary(lesson, engine.simState)}
+              summary={summarize(lesson, engine.simState)}
               nextLesson={nextLesson}
               courseHref={course ? `/courses/${course.id}` : null}
               onPracticeAgain={doReset}
+              note={completionNote}
             />
           )}
         </div>
       </div>
 
       <GhostOverlay
-        targetId={inProgress && tutorPhase === 'idle' && (!isPractical || engine.ghostDemoVersion > initialGhostVersion) ? activeTargetId : null}
-        action={inProgress && (!isPractical || engine.ghostDemoVersion > initialGhostVersion) ? step.ghostAction : null}
+        targetId={inProgress && tutorPhase === 'idle' ? pointTarget : null}
+        action={inProgress ? pointAction : null}
         replayKey={engine.ghostDemoVersion}
-        bubble={inProgress ? step.title : null}
+        // No speech bubble beside the cursor: learners read the step in the caption bar instead.
+        bubble={null}
         avoidTargetIds={inProgress ? (step.allowedTargets ?? []) : []}
+        actionLabel={inProgress ? (guide ? 'open this first' : (ghostLabel?.(step) ?? null)) : null}
       />
 
       <TutorPanel
@@ -366,7 +300,7 @@ export function LessonPlayer({ lesson, generated }: LessonPlayerProps) {
       <ConfirmDialog
         open={confirmReset}
         title="Reset this lesson?"
-        body="Your progress in this lesson will be cleared and you’ll start again from step 1."
+        body="Everything you did in this lesson will be cleared and you’ll start again from step 1."
         confirmLabel="Reset lesson"
         onConfirm={doReset}
         onCancel={() => setConfirmReset(false)}
