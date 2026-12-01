@@ -7,6 +7,7 @@ import { ApiClientError, generateLesson } from '../services/api'
 
 const TOOLS: { id: SimulatorId; label: string }[] = [
   { id: 'onshape-sim', label: '3D CAD practice simulator' },
+  { id: 'arduino-sim', label: 'Arduino & embedded systems simulator' },
   { id: 'github-sim', label: 'GitHub-style simulator' },
   { id: 'git-sim', label: 'Git terminal simulator' },
 ]

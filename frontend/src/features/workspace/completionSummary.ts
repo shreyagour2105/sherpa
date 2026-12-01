@@ -1,7 +1,8 @@
 import type { CadState, GitState, GithubState, Lesson, OctaveState } from '@sherpa/shared'
+import type { ArduinoState } from '../../simulators/arduino/arduinoAdapter'
 import type { DeState } from '../../simulators/digital-electronics/deAdapter'
 
-export type AnySimState = CadState | GithubState | GitState | OctaveState | DeState
+export type AnySimState = CadState | GithubState | GitState | OctaveState | DeState | ArduinoState
 
 /** Describes what the learner actually built, read from the simulator state. */
 export function completionSummary(lesson: Lesson, state: AnySimState): string {
@@ -31,6 +32,9 @@ export function completionSummary(lesson: Lesson, state: AnySimState): string {
     return state.mode === 'half-adder'
       ? `Lesson complete — Half-Adder verified (${state.testedCombinations.length}/4 combinations tested).`
       : `Lesson complete — ${lesson.title} (${state.gateType} gate).`
+  }
+  if (lesson.tool === 'arduino-sim' && 'loopCount' in state) {
+    return `Lesson complete — ${lesson.title} (${state.loopCount} loop() iteration${state.loopCount === 1 ? '' : 's'} run).`
   }
   return `Lesson complete — ${lesson.title}.`
 }

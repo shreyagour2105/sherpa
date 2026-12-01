@@ -31,6 +31,7 @@ describe('Interactive courses showcase', () => {
       'GitHub',
       'Git Fundamentals',
       'MATLAB and GNU Octave',
+      'Arduino',
     ])
     expect(screen.getByRole('tabpanel')).toHaveTextContent('3D CAD Fundamentals')
     expect(screen.getByRole('link', { name: 'Start the 3D CAD course' })).toHaveAttribute('href', '/learn/cad-orientation')

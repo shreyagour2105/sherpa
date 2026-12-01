@@ -36,6 +36,7 @@ export function LearnPage() {
       />
     )
   }
+
   // key: a fresh engine per lesson
   return (
     <LessonPlayer

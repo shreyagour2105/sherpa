@@ -1,0 +1,212 @@
+[
+  {
+    "id": "A01",
+    "topic": "Arduino program structure",
+    "difficulty": "Easy",
+    "question": "Which Arduino function runs exactly once after the board starts or resets?",
+    "options": {
+      "A": "loop()",
+      "B": "setup()",
+      "C": "delay()",
+      "D": "digitalRead()"
+    },
+    "correct_option": "B",
+    "explanation": "setup() runs once to configure pins, start Serial communication and prepare other hardware. loop() then runs repeatedly."
+  },
+  {
+    "id": "A02",
+    "topic": "Arduino program structure",
+    "difficulty": "Easy",
+    "question": "What happens to the code inside loop() while the Arduino has power?",
+    "options": {
+      "A": "It runs once and then the board stops.",
+      "B": "It runs only when a button is pressed.",
+      "C": "It repeats continuously after setup() finishes.",
+      "D": "It is compiled but never executed."
+    },
+    "correct_option": "C",
+    "explanation": "The Arduino runtime calls setup() once, then calls loop() again and again for as long as the board is powered."
+  },
+  {
+    "id": "A03",
+    "topic": "Digital outputs",
+    "difficulty": "Easy",
+    "question": "What does pinMode(13, OUTPUT) tell the Arduino to do?",
+    "options": {
+      "A": "Configure pin 13 so the program can drive a voltage on it.",
+      "B": "Read the voltage on pin 13 as an input.",
+      "C": "Enable the analogue-to-digital converter on pin 13.",
+      "D": "Set pin 13 to a fixed 5 V that software cannot change."
+    },
+    "correct_option": "A",
+    "explanation": "OUTPUT mode lets the sketch control the pin with digitalWrite() or analogWrite(). INPUT mode is used when the pin should be read instead."
+  },
+  {
+    "id": "A04",
+    "topic": "Digital outputs",
+    "difficulty": "Easy",
+    "question": "After pinMode(13, OUTPUT), what does digitalWrite(13, HIGH) normally do?",
+    "options": {
+      "A": "Reads the current state of pin 13.",
+      "B": "Drives pin 13 to its HIGH voltage, turning the built-in LED on.",
+      "C": "Sets pin 13 to a 50% PWM duty cycle.",
+      "D": "Disconnects pin 13 from the microcontroller."
+    },
+    "correct_option": "B",
+    "explanation": "digitalWrite() sets a digital output to HIGH or LOW. On most Uno boards, HIGH on pin 13 lights the built-in LED."
+  },
+  {
+    "id": "A05",
+    "topic": "Timing",
+    "difficulty": "Easy",
+    "question": "What is the effect of delay(500) in an Arduino sketch?",
+    "options": {
+      "A": "It runs loop() 500 more times.",
+      "B": "It reads an analogue value of 500.",
+      "C": "It pauses the sketch for about 500 milliseconds.",
+      "D": "It sets pin 500 to HIGH."
+    },
+    "correct_option": "C",
+    "explanation": "delay() takes a number of milliseconds, so delay(500) waits about half a second. During that wait the sketch cannot do other work."
+  },
+  {
+    "id": "A06",
+    "topic": "Digital inputs",
+    "difficulty": "Medium",
+    "question": "A button is wired to pin 2 and the sketch calls digitalRead(2). What kind of value does it return?",
+    "options": {
+      "A": "A value from 0 to 1023 representing the voltage.",
+      "B": "A value from 0 to 255 representing brightness.",
+      "C": "The number of milliseconds since the board started.",
+      "D": "HIGH or LOW, representing the digital level on the pin."
+    },
+    "correct_option": "D",
+    "explanation": "digitalRead() returns a digital level, HIGH or LOW. analogue values in the 0–1023 range come from analogRead()."
+  },
+  {
+    "id": "A07",
+    "topic": "Digital inputs",
+    "difficulty": "Medium",
+    "question": "Why is a pull-up or pull-down resistor often used with a push button?",
+    "options": {
+      "A": "To increase the LED brightness.",
+      "B": "To give the input pin a defined voltage when the button is not pressed.",
+      "C": "To convert the button into an analogue sensor.",
+      "D": "To make the button run setup() again."
+    },
+    "correct_option": "B",
+    "explanation": "A floating input can pick up noise and read randomly. A pull-up or pull-down resistor holds the pin at a known level until the button changes it."
+  },
+  {
+    "id": "A08",
+    "topic": "Analogue inputs",
+    "difficulty": "Easy",
+    "question": "On a typical Arduino Uno, what range does analogRead(A0) return?",
+    "options": {
+      "A": "0 to 1023",
+      "B": "0 to 255",
+      "C": "0 to 5",
+      "D": "−1023 to 1023"
+    },
+    "correct_option": "A",
+    "explanation": "The Uno's ADC has 10-bit resolution, so it maps an input voltage to an integer from 0 to 1023."
+  },
+  {
+    "id": "A09",
+    "topic": "PWM",
+    "difficulty": "Medium",
+    "question": "What range of values does analogWrite() accept on a PWM-capable Arduino pin?",
+    "options": {
+      "A": "0 to 1023",
+      "B": "−255 to 255",
+      "C": "0 to 255",
+      "D": "0 to 5"
+    },
+    "correct_option": "C",
+    "explanation": "analogWrite(pin, value) uses an 8-bit duty-cycle value from 0 (always off) to 255 (always on)."
+  },
+  {
+    "id": "A10",
+    "topic": "PWM",
+    "difficulty": "Medium",
+    "question": "Approximately what duty cycle does analogWrite(9, 127) produce?",
+    "options": {
+      "A": "About 10%",
+      "B": "About 50%",
+      "C": "About 75%",
+      "D": "About 100%"
+    },
+    "correct_option": "B",
+    "explanation": "127 is about half of the 0–255 range, so the output is on for roughly half of each PWM period."
+  },
+  {
+    "id": "A11",
+    "topic": "Serial communication",
+    "difficulty": "Easy",
+    "question": "What does Serial.begin(9600) do?",
+    "options": {
+      "A": "Reads 9600 analogue samples per second.",
+      "B": "Sets pin 9 to a PWM value of 600.",
+      "C": "Stores 9600 bytes in the Arduino's memory.",
+      "D": "Starts serial communication at 9600 baud."
+    },
+    "correct_option": "D",
+    "explanation": "Serial.begin() starts the serial port at the requested baud rate. The Serial Monitor must use the same rate to display readable text."
+  },
+  {
+    "id": "A12",
+    "topic": "Serial communication",
+    "difficulty": "Easy",
+    "question": "How does Serial.println(reading) differ from Serial.print(reading)?",
+    "options": {
+      "A": "println() adds a newline after the value; print() does not.",
+      "B": "print() can only send numbers; println() can only send text.",
+      "C": "println() sends data faster than the board's clock.",
+      "D": "print() requires a PWM pin."
+    },
+    "correct_option": "A",
+    "explanation": "Serial.println() writes the value followed by a line ending, so each reading appears on its own line in the monitor."
+  },
+  {
+    "id": "A13",
+    "topic": "Embedded state machines",
+    "difficulty": "Medium",
+    "question": "In a traffic-light sketch, what is the main job of the state variable?",
+    "options": {
+      "A": "It stores the board's supply voltage.",
+      "B": "It counts how many LEDs exist on the board.",
+      "C": "It records which light phase the program is currently in.",
+      "D": "It replaces the need for pinMode()."
+    },
+    "correct_option": "C",
+    "explanation": "A state variable records the current phase, such as RED, GREEN or YELLOW. The code uses it to decide which lamp to turn on and which state comes next."
+  },
+  {
+    "id": "A14",
+    "topic": "Embedded timing",
+    "difficulty": "Hard",
+    "question": "Why might an embedded developer prefer millis() timing over delay() for a responsive program?",
+    "options": {
+      "A": "millis() uses less flash memory than delay().",
+      "B": "millis() lets the sketch keep checking inputs while waiting, instead of blocking all work.",
+      "C": "millis() removes the need for a clock on the board.",
+      "D": "millis() automatically debounces every button."
+    },
+    "correct_option": "B",
+    "explanation": "delay() blocks the sketch. With millis(), the loop keeps running and compares elapsed time, so buttons and sensors can still be serviced while a timed action waits."
+  },
+  {
+    "id": "A15",
+    "topic": "Safe hardware practice",
+    "difficulty": "Medium",
+    "question": "Why is a series resistor normally used when connecting a standard LED to an Arduino output pin?",
+    "options": {
+      "A": "To increase the PWM frequency.",
+      "B": "To convert the output into an analogue input.",
+      "C": "To store the LED's colour settings.",
+      "D": "To limit the current and protect both the LED and the microcontroller pin."
+    },
+    "correct_option": "D",
+    "explanation": "An LED has very little resistance of its own. A series resistor limits current to a safe value for the LED and the pin instead of relying on the board to survive a near short circuit."
+  }
+]

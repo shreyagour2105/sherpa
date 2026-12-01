@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "arduino-blink",
+  "tool": "arduino-sim",
+  "title": "Blink: setup() and loop()",
+  "description": "Upload your first Arduino sketch and see how setup() runs once while loop() keeps repeating to blink the built-in LED.",
+  "difficulty": "beginner",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "Arduino Documentation",
+      "url": "https://docs.arduino.cc/",
+      "usage": "Concepts checked against Arduino Documentation; lesson text and simulator are original."
+    }
+  ],
+  "steps": [
+    {
+      "id": "select-blink-sketch",
+      "title": "Choose the Blink sketch",
+      "target": "arduino.example.blink",
+      "narration": "Every Arduino program has two main functions: setup() runs once, and loop() runs forever. Click Blink to load the example sketch.",
+      "ghostAction": { "type": "click", "target": "arduino.example.blink" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "mode", "value": "blink" },
+          { "op": "actionPerformed", "action": "select_example", "target": "arduino.example.blink" }
+        ]
+      },
+      "hint": "Click Blink in the example bar at the top left of the simulator.",
+      "commonMistake": "Choosing a different example sketch before Blink.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "upload-blink",
+      "title": "Upload the sketch",
+      "target": "arduino.toolbar.upload",
+      "narration": "Uploading starts the program. setup() runs once to configure pin 13 as an output, then loop() begins. Click Upload sketch.",
+      "ghostAction": { "type": "click", "target": "arduino.toolbar.upload" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "sketch.uploaded", "value": true },
+          { "op": "equals", "field": "loop.running", "value": true }
+        ]
+      },
+      "hint": "Click Upload sketch next to the example bar.",
+      "commonMistake": "Trying to run loop() before uploading the sketch.",
+      "emotion": "curious"
+    },
+    {
+      "id": "blink-on",
+      "title": "Run one loop() iteration",
+      "target": "arduino.toolbar.step-loop",
+      "narration": "Inside loop(), digitalWrite(LED_BUILTIN, HIGH) turns the LED on. Click Step loop() once and watch pin 13.",
+      "ghostAction": { "type": "click", "target": "arduino.toolbar.step-loop" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "inRange", "field": "loop.count", "min": 1, "max": 999 },
+          { "op": "equals", "field": "led.builtin", "value": 1 }
+        ]
+      },
+      "hint": "Click Step loop() once. The built-in LED should turn ON.",
+      "commonMistake": "Expecting setup() to keep blinking the LED; the repeated work belongs in loop().",
+      "emotion": "curious"
+    },
+    {
+      "id": "blink-off",
+      "title": "Let loop() run again",
+      "target": "arduino.toolbar.step-loop",
+      "narration": "The next part of loop() writes LOW and waits. Click Step loop() again to complete the cycle and turn the LED off.",
+      "ghostAction": { "type": "click", "target": "arduino.toolbar.step-loop" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "inRange", "field": "loop.count", "min": 2, "max": 999 },
+          { "op": "equals", "field": "led.builtin", "value": 0 }
+        ]
+      },
+      "hint": "Click Step loop() a second time so the LED returns to OFF.",
+      "commonMistake": "Thinking loop() runs only once; it repeats for as long as the board has power.",
+      "emotion": "celebrating"
+    }
+  ]
+}

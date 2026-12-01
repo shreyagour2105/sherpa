@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "id": "arduino-traffic-state-machine",
+  "tool": "arduino-sim",
+  "title": "A traffic light state machine",
+  "description": "Control three lamps with a state variable and advance them through a safe red, green, yellow and red sequence.",
+  "difficulty": "beginner",
+  "estimatedDuration": 6,
+  "sources": [
+    {
+      "title": "Arduino Documentation",
+      "url": "https://docs.arduino.cc/",
+      "usage": "Concepts checked against Arduino Documentation; lesson text and simulator are original."
+    }
+  ],
+  "steps": [
+    {
+      "id": "select-traffic-sketch",
+      "title": "Load the Traffic light sketch",
+      "target": "arduino.example.traffic",
+      "narration": "A state machine remembers which step comes next. This sketch uses one state variable to choose the active lamp. Click Traffic light to load it.",
+      "ghostAction": { "type": "click", "target": "arduino.example.traffic" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "mode", "value": "traffic" },
+          { "op": "actionPerformed", "action": "select_example", "target": "arduino.example.traffic" }
+        ]
+      },
+      "hint": "Click Traffic light in the example bar.",
+      "commonMistake": "Trying to drive all lamps from separate delays with no stored state.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "upload-traffic-sketch",
+      "title": "Upload and start in red",
+      "target": "arduino.toolbar.upload",
+      "narration": "When the program starts, the state machine begins in the safe RED state. Upload the sketch and check the lamps.",
+      "ghostAction": { "type": "click", "target": "arduino.toolbar.upload" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "sketch.uploaded", "value": true },
+          { "op": "equals", "field": "traffic.state", "value": "red" }
+        ]
+      },
+      "hint": "Click Upload sketch in the toolbar.",
+      "commonMistake": "Starting the sequence without first defining a safe state.",
+      "emotion": "curious"
+    },
+    {
+      "id": "advance-to-green",
+      "title": "Advance to green",
+      "target": "arduino.traffic.next",
+      "narration": "The next state after red is green. Click Next light once and confirm that the red lamp turns off.",
+      "ghostAction": { "type": "click", "target": "arduino.traffic.next" },
+      "completion": {
+        "op": "equals",
+        "field": "traffic.state",
+        "value": "green"
+      },
+      "hint": "Click Next light under the three lamps.",
+      "commonMistake": "Jumping straight from red to yellow and skipping green.",
+      "emotion": "curious"
+    },
+    {
+      "id": "advance-to-yellow",
+      "title": "Advance to yellow",
+      "target": "arduino.traffic.next",
+      "narration": "Yellow warns that the light is about to change again. Click Next light to move from green to yellow.",
+      "ghostAction": { "type": "click", "target": "arduino.traffic.next" },
+      "completion": {
+        "op": "equals",
+        "field": "traffic.state",
+        "value": "yellow"
+      },
+      "hint": "Click Next light a second time.",
+      "commonMistake": "Leaving green on while the yellow lamp is also lit.",
+      "emotion": "curious"
+    },
+    {
+      "id": "complete-traffic-cycle",
+      "title": "Return safely to red",
+      "target": "arduino.traffic.next",
+      "narration": "After yellow the sequence returns to red and one full cycle is complete. Click Next light once more.",
+      "ghostAction": { "type": "click", "target": "arduino.traffic.next" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "traffic.state", "value": "red" },
+          { "op": "inRange", "field": "traffic.cycle", "min": 1, "max": 99 }
+        ]
+      },
+      "hint": "Click Next light a third time. The red lamp should come back on.",
+      "commonMistake": "Forgetting to reset the state after the final lamp.",
+      "emotion": "celebrating"
+    }
+  ]
+}

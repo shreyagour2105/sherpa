@@ -1,6 +1,7 @@
 import type { SimulatorCapabilities } from './capabilities'
 import { validateLessonCompatibility, type CompatibilityIssue } from './capabilities'
 import { LessonSchema, type Lesson, type SimulatorId } from './lesson'
+import { ARDUINO_CAPABILITIES } from './simulators/arduino-sim'
 import { DIGITAL_ELECTRONICS_CAPABILITIES } from './simulators/digital-electronics-sim'
 import { CAD_CAPABILITIES } from './simulators/onshape-sim'
 import { GITHUB_CAPABILITIES } from './simulators/github-sim'
@@ -14,6 +15,7 @@ export const SIMULATOR_REGISTRY: Partial<Record<SimulatorId, SimulatorCapabiliti
   'git-sim': GIT_CAPABILITIES,
   'octave-sim': OCTAVE_CAPABILITIES,
   'digital-electronics-sim': DIGITAL_ELECTRONICS_CAPABILITIES,
+  'arduino-sim': ARDUINO_CAPABILITIES,
 }
 
 export type LessonCheckResult =

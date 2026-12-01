@@ -412,15 +412,35 @@ const INPUTS: CourseInput[] = [
     id: 'arduino-basics',
     title: 'Arduino',
     category: 'Electronics',
-    description: 'Blink an LED, read a sensor and understand the setup and loop structure of an embedded program.',
+    description:
+      'Program a simulated Arduino Uno: upload sketches, drive digital and PWM outputs, read buttons and sensors, and print live values over serial.',
     difficulty: 'Beginner',
-    prerequisites: ['None'],
-    objectives: ['Explain setup() and loop()', 'Drive a digital output', 'Read an analogue input', 'Print values over serial'],
-    modules: [
-      { title: 'Blink', summary: 'Pins, outputs and timing.' },
-      { title: 'Sensors', summary: 'Analogue readings and the serial monitor.' },
+    prerequisites: ['None. A little programming helps but is not required.'],
+    objectives: [
+      'Explain what setup() and loop() do in an embedded program',
+      'Drive a digital output and read a digital input',
+      'Read a 0–1023 analogue value and print it over serial',
+      'Control LED brightness with PWM',
+      'Build a small traffic-light state machine',
     ],
-    resources: [{ title: 'Arduino Documentation', url: 'https://docs.arduino.cc/' }],
+    modules: [
+      { title: 'Blink: setup() and loop()', summary: 'Upload a sketch and step through the blink cycle.' },
+      { title: 'Digital input: reading a button', summary: 'Read pin 2 and mirror it on the built-in LED.' },
+      { title: 'Analogue input and the Serial Monitor', summary: 'Measure A0 and print readings at 9600 baud.' },
+      { title: 'PWM: dimming an LED', summary: 'Use analogWrite() to vary brightness from 0 to 255.' },
+      { title: 'A traffic light state machine', summary: 'Drive three lamps through a safe repeating sequence.' },
+    ],
+    resources: [
+      { title: 'Arduino Documentation', url: 'https://docs.arduino.cc/', note: 'Concepts checked against; lesson text and simulator are original' },
+    ],
+    simulator: 'arduino-sim',
+    plannedLessonIds: [
+      'arduino-blink',
+      'arduino-button-input',
+      'arduino-analog-serial',
+      'arduino-pwm-brightness',
+      'arduino-traffic-state-machine',
+    ],
   },
   {
     id: 'pcb-design',

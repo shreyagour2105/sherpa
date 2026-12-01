@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import arduinoQuizRaw from '../../../../content/educational/arduino-quiz.json'
 import digitalElectronicsQuizRaw from '../../../../content/educational/digital-electronics-quiz.json'
 
 export const QUIZ_OPTION_KEYS = ['A', 'B', 'C', 'D'] as const
@@ -29,14 +30,18 @@ export type QuizQuestion = z.infer<typeof QuizQuestionSchema>
 
 const QuizBankSchema = z.array(QuizQuestionSchema).min(1)
 
-const parsedDeQuiz = QuizBankSchema.safeParse(digitalElectronicsQuizRaw)
-const DIGITAL_ELECTRONICS_QUIZ: readonly QuizQuestion[] = parsedDeQuiz.success ? parsedDeQuiz.data : []
+function parseBank(raw: unknown): readonly QuizQuestion[] {
+  const parsed = QuizBankSchema.safeParse(raw)
+  return parsed.success ? parsed.data : []
+}
+
+const QUIZZES: Readonly<Record<string, readonly QuizQuestion[]>> = {
+  'digital-electronics': parseBank(digitalElectronicsQuizRaw),
+  'arduino-basics': parseBank(arduinoQuizRaw),
+}
 
 export function getQuizForCourse(courseId: string): readonly QuizQuestion[] {
-  if (courseId === 'digital-electronics') {
-    return DIGITAL_ELECTRONICS_QUIZ
-  }
-  return []
+  return QUIZZES[courseId] ?? []
 }
 
 export interface QuizCheckResult {

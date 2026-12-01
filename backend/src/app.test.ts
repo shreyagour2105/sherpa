@@ -72,6 +72,7 @@ describe('sherpa api scaffold', () => {
       'github-sim': 'github-explore-repo',
       'git-sim': 'git-init',
       'octave-sim': 'octave-command-window',
+      'arduino-sim': 'arduino-blink',
     }
 
     for (const simulator of SIMULATOR_IDS) {

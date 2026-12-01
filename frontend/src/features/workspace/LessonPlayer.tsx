@@ -1,4 +1,5 @@
 import type {
+  ArduinoAction,
   CadAction,
   CadState,
   DeAction,
@@ -26,6 +27,8 @@ import {
 } from '../../engine/lessonEngine'
 import { loadLessonProgress } from '../../engine/progressStorage'
 import type { SimulatorAdapter } from '../../engine/simulatorAdapter'
+import { ArduinoSimulator } from '../../simulators/arduino/ArduinoSimulator'
+import { arduinoAdapter, type ArduinoState } from '../../simulators/arduino/arduinoAdapter'
 import { cadAdapter } from '../../simulators/cad/cadAdapter'
 import { CadSimulator } from '../../simulators/cad/CadSimulator'
 import { deAdapter, type DeState } from '../../simulators/digital-electronics/deAdapter'
@@ -93,7 +96,7 @@ function resolveActiveTarget(stepId: string, defaultTarget: string, sim: AnySimS
   return defaultTarget
 }
 
-type AnySimAction = CadAction | GithubAction | GitAction | OctaveAction | DeAction
+type AnySimAction = CadAction | GithubAction | GitAction | OctaveAction | DeAction | ArduinoAction
 
 function adapterForTool(tool: Lesson['tool']): SimulatorAdapter<AnySimState, AnySimAction> {
   switch (tool) {
@@ -107,6 +110,8 @@ function adapterForTool(tool: Lesson['tool']): SimulatorAdapter<AnySimState, Any
       return octaveAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
     case 'digital-electronics-sim':
       return deAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
+    case 'arduino-sim':
+      return arduinoAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
   }
 }
 
@@ -299,6 +304,14 @@ export function LessonPlayer({ lesson, generated }: LessonPlayerProps) {
               <DigitalElectronicsSimulator
                 state={engine.simState as DeState}
                 onAction={(a: DeAction) => handleAction(a)}
+                onResetAll={() => setConfirmReset(true)}
+                highlightedTarget={highlighted}
+              />
+            )}
+            {lesson.tool === 'arduino-sim' && (
+              <ArduinoSimulator
+                state={engine.simState as ArduinoState}
+                onAction={(a: ArduinoAction) => handleAction(a)}
                 onResetAll={() => setConfirmReset(true)}
                 highlightedTarget={highlighted}
               />
