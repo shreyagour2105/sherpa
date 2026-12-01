@@ -18,6 +18,8 @@ const actionLabel = (kind: ContentKind, done: boolean) => (done ? 'Revisit' : ki
 export function CourseContents({ course }: { course: Course }) {
   const done = useItemDone()
   const modules = courseContents(course)
+  const lessonItems = modules.flatMap((m) => m.items).filter((i) => i.kind === 'lesson' && i.status === 'available')
+  const lessonsLeft = lessonItems.filter((i) => !done(i.id)).length
   const firstOpen = modules.find((m) => m.items.some((i) => i.status === 'available' && !done(i.id)))?.id ?? modules[0]?.id
   const [open, setOpen] = useState<Set<string>>(() => new Set(firstOpen ? [firstOpen] : []))
   const allOpen = open.size === modules.length
@@ -75,6 +77,7 @@ export function CourseContents({ course }: { course: Course }) {
                 <ol id={panelId} className="border-t border-[var(--ink)]/8 bg-[var(--surface-2)]/40">
                   {m.items.map((it) => {
                     const isDone = done(it.id)
+                    const locked = (it.kind === 'lab' || it.kind === 'project') && lessonsLeft > 0 && !isDone
                     return (
                       <li key={it.id} className="flex items-center justify-between gap-4 px-4 py-3 sm:pl-6">
                         <div className="flex min-w-0 items-start gap-3">
@@ -91,7 +94,9 @@ export function CourseContents({ course }: { course: Course }) {
                             </p>
                           </div>
                         </div>
-                        {it.status === 'available' && it.href ? (
+                        {locked ? (
+                          <span className="shrink-0 rounded-full border border-[var(--ink)]/15 bg-[var(--paper)] px-2.5 py-0.5 text-xs font-medium text-[var(--ink)]/70" title={`Finish ${lessonsLeft} more lesson${lessonsLeft === 1 ? '' : 's'} to unlock`}>Locked · {lessonsLeft} lesson{lessonsLeft === 1 ? '' : 's'} left</span>
+                        ) : it.status === 'available' && it.href ? (
                           <Link to={it.href} className="shrink-0 rounded-md border border-[var(--ink)]/20 px-3 py-1.5 text-sm font-medium hover:bg-[var(--paper)]" aria-label={`${actionLabel(it.kind, isDone)}: ${it.title}`}>
                             {actionLabel(it.kind, isDone)}
                           </Link>
