@@ -9,9 +9,8 @@ on:
       - 'content/**'
       - 'scripts/**'
       - 'package.json'
-    paths-ignore:
-      - 'README.md'
-      - 'docs/GENERATED_README.md'
+      - '!README.md'
+      - '!docs/GENERATED_README.md'
 
 permissions:
   contents: write
