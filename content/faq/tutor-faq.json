@@ -1,0 +1,62 @@
+{
+  "version": "2026-12-01",
+  "entries": [
+    {
+      "id": "cad-why-dimension",
+      "simulators": ["onshape-sim"],
+      "keywordGroups": [["dimension", "measure", "size", "60", "40"], ["why", "need", "before", "purpose", "point"]],
+      "answer": "Dimensions turn a rough drawing into an exact one. The solid copies the sketch's size, so you set 60 by 40 millimetres while it's still a flat sketch and easy to change.",
+      "suggestedTarget": "cad.props.width"
+    },
+    {
+      "id": "cad-sketch-vs-solid",
+      "simulators": ["onshape-sim"],
+      "keywordGroups": [["sketch"], ["solid", "3d", "body", "difference", "block"]],
+      "answer": "A sketch is a flat 2D drawing on a plane, with no thickness. A solid is a 3D object with volume that could actually be made. Extrude is what turns a sketch into a solid."
+    },
+    {
+      "id": "cad-extrude-not-working",
+      "simulators": ["onshape-sim"],
+      "keywordGroups": [["extrude", "extrusion"], ["not", "won't", "cant", "can't", "doesn't", "fail", "grey", "disabled", "working", "nothing"]],
+      "answer": "Extrude needs a finished sketch profile and a depth above zero. Click Finish sketch first, then choose Extrude, select the profile and enter a depth such as 20 millimetres.",
+      "suggestedTarget": "cad.toolbar.finish-sketch"
+    },
+    {
+      "id": "cad-what-is-extrude",
+      "simulators": ["onshape-sim"],
+      "keywordGroups": [["what", "mean", "meaning"], ["extrude", "extrusion"]],
+      "answer": "Extruding pushes a closed 2D sketch straight out to give it thickness. A 60 by 40 millimetre rectangle extruded 20 millimetres becomes a 60 by 40 by 20 block."
+    },
+    {
+      "id": "cad-which-plane",
+      "simulators": ["onshape-sim"],
+      "keywordGroups": [["plane", "top", "front", "right"], ["which", "why", "difference", "choose"]],
+      "answer": "Top is the horizontal plane, so a sketch there lies flat like a plate on a table. Front and Right are vertical, so the same sketch would stand upright.",
+      "suggestedTarget": "cad.tree.plane.top"
+    },
+    {
+      "id": "cad-fillet",
+      "simulators": ["onshape-sim"],
+      "keywordGroups": [["fillet", "round edge", "rounded"]],
+      "answer": "A fillet rounds off a sharp edge with a curve of a chosen radius, making parts safer to handle and stronger at corners. This practice simulator doesn't include the Fillet tool yet."
+    },
+    {
+      "id": "git-why-branch",
+      "simulators": ["github-sim", "git-sim"],
+      "keywordGroups": [["branch"], ["why", "need", "purpose", "use"]],
+      "answer": "A branch is a separate line of work. You change things there without touching the main version, and merge them in only when they're ready and reviewed."
+    },
+    {
+      "id": "git-vs-github",
+      "simulators": ["github-sim", "git-sim", "onshape-sim"],
+      "keywordGroups": [["git"], ["github"], ["difference", "vs", "versus", "same", "different"]],
+      "answer": "Git is a version-control tool that tracks changes to files on your computer. GitHub is a website that hosts Git repositories online and adds collaboration features like pull requests."
+    },
+    {
+      "id": "gh-cant-merge",
+      "simulators": ["github-sim"],
+      "keywordGroups": [["merge"], ["can't", "cant", "cannot", "not", "why", "disabled", "blocked"]],
+      "answer": "A pull request can only be merged once it contains a committed change. Commit your edit on the branch, open the pull request, then the merge button becomes available."
+    }
+  ]
+}

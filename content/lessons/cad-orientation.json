@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "id": "cad-orientation",
+  "tool": "onshape-sim",
+  "title": "Finding your way around 3D CAD",
+  "description": "What CAD is, how to move the camera around a 3D model, and what a reference plane is. A two-minute warm-up before your first part.",
+  "difficulty": "beginner",
+  "estimatedDuration": 2,
+  "sources": [
+    {
+      "title": "FreeCAD Documentation Wiki — navigation concepts",
+      "url": "https://wiki.freecad.org/",
+      "author": "FreeCAD community",
+      "licence": "CC BY 3.0",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01"
+    }
+  ],
+  "steps": [
+    {
+      "id": "orbit-view",
+      "title": "Orbit around the model",
+      "target": "cad.viewport",
+      "narration": "CAD means computer-aided design: building exact 3D models that can be measured and manufactured. This big area is the viewport. Drag inside it to orbit the camera around the model.",
+      "ghostAction": { "type": "drag", "target": "cad.viewport", "path": [{ "x": 0.4, "y": 0.55 }, { "x": 0.65, "y": 0.48 }] },
+      "completion": { "op": "inRange", "field": "camera.orbitCount", "min": 1, "max": 1000000 },
+      "hint": "Press and hold the left mouse button inside the viewport, then move the mouse.",
+      "commonMistake": "Thinking the model moved. Orbiting moves the camera around the model, never the model itself.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "pan-view",
+      "title": "Pan the view",
+      "target": "cad.viewport",
+      "narration": "Panning slides the view sideways without rotating it. Drag with the right mouse button to pan.",
+      "ghostAction": { "type": "drag", "target": "cad.viewport", "path": [{ "x": 0.6, "y": 0.5 }, { "x": 0.4, "y": 0.5 }] },
+      "completion": { "op": "inRange", "field": "camera.panCount", "min": 1, "max": 1000000 },
+      "hint": "Hold the right mouse button and drag inside the viewport.",
+      "commonMistake": "Using the left button, which orbits instead of panning.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "zoom-view",
+      "title": "Zoom in and out",
+      "target": "cad.viewport",
+      "narration": "Scroll the mouse wheel to zoom. Zooming changes how close the camera is, not the real size of the part.",
+      "ghostAction": { "type": "point", "target": "cad.viewport" },
+      "completion": { "op": "inRange", "field": "camera.zoomCount", "min": 1, "max": 1000000 },
+      "hint": "Scroll the mouse wheel, or pinch on a trackpad, over the viewport.",
+      "commonMistake": "Worrying that zooming changed the dimensions. It never does.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "reset-view",
+      "title": "Reset the view",
+      "target": "cad.toolbar.reset-view",
+      "narration": "Lost? Reset view always brings the camera back to the starting position. Your model is untouched.",
+      "ghostAction": { "type": "click", "target": "cad.toolbar.reset-view" },
+      "completion": { "op": "actionPerformed", "action": "reset_view", "target": "cad.toolbar.reset-view" },
+      "hint": "Click Reset view in the toolbar.",
+      "commonMistake": "Rebuilding work because the view looks confusing. Only the camera moved.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "meet-the-planes",
+      "title": "Meet the reference planes",
+      "target": "cad.tree.plane.top",
+      "narration": "Top, Front and Right are reference planes. Every sketch is drawn on one of them. Click the Top plane in the feature tree to select it.",
+      "ghostAction": { "type": "click", "target": "cad.tree.plane.top" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "selection.kind", "value": "plane" },
+          { "op": "equals", "field": "selection.id", "value": "top" }
+        ]
+      },
+      "allowedTargets": ["cad.viewport.plane.top", "cad.tree.plane.front", "cad.tree.plane.right", "cad.viewport.plane.front", "cad.viewport.plane.right"],
+      "hint": "Click “Top plane” in the feature tree on the left, or the horizontal square in the viewport.",
+      "commonMistake": "Expecting planes to be part of the finished part. They are reference guides and are never manufactured.",
+      "emotion": "celebrating"
+    }
+  ]
+}
