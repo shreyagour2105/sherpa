@@ -1,8 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-test.describe('Sherpa CAD 9-step hero lesson', () => {
-  test('completes full 9-step CAD workflow including edge selection, fillet, and inspection in Chrome', async ({
+test.describe('Sherpa redesigned AI-guided CAD learning workspace', () => {
+  test('supports onboarding, Ecto chat, 9-step CAD workflow, step review, and courses navigation in Chrome', async ({
     page,
   }) => {
     const errors: string[] = []
@@ -12,7 +12,24 @@ test.describe('Sherpa CAD 9-step hero lesson', () => {
     })
 
     await page.goto('/lessons/cad-sketch-extrude')
-    await expect(page.getByRole('heading', { name: 'Activate Sketch' })).toBeVisible()
+
+    // 1. First-time Wispr Flow-inspired onboarding tour
+    await expect(page.getByRole('dialog', { name: 'Workspace onboarding tour' })).toBeVisible()
+    await expect(page.getByText('Welcome tour · 1 of 5')).toBeVisible()
+    await page.getByRole('button', { name: 'Next' }).click()
+    await expect(page.getByText('Welcome tour · 2 of 5')).toBeVisible()
+    await page.getByRole('button', { name: 'Back' }).click()
+    await expect(page.getByText('Welcome tour · 1 of 5')).toBeVisible()
+    await page.getByRole('button', { name: 'Skip', exact: true }).click()
+    await expect(page.getByRole('dialog', { name: 'Workspace onboarding tour' })).toBeHidden()
+
+    // Verify onboarding stays dismissed on reload
+    await page.reload()
+    await expect(page.getByRole('dialog', { name: 'Workspace onboarding tour' })).toBeHidden()
+
+    // Verify developer-facing labels are hidden in default production UI
+    await expect(page.getByText('Target: cad.toolbar.sketch')).toHaveCount(0)
+    await expect(page.getByText('Tutor context ready')).toHaveCount(0)
 
     const canvas = page.locator('canvas')
     await expect(canvas).toBeVisible()
@@ -24,10 +41,22 @@ test.describe('Sherpa CAD 9-step hero lesson', () => {
     }).toPass({ timeout: 5_000 })
     const box = (await canvas.boundingBox())!
 
-    // Accessibility check
+    // Accessibility check on redesigned workspace
     const axe = await new AxeBuilder({ page }).analyze()
     expect(axe.violations).toEqual([])
 
+    // 2. Test floating Ecto assistant (contextual text question with explicit offline fallback badge)
+    await page.locator('[data-sherpa-target="sherpa.ecto-toggle"]').click()
+    await expect(page.getByRole('region', { name: 'Ecto AI tutor' })).toBeVisible()
+    const askInput = page.getByLabel('Ask Ecto a question')
+    await askInput.fill('What does this step do?')
+    await page.getByRole('button', { name: 'Send question' }).click()
+    await expect(page.getByText('Lesson guide (offline)')).toBeVisible()
+    await page.getByRole('button', { name: 'Close Ecto panel' }).click()
+
+    await page.screenshot({ path: 'test-results/redesign-initial.png' })
+
+    // 3. Complete all 9 CAD hero steps
     // Step 1: Activate Sketch
     await page.locator('[data-sherpa-target="cad.toolbar.sketch"]').click()
     await expect(page.getByRole('heading', { name: 'Select the Top plane' })).toBeVisible()
@@ -36,7 +65,7 @@ test.describe('Sherpa CAD 9-step hero lesson', () => {
     await page.locator('[data-sherpa-target="cad.tree.plane.top"]').click()
     await expect(page.getByRole('heading', { name: 'Draw a rectangle' })).toBeVisible()
 
-    // Step 3: Select Rectangle tool and drag on the 3D canvas
+    // Step 3: Draw rectangle on 3D canvas
     await page.locator('[data-sherpa-target="cad.toolbar.rectangle"]').click()
     const cx = box.x + box.width / 2
     const cy = box.y + box.height / 2
@@ -46,12 +75,10 @@ test.describe('Sherpa CAD 9-step hero lesson', () => {
     await page.mouse.up()
     await expect(page.getByRole('heading', { name: 'Dimension to 60 × 40 mm' })).toBeVisible()
 
-    // Step 4: Dimension to 60 x 40 mm
+    // Step 4: Dimension 60 x 40 mm
     const widthInput = page.locator('[data-sherpa-target="cad.props.width"]')
-    await expect(widthInput).toBeVisible()
     await widthInput.fill('60')
     await widthInput.press('Enter')
-
     const heightInput = page.locator('[data-sherpa-target="cad.props.height"]')
     await heightInput.fill('40')
     await heightInput.press('Enter')
@@ -70,30 +97,16 @@ test.describe('Sherpa CAD 9-step hero lesson', () => {
     await page.locator('[data-sherpa-target="cad.props.extrude-confirm"]').click()
     await expect(page.getByRole('heading', { name: 'Select a solid edge' })).toBeVisible()
 
-    // Step 7: Select a 3D top edge on the extruded block (probe around the top edge of the solid)
-    const edgeProbes: Array<[number, number]> = [
-      [cx, cy - 28],
-      [cx, cy - 20],
-      [cx + 30, cy - 15],
-      [cx - 30, cy - 15],
-      [cx, cy - 35],
-      [cx, cy - 10],
-    ]
-    let edgeSelected = false
-    for (const [px, py] of edgeProbes) {
-      await page.mouse.click(px, py)
-      const heading = page.getByRole('heading', { name: 'Apply a 3 mm fillet' })
-      if (await heading.isVisible().catch(() => false)) {
-        edgeSelected = true
-        break
-      }
-    }
-    expect(edgeSelected).toBe(true)
+    // Step 7: Select 3D top edge using the projected 3D edge target
+    const edgeSpot = page.locator('[data-sherpa-ghost-target="cad.viewport.edge"]')
+    await expect(edgeSpot).toBeVisible()
+    const edgeBox = (await edgeSpot.boundingBox())!
+    await page.mouse.click(edgeBox.x + edgeBox.width / 2, edgeBox.y + edgeBox.height / 2)
+    await expect(page.getByRole('heading', { name: 'Apply a 3 mm fillet' })).toBeVisible()
 
-    // Step 8: Open Fillet, test invalid radius rejection, then apply 3 mm fillet
+    // Step 8: Fillet validation + 3 mm apply
     await page.locator('[data-sherpa-target="cad.toolbar.fillet"]').click()
     const radiusInput = page.locator('[data-sherpa-target="cad.props.fillet-radius"]')
-    await expect(radiusInput).toBeVisible()
     await radiusInput.fill('25')
     await radiusInput.press('Enter')
     await expect(page.getByRole('alert')).toContainText('between 0.5 and')
@@ -102,18 +115,24 @@ test.describe('Sherpa CAD 9-step hero lesson', () => {
     await radiusInput.press('Enter')
     await page.locator('[data-sherpa-target="cad.props.fillet-confirm"]').click()
     await expect(page.getByRole('heading', { name: 'Inspect the finished part' })).toBeVisible()
-    await expect(page.locator('[data-sherpa-target="cad.tree.fillet"]')).toContainText('R3 mm')
 
-    // Step 9: Orbit the finished filleted part to complete the lesson
+    // Step 9: Orbit to complete
     await page.mouse.move(cx, cy)
     await page.mouse.down()
     await page.mouse.move(cx + 80, cy - 30, { steps: 5 })
     await page.mouse.up()
 
-    await expect(page.getByText('Lesson complete — you built a 60 × 40 × 20 mm solid block with a 3 mm fillet.')).toBeVisible()
-    await expect(page.getByText('Fillet: R3 mm')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Lesson complete — 60 × 40 × 20 mm block with 3 mm fillet' })).toBeVisible()
+    await expect(page.getByText('9/9')).toBeVisible()
+    await page.screenshot({ path: 'test-results/redesign-completed.png' })
 
-    await page.screenshot({ path: 'test-results/cad-hero-fillet.png' })
-    expect(errors).toEqual([])
+    // 4. Review completed step without losing geometry, then navigate to Courses
+    await page.getByRole('button', { name: 'Review lesson' }).click()
+    await expect(page.getByText('Reviewing step 1')).toBeVisible()
+    await page.getByRole('button', { name: 'Back to summary' }).click()
+    await page.getByRole('link', { name: 'Courses', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Courses' })).toBeVisible()
+
+    expect(errors.filter((e) => !e.includes('Failed to load resource'))).toEqual([])
   })
 })

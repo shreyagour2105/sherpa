@@ -72,7 +72,7 @@ export interface SelectableEdgeSpec {
 export function solidTopEdges(plane: CadPlane, rect: CadRectangle, depth: number): SelectableEdgeSpec[] {
   const [cx, cy, cz] = sketchRectCenterWorld(plane, rect, depth / 2)
   const [w, h, d] = solidBoxDimensions(plane, rect, depth)
-  const t = 1.6 // clickable bar thickness in mm
+  const t = 2.8 // clickable bar thickness in mm
 
   if (plane === 'top') {
     const topY = cy + h / 2
