@@ -110,9 +110,13 @@ export function dispatchLessonAction<TState, TAction extends { type: string; tar
     }
   }
 
-  const nextActions = isNeutral
-    ? engine.recordedActions
-    : [...engine.recordedActions, { type: action.type, target: action.target }]
+  // Neutral controls (camera, Reset view) never count as mistakes, but when the
+  // step itself asks for one, the action must still be recorded so that an
+  // actionPerformed completion check can pass.
+  const nextActions =
+    isNeutral && !isStepTarget
+      ? engine.recordedActions
+      : [...engine.recordedActions, { type: action.type, target: action.target }]
 
   const matchedMistake = step.mistakes?.find((rule) => evaluatePredicate(rule.when, fields, nextActions))
   if (matchedMistake) {

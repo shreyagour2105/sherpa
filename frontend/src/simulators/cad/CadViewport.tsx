@@ -7,6 +7,19 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { getExtrude, getSketch } from './cadReducer'
 import { planeRotation, sketchRectCenterWorld, solidBoxDimensions, worldPointToSketch } from './cadGeometry'
 
+type CameraGesture = 'orbit' | 'pan' | 'zoom'
+
+/**
+ * OrbitControls' end event doesn't say which gesture ended, so the wrapper
+ * records it when the gesture starts: left-drag orbits, right-drag (or
+ * Shift/Ctrl/Cmd + left-drag) pans, wheel or middle button zooms.
+ */
+function gestureFromPointer(e: { button: number; shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }): CameraGesture {
+  if (e.button === 2 || (e.button === 0 && (e.shiftKey || e.ctrlKey || e.metaKey))) return 'pan'
+  if (e.button === 1) return 'zoom'
+  return 'orbit'
+}
+
 interface CadViewportProps {
   state: CadState
   onAction: (action: CadAction) => void
@@ -163,7 +176,12 @@ function AxesIndicator() {
   )
 }
 
-function SceneContent({ state, onAction, highlightedTarget }: CadViewportProps) {
+function SceneContent({
+  state,
+  onAction,
+  highlightedTarget,
+  gestureRef,
+}: CadViewportProps & { gestureRef: { current: CameraGesture } }) {
   const controlsRef = useRef<OrbitControlsImpl | null>(null)
   const lastResetCount = useRef(state.camera.resetCount)
   const [dragStart, setDragStart] = useState<{ x: number; y: number } | null>(null)
@@ -330,16 +348,23 @@ function SceneContent({ state, onAction, highlightedTarget }: CadViewportProps) 
         enabled={!isDrawingTool}
         minDistance={30}
         maxDistance={400}
-        onEnd={() => onAction({ type: 'camera', target: CAD_TARGET_IDS.viewport, mode: 'orbit' })}
+        onEnd={() => onAction({ type: 'camera', target: CAD_TARGET_IDS.viewport, mode: gestureRef.current })}
       />
     </>
   )
 }
 
 export function CadViewport({ state, onAction, highlightedTarget }: CadViewportProps) {
+  const gestureRef = useRef<CameraGesture>('orbit')
   return (
     <div
       data-sherpa-target={CAD_TARGET_IDS.viewport}
+      onPointerDownCapture={(e) => {
+        gestureRef.current = gestureFromPointer(e)
+      }}
+      onWheelCapture={() => {
+        gestureRef.current = 'zoom'
+      }}
       className={`relative w-full h-full min-h-[420px] rounded-lg border bg-[#f7f6f2] overflow-hidden ${
         highlightedTarget === CAD_TARGET_IDS.viewport ? 'ring-2 ring-[#56764b] border-[#56764b]' : 'border-black/15'
       }`}
@@ -353,7 +378,7 @@ export function CadViewport({ state, onAction, highlightedTarget }: CadViewportP
           }
         }}
       >
-        <SceneContent state={state} onAction={onAction} highlightedTarget={highlightedTarget} />
+        <SceneContent state={state} onAction={onAction} highlightedTarget={highlightedTarget} gestureRef={gestureRef} />
       </Canvas>
 
       {/* Compact viewport HUD */}
