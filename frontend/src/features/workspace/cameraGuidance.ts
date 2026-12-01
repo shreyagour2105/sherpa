@@ -26,7 +26,7 @@ export function expectedGesture(step: LessonStep): Gesture | null {
 export function gestureLabel(step: LessonStep): string | null {
   switch (expectedGesture(step)) {
     case 'pan':
-      return 'right-drag like this'
+      return 'right-drag or Shift + drag'
     case 'zoom':
       return 'scroll the wheel here'
     case 'orbit':

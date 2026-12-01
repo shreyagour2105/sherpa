@@ -7,7 +7,7 @@ const clickStep = { completion: { op: 'actionPerformed', action: 'reset_view' } 
 
 describe('camera guidance', () => {
   it('labels the gesture the step expects', () => {
-    expect(gestureLabel(panStep)).toBe('right-drag like this')
+    expect(gestureLabel(panStep)).toBe('right-drag or Shift + drag')
     expect(gestureLabel(clickStep)).toBeNull()
   })
   it('explains a wrong camera gesture and stays quiet otherwise', () => {
