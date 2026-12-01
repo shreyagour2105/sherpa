@@ -15,14 +15,16 @@ function fake(status: number, body: unknown) {
 describe('Gemini backup provider', () => {
   it('sends system + user prompt, keeps the key out of the URL, and returns text', async () => {
     const f = fake(200, { candidates: [{ content: { parts: [{ text: '{"answer":"hi"}' }] }, finishReason: 'STOP' }] })
-    const llm = new GeminiLlm({ apiKey: 'test-key-123', model: 'gemini-test', timeoutMs: 1000, fetchImpl: f.impl })
+    const llm = new GeminiLlm({ apiKey: 'test-key-123', model: 'models/gemini-test', timeoutMs: 1000, fetchImpl: f.impl })
     const r = await llm.complete({ system: 'SYS', user: 'USER', maxTokens: 50 })
     expect(r.text).toBe('{"answer":"hi"}')
     expect(f.calls[0]!.url).not.toContain('test-key-123')
+    expect(f.calls[0]!.url).toContain('/models/gemini-test:generateContent')
     expect((f.calls[0]!.init.headers as Record<string, string>)['x-goog-api-key']).toBe('test-key-123')
     const body = JSON.parse(String(f.calls[0]!.init.body))
     expect(body.systemInstruction.parts[0].text).toBe('SYS')
     expect(body.contents[0].parts[0].text).toBe('USER')
+    expect(body.generationConfig.maxOutputTokens).toBeGreaterThanOrEqual(2048)
     expect(llm.modelId).toBe('gemini:gemini-test')
   })
 

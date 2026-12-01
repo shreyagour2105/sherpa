@@ -24,8 +24,9 @@ export class GeminiLlm implements LlmClient {
   private readonly fetchImpl: typeof fetch
 
   constructor(options: GeminiOptions) {
-    this.o = options
-    this.modelId = `gemini:${options.model}`
+    const model = options.model.replace(/^models\//, '')
+    this.o = { ...options, model }
+    this.modelId = `gemini:${model}`
     this.fetchImpl = options.fetchImpl ?? fetch
   }
 
@@ -42,7 +43,11 @@ export class GeminiLlm implements LlmClient {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: req.system }] },
           contents: [{ role: 'user', parts: [{ text: req.user }] }],
-          generationConfig: { maxOutputTokens: req.maxTokens, temperature: req.temperature ?? 0.2, responseMimeType: 'application/json' },
+          generationConfig: {
+            maxOutputTokens: Math.max(req.maxTokens, 2048),
+            temperature: req.temperature ?? 0.2,
+            responseMimeType: 'application/json',
+          },
         }),
       })
       if (!res.ok) throw geminiHttpError(res.status)
