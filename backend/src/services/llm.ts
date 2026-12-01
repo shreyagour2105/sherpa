@@ -17,6 +17,8 @@ export interface LlmResult {
   text: string
   stopReason?: string
   latencyMs: number
+  provider?: 'gemini' | 'bedrock'
+  isFallbackProvider?: boolean
 }
 
 /** Narrow interface so routes and tests never depend on the AWS SDK directly. */
@@ -103,7 +105,9 @@ export interface StructuredOptions<T> {
  * Calls the model, parses JSON and validates it with Zod plus semantic checks.
  * Exactly ONE controlled retry (feeding back the validation errors), then fails honestly.
  */
-export async function generateStructured<T>(o: StructuredOptions<T>): Promise<{ value: T; attempts: number; latencyMs: number }> {
+export async function generateStructured<T>(
+  o: StructuredOptions<T>,
+): Promise<{ value: T; attempts: number; latencyMs: number; provider?: 'gemini' | 'bedrock'; isFallbackProvider?: boolean }> {
   let user = o.user
   let lastIssues: Issue[] = []
   let latency = 0
@@ -123,7 +127,9 @@ export async function generateStructured<T>(o: StructuredOptions<T>): Promise<{ 
     } catch (e) {
       issues = [{ path: '(output)', message: res.stopReason === 'max_tokens' ? 'Output was cut off (too long)' : (e as Error).message }]
     }
-    if (value !== undefined && issues.length === 0) return { value, attempts: attempt, latencyMs: latency }
+    if (value !== undefined && issues.length === 0) {
+      return { value, attempts: attempt, latencyMs: latency, provider: res.provider, isFallbackProvider: res.isFallbackProvider }
+    }
     lastIssues = issues
     user =
       `${o.user}\n\nYour previous reply was rejected by the validator. Fix ONLY these problems and reply with the complete corrected JSON object, nothing else:\n` +

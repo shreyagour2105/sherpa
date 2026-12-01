@@ -18,6 +18,7 @@ import { ElevenLabsClient } from './services/elevenlabs'
 import { GithubReader } from './services/github'
 import { GeminiLlm } from './services/gemini'
 import { BedrockLlm, type LlmClient } from './services/llm'
+import { CircuitBreaker, ConcurrencyLimiter, HourlyBudget, ResilientProviderChain, type ProviderEntry } from './services/resilience'
 import { AppError, sendAppError, sendError } from './validation/http'
 
 /** Lesson generation runs up to two model attempts, so it gets a longer deadline than other routes. */
@@ -28,22 +29,37 @@ const DEFAULT_FRONTEND_DIR = path.resolve(path.dirname(fileURLToPath(import.meta
 export async function buildDeps(config: ServerConfig): Promise<Deps> {
   const log = createLogger(config.logLevel)
   const content = await loadContent(config.contentDir)
-  const { bedrock: b, elevenlabs: e, gemini: g } = config
-  // Bedrock is the production AI service. Gemini is used ONLY when LLM_PROVIDER=gemini is set explicitly.
-  let llm: LlmClient | undefined
-  if (config.llmProvider === 'gemini') {
-    if (g.configured) {
-      llm = new GeminiLlm({ apiKey: g.apiKey!, model: g.model, fallbackModel: g.fallbackModel, timeoutMs: b.timeoutMs, log })
+  const { bedrock: b, elevenlabs: e, gemini: g, budget: bg } = config
+  const entries: ProviderEntry[] = []
+  const seen = new Set<'gemini' | 'bedrock'>()
+  for (const name of config.providerOrder) {
+    if (seen.has(name)) continue
+    seen.add(name)
+    if (name === 'gemini' && g.configured) {
+      entries.push({
+        name: 'gemini',
+        client: new GeminiLlm({ apiKey: g.apiKey!, model: g.model, fallbackModel: g.fallbackModel, timeoutMs: b.timeoutMs, log }),
+        breaker: new CircuitBreaker(),
+        limiter: new ConcurrencyLimiter(bg.maxConcurrentLlm),
+      })
+    } else if (name === 'bedrock' && config.integrations.bedrock) {
+      entries.push({
+        name: 'bedrock',
+        client: new BedrockLlm(b.region!, b.modelId!, b.timeoutMs),
+        breaker: new CircuitBreaker(),
+        limiter: new ConcurrencyLimiter(bg.maxConcurrentLlm),
+      })
     }
-  } else if (config.integrations.bedrock) {
-    llm = new BedrockLlm(b.region!, b.modelId!, b.timeoutMs)
   }
+  const llm: LlmClient | undefined = entries.length > 0 ? new ResilientProviderChain(entries) : undefined
+  const budget = new HourlyBudget({ maxRequestsPerHour: bg.maxRequestsPerHour, maxTokensPerHour: bg.maxTokensPerHour })
   return {
     config,
     log,
     content,
     runtimeAudio: new AudioCache(path.join(tmpdir(), 'sherpa-tts-cache')),
     llm,
+    budget,
     voice: config.integrations.elevenlabs
       ? new ElevenLabsClient({ apiKey: e.apiKey!, voiceId: e.voiceId!, ttsModel: e.ttsModel, sttModel: e.sttModel, timeoutMs: e.timeoutMs })
       : undefined,

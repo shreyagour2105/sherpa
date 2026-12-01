@@ -11,8 +11,10 @@ import type { LlmClient, LlmRequest, LlmResult } from './llm'
  * LlmClient interface, and every response still goes through the same schema and capability validation.
  */
 const BASE = 'https://generativelanguage.googleapis.com/v1beta'
-const RETRYABLE_HTTP_STATUSES = new Set([429, 503])
+const RETRYABLE_HTTP_STATUSES = new Set([429, 502, 503, 504])
 const TRANSIENT_BACKOFF_MS = [300, 800] as const
+const MAX_RESPONSE_BYTES = 256 * 1024
+const MAX_RETRY_AFTER_MS = 5_000
 
 export interface GeminiOptions {
   apiKey: string
@@ -91,8 +93,9 @@ export class GeminiLlm implements LlmClient {
         if (!retryableTransient || attempt >= maxAttempts || req.signal?.aborted) {
           throw err
         }
-        const baseDelay = this.o.retryDelaysMs[attempt - 1] ?? 500
-        const jitter = Math.floor(Math.random() * Math.max(1, Math.floor(baseDelay * 0.25)))
+        const retryAfterMs = (err as { retryAfterMs?: number }).retryAfterMs
+        const baseDelay = retryAfterMs ?? (this.o.retryDelaysMs[attempt - 1] ?? 500)
+        const jitter = retryAfterMs ? 0 : Math.floor(Math.random() * Math.max(1, Math.floor(baseDelay * 0.25)))
         this.o.log?.warn(
           {
             provider: 'gemini',
@@ -136,12 +139,22 @@ export class GeminiLlm implements LlmClient {
       httpStatus = res.status
       if (!res.ok) {
         const latencyMs = Date.now() - started
+        const retryAfterMs = parseRetryAfterMs(res.headers.get('retry-after'))
         this.o.log?.warn({ provider: 'gemini', model, httpStatus, latencyMs, attempt, isFallback }, 'gemini HTTP error')
-        throw geminiHttpError(res.status)
+        throw geminiHttpError(res.status, retryAfterMs)
       }
-      const json = (await res.json()) as {
+      const rawText = await res.text()
+      if (rawText.length > MAX_RESPONSE_BYTES) {
+        throw new AppError('UPSTREAM_UNAVAILABLE', 'The AI service returned an oversized response.', { retryable: false })
+      }
+      let json: {
         candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[]
         promptFeedback?: { blockReason?: string }
+      }
+      try {
+        json = JSON.parse(rawText) as typeof json
+      } catch {
+        throw new AppError('UPSTREAM_UNAVAILABLE', 'The AI service returned malformed JSON.', { retryable: true })
       }
       const latencyMs = Date.now() - started
       if (json.promptFeedback?.blockReason) {
@@ -158,7 +171,7 @@ export class GeminiLlm implements LlmClient {
         { provider: 'gemini', model, httpStatus, latencyMs, finishReason: finishReason ?? 'unknown', attempt, isFallback },
         'gemini inference ok',
       )
-      return { text, stopReason: finishReason, latencyMs }
+      return { text, stopReason: finishReason, latencyMs, provider: 'gemini', isFallbackProvider: isFallback }
     } catch (e) {
       if (e instanceof AppError) throw e
       const latencyMs = Date.now() - started
@@ -172,6 +185,19 @@ export class GeminiLlm implements LlmClient {
   }
 }
 
+function parseRetryAfterMs(header: string | null): number | undefined {
+  if (!header) return undefined
+  const seconds = Number(header.trim())
+  if (Number.isFinite(seconds) && seconds >= 0) {
+    return Math.min(MAX_RETRY_AFTER_MS, Math.round(seconds * 1000))
+  }
+  const dateMs = Date.parse(header)
+  if (Number.isFinite(dateMs)) {
+    return Math.min(MAX_RETRY_AFTER_MS, Math.max(0, dateMs - Date.now()))
+  }
+  return undefined
+}
+
 function isTransientRetryable(err: unknown): boolean {
   return err instanceof AppError && err.code === 'UPSTREAM_UNAVAILABLE' && err.retryable
 }
@@ -183,18 +209,20 @@ function shouldTrySecondary(err: unknown): boolean {
   return false
 }
 
-function geminiHttpError(status: number): AppError {
+function geminiHttpError(status: number, retryAfterMs?: number): AppError {
   if (status === 400) return new AppError('UPSTREAM_UNAVAILABLE', 'The AI service rejected the request (check GEMINI_MODEL).', { retryable: false })
   if (status === 401 || status === 403) return new AppError('UPSTREAM_UNAVAILABLE', 'The AI service rejected the API key.', { retryable: false })
   if (status === 404) return new AppError('UPSTREAM_UNAVAILABLE', 'The configured Gemini model was not found (check GEMINI_MODEL).', { retryable: false })
   if (RETRYABLE_HTTP_STATUSES.has(status)) {
-    return new AppError(
+    const err = new AppError(
       'UPSTREAM_UNAVAILABLE',
       status === 429
         ? 'The AI service quota or rate limit was reached. Please retry shortly.'
-        : 'The AI service is temporarily unavailable (HTTP 503).',
+        : `The AI service is temporarily unavailable (HTTP ${status}).`,
       { retryable: true },
-    )
+    ) as AppError & { retryAfterMs?: number }
+    if (retryAfterMs !== undefined) err.retryAfterMs = retryAfterMs
+    return err
   }
   return new AppError('UPSTREAM_UNAVAILABLE', `The AI service failed (HTTP ${status}).`, { retryable: status >= 500 })
 }
