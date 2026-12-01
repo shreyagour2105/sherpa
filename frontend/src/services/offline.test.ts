@@ -15,10 +15,10 @@ describe('offline fallback', () => {
     )
     expect(matchFaq('what is the weather', 'onshape-sim')).toBeUndefined()
   })
-  it('falls back to the step hint and always labels the source', () => {
+  it('communicates offline limitation honestly and always labels the source', () => {
     const a = offlineAnswer('what is the weather', ctx)
     expect(a.source).toBe('fallback')
-    expect(a.answer).toContain('Use the Rectangle tool.')
+    expect(a.answer).toContain("Offline guidance doesn't cover that specific question")
   })
   it('serves the reviewed sample lesson only for the CAD simulator', () => {
     expect(offlineLesson('onshape-sim')?.lesson.id).toBe('cad-sketch-extrude')
