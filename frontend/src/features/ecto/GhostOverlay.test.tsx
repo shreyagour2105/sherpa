@@ -56,3 +56,17 @@ describe('GhostOverlay when the step ends', () => {
     expect(screen.queryByTestId('ghost-cursor')).toBeNull()
   })
 })
+
+describe('GhostOverlay reveal areas', () => {
+  it('keeps areas marked data-sherpa-reveal undimmed while a control is spotlit', async () => {
+    mountTarget('cad.toolbar.sketch')
+    const caption = document.createElement('section')
+    caption.setAttribute('data-sherpa-reveal', 'narration')
+    caption.getBoundingClientRect = () => ({ left: 240, top: 800, width: 1200, height: 100, right: 1440, bottom: 900, x: 240, y: 800, toJSON: () => ({}) })
+    document.body.appendChild(caption)
+    render(<GhostOverlay targetId="cad.toolbar.sketch" action={null} />)
+    const hole = await screen.findByTestId('ghost-reveal')
+    expect(hole).toHaveAttribute('y', '800')
+    expect(hole).toHaveAttribute('height', '100')
+  })
+})

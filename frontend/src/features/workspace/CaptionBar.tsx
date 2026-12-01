@@ -73,7 +73,7 @@ export function CaptionBar(props: CaptionBarProps) {
   })
 
   return (
-    <section aria-label="Narration" className="flex items-start gap-3 border-t border-[#252923]/10 bg-white py-3 pl-4 pr-4 md:pr-44">
+    <section aria-label="Narration" data-sherpa-reveal="narration" className="flex items-start gap-3 border-t border-[#252923]/10 bg-white py-3 pl-4 pr-4 md:pr-44">
       <div className="flex w-14 shrink-0 flex-col items-center">
         <Ecto size={48} mood={mood} mouth={speaking ? player.level : 0} />
       </div>

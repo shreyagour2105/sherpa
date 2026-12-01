@@ -2,7 +2,7 @@ import type { GhostAction, NormalizedPoint } from '@sherpa/shared'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useState } from 'react'
 import { BUBBLE_HEIGHT, BUBBLE_WIDTH, placeBubble } from './placement'
-import { measureTargets, useTargetRect, type TargetRect } from './useTargetRect'
+import { measureTargets, useRevealRects, useTargetRect, type TargetRect } from './useTargetRect'
 
 export interface GhostOverlayProps {
   /** Target to spotlight and demonstrate on; null hides the overlay. */
@@ -40,13 +40,14 @@ function pointIn(rect: TargetRect, p: NormalizedPoint): Point {
  */
 export function GhostOverlay({ targetId, action, replayKey = 0, spotlight = true, bubble, avoidTargetIds = [], actionLabel }: GhostOverlayProps) {
   const rect = useTargetRect(targetId)
+  const reveal = useRevealRects(spotlight && rect !== null)
   const [lastPoint, setLastPoint] = useState<Point | null>(null)
   const demo = action && action.target === targetId ? action : null
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-40" data-testid="ghost-overlay">
       <AnimatePresence>
-        {spotlight && rect && <Spotlight key="spotlight" rect={rect} />}
+        {spotlight && rect && <Spotlight key="spotlight" rect={rect} reveal={reveal} />}
         {bubble && rect && <SpeechBubble key={`bubble:${targetId}:${replayKey}`} rect={rect} text={bubble} avoid={measureTargets(avoidTargetIds)} />}
       </AnimatePresence>
       {rect && targetId && (
@@ -84,7 +85,7 @@ function SpeechBubble({ rect, text, avoid }: { rect: TargetRect; text: string; a
   )
 }
 
-function Spotlight({ rect }: { rect: TargetRect }) {
+function Spotlight({ rect, reveal }: { rect: TargetRect; reveal: TargetRect[] }) {
   const hole = {
     x: rect.x - SPOT_PADDING,
     y: rect.y - SPOT_PADDING,
@@ -105,6 +106,9 @@ function Spotlight({ rect }: { rect: TargetRect }) {
         <mask id="sherpa-spotlight-mask">
           <rect width="100%" height="100%" fill="white" />
           <motion.rect rx={8} fill="black" initial={false} animate={hole} transition={spring} />
+          {reveal.map((r, i) => (
+            <rect key={i} x={r.x} y={r.y} width={r.width} height={r.height} fill="black" data-testid="ghost-reveal" />
+          ))}
         </mask>
       </defs>
       <rect width="100%" height="100%" fill="rgb(37 41 35 / 0.22)" mask="url(#sherpa-spotlight-mask)" />
