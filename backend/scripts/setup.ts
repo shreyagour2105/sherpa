@@ -23,27 +23,32 @@ const bold = (s: string) => `\x1b[1m${s}\x1b[0m`
 
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: true })
 let muted = false
+let mutedPrompt = ''
 // If input ends (window closed, Ctrl + C), stop cleanly instead of crashing.
 rl.on('close', () => {
   console.log('\nSetup stopped. Nothing else was changed. Run  npm run setup  again any time.')
   process.exit(0)
 })
-const rlAny = rl as unknown as { _writeToOutput: (s: string) => void; output: NodeJS.WriteStream }
+const rlAny = rl as unknown as { _writeToOutput: (s: string) => void }
 const origWrite = rlAny._writeToOutput.bind(rl)
+// Hidden input: keep the question visible, show one * per typed/pasted character.
 rlAny._writeToOutput = (s: string) => {
   if (!muted) return origWrite(s)
   if (s.includes('\n') || s.includes('\r')) return origWrite('\n')
-  origWrite('*'.repeat(Math.min(s.length, 1))) // show one star per keystroke/paste chunk
+  if (mutedPrompt && s.startsWith(mutedPrompt)) return origWrite(mutedPrompt + '*'.repeat(s.length - mutedPrompt.length))
+  origWrite('*'.repeat(s.length))
 }
 
 function ask(question: string): Promise<string> {
   return new Promise((resolve) => rl.question(question, (a) => resolve(a.trim())))
 }
 async function askSecret(question: string): Promise<string> {
-  process.stdout.write(question)
+  const pending = ask(question) // prompt is written now, before masking starts
+  mutedPrompt = question
   muted = true
-  const answer = await ask('')
+  const answer = await pending
   muted = false
+  mutedPrompt = ''
   // People often paste "ID,secret" rows or quoted values: keep the first token only.
   return answer.replace(/^["']|["']$/g, '').split(/[\s,]+/)[0] ?? ''
 }
