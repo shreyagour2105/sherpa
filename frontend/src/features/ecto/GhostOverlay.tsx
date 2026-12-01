@@ -215,7 +215,7 @@ function GhostCursor({ rect, action, label, from, onRest }: GhostCursorProps) {
         />
       </motion.svg>
       {bubble && (
-        <span className="absolute left-5 top-5 whitespace-nowrap rounded-full bg-[#56764B] px-2 py-0.5 text-[10px] font-medium tracking-wide text-white">
+        <span className="absolute left-5 top-5 whitespace-nowrap rounded-full bg-[#3F5A37] px-2 py-0.5 text-[10px] font-medium tracking-wide text-white">
           {bubble}
         </span>
       )}

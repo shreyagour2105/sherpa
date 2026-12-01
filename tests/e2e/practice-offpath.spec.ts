@@ -23,6 +23,8 @@ test.describe('Practice simulators: accessibility', () => {
     test(`${id} has no axe violations`, async ({ page }) => {
       await page.goto(`/learn/${id}`)
       await expect(ghost(page)).toBeVisible()
+      // Wait for the ghost's fade-in to finish: mid-fade colours are blended and fail contrast checks.
+      await expect.poll(() => ghost(page).evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1)
       // The 3D canvas is decorative here; everything it shows is also in the Outliner and properties.
       const axe = await new AxeBuilder({ page }).exclude('canvas').analyze()
       expect(axe.violations).toEqual([])
