@@ -144,7 +144,7 @@ export function CourseDetailPage() {
             )}
           </div>
 
-          <aside className="space-y-6 lg:pt-10">
+          <aside aria-label="Prerequisites and resources" className="space-y-6 lg:pt-10">
             <section aria-labelledby="prereqs">
               <h2 id="prereqs" className="text-sm font-semibold uppercase tracking-wider text-[var(--ink)]/70">
                 Prerequisites

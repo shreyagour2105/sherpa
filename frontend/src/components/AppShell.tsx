@@ -79,7 +79,7 @@ export function AppShell({ children, title }: { children: ReactNode; title?: str
 
   return (
     <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] lg:grid lg:grid-cols-[15.5rem_1fr]">
-      <aside className="hidden border-r border-[var(--ink)]/10 bg-[var(--surface)] lg:block">
+      <aside aria-label="Sherpa navigation" className="hidden border-r border-[var(--ink)]/10 bg-[var(--surface)] lg:block">
         <div className="sticky top-0 flex h-screen flex-col">
           <Link to="/" className="flex items-center gap-2 px-6 py-5" aria-label="Sherpa home">
             <Ecto size={26} />

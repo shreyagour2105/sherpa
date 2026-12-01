@@ -127,7 +127,7 @@ export function CadToolbar({ state, onAction, onResetAll, highlightedTarget }: C
           onClick={() => onAction({ type: 'undo', target: CAD_TARGET_IDS.toolbarUndo })}
         >
           <Undo2 className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Undo</span>
+          <span className="sr-only">Undo</span>
         </button>
         <button
           type="button"
@@ -139,7 +139,7 @@ export function CadToolbar({ state, onAction, onResetAll, highlightedTarget }: C
           onClick={() => onAction({ type: 'redo', target: CAD_TARGET_IDS.toolbarRedo })}
         >
           <Redo2 className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Redo</span>
+          <span className="sr-only">Redo</span>
         </button>
       </div>
 
