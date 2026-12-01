@@ -5,7 +5,9 @@ import { CataloguePage } from './pages/CataloguePage'
 import { CourseDetailPage } from './pages/CourseDetailPage'
 import { GeneratePage } from './pages/GeneratePage'
 import { LandingPage } from './pages/LandingPage'
-import { LearnPage } from './pages/LearnPage'
+import { DashboardPage } from './pages/DashboardPage'
+import { LabPage, LearnPage } from './pages/LearnPage'
+import { PracticePage } from './pages/PracticePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 
 /** Old links (/lessons/:id) keep working. */
@@ -24,7 +26,7 @@ if (PREVIEW && typeof document !== 'undefined') document.documentElement.style.s
 
 function PreviewBanner() {
   return (
-    <p className="flex h-7 items-center justify-center overflow-hidden bg-[#f3e6c8] px-4 text-center text-xs text-[#5c4413]">
+    <p className="flex h-7 items-center justify-center overflow-hidden bg-[var(--warn-bg)] px-4 text-center text-xs text-[var(--warn-ink)]">
       Offline preview · no Sherpa server is connected, so Ecto answers, hints and lesson generation use reviewed offline content
       and voice is captions only.
     </p>
@@ -40,6 +42,9 @@ export function App() {
         <Route path="/courses" element={<CataloguePage />} />
         <Route path="/courses/:courseId" element={<CourseDetailPage />} />
         <Route path="/learn/:lessonId" element={<LearnPage />} />
+        <Route path="/lab/:lessonId" element={<LabPage />} />
+        <Route path="/practice/:courseId" element={<PracticePage />} />
+        <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/lessons/:lessonId" element={<LegacyLessonRedirect />} />
         <Route path="/generate" element={<GeneratePage />} />
         <Route path="/about" element={<AboutPage />} />

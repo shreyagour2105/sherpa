@@ -13,6 +13,7 @@ import type { Deps } from './deps'
 import { createLogger } from './lib/logger'
 import { requestDeadline } from './middleware'
 import { createApiRouter } from './routes/api'
+import { AiDiagnostics, UsageGuard } from './services/aiReliability'
 import { AudioCache } from './services/audioCache'
 import { ElevenLabsClient } from './services/elevenlabs'
 import { GithubReader } from './services/github'
@@ -24,19 +25,38 @@ import { AppError, sendAppError, sendError } from './validation/http'
 const GENERATE_DEADLINE_MS = 60_000
 const DEFAULT_FRONTEND_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'frontend', 'dist')
 
+/** Basename of the checkout this server runs from — enough to spot a stale server from another copy. */
+function workspaceName(): string {
+  return path.basename(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')).slice(0, 64)
+}
+
 /** Builds real dependencies from configuration. Optional services are omitted when not configured. */
 export async function buildDeps(config: ServerConfig): Promise<Deps> {
   const log = createLogger(config.logLevel)
   const content = await loadContent(config.contentDir)
   const { bedrock: b, elevenlabs: e, gemini: g } = config
   // Bedrock is the production AI service. Gemini is used ONLY when LLM_PROVIDER=gemini is set explicitly.
+  const ai = new AiDiagnostics()
+  const usage = new UsageGuard({ perMinute: config.ai.perMinute, perDay: config.ai.perDay })
   let llm: LlmClient | undefined
   if (config.llmProvider === 'gemini') {
+    ai.provider = 'gemini'
     if (g.configured) {
-      llm = new GeminiLlm({ apiKey: g.apiKey!, model: g.model, fallbackModel: g.fallbackModel, timeoutMs: b.timeoutMs, log })
+      llm = new GeminiLlm({
+        apiKey: g.apiKey!,
+        model: g.model,
+        fallbackModel: g.fallbackModel,
+        timeoutMs: config.ai.perCallTimeoutMs,
+        maxAttempts: config.ai.maxAttempts,
+        breakerThreshold: config.ai.breakerThreshold,
+        breakerOpenMs: config.ai.breakerOpenMs,
+        usage,
+        diagnostics: ai,
+        log,
+      })
     }
   } else if (config.integrations.bedrock) {
-    llm = new BedrockLlm(b.region!, b.modelId!, b.timeoutMs)
+    llm = new BedrockLlm(b.region!, b.modelId!, Math.min(b.timeoutMs, config.ai.perCallTimeoutMs), { usage, diagnostics: ai })
   }
   return {
     config,
@@ -49,6 +69,8 @@ export async function buildDeps(config: ServerConfig): Promise<Deps> {
       : undefined,
     github: config.github.tourEnabled ? new GithubReader(config.github.token) : undefined,
     generated: new Map(),
+    ai,
+    instance: { startedAt: new Date().toISOString(), workspace: workspaceName() },
   }
 }
 

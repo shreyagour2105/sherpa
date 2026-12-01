@@ -1,0 +1,114 @@
+[
+  {
+    "id": "OCT01",
+    "topic": "Arithmetic",
+    "difficulty": "Easy",
+    "question": "What does Octave return for 2 + 3 * 4?",
+    "options": {
+      "A": "20",
+      "B": "14",
+      "C": "24",
+      "D": "9"
+    },
+    "correct_option": "B",
+    "explanation": "Multiplication comes before addition: 3 * 4 = 12, then 2 + 12 = 14."
+  },
+  {
+    "id": "OCT02",
+    "topic": "Variables",
+    "difficulty": "Easy",
+    "question": "What does a semicolon at the end of a statement such as x = 5; do?",
+    "options": {
+      "A": "Deletes x",
+      "B": "Suppresses printing the result",
+      "C": "Makes x a string",
+      "D": "Ends the program"
+    },
+    "correct_option": "B",
+    "explanation": "A trailing semicolon runs the statement without displaying its result."
+  },
+  {
+    "id": "OCT03",
+    "topic": "Vectors",
+    "difficulty": "Easy",
+    "question": "What does 1:5 create?",
+    "options": {
+      "A": "The number 15",
+      "B": "A row vector [1 2 3 4 5]",
+      "C": "A 5×5 matrix",
+      "D": "A column vector of zeros"
+    },
+    "correct_option": "B",
+    "explanation": "The colon operator creates a range with step 1."
+  },
+  {
+    "id": "OCT04",
+    "topic": "Indexing",
+    "difficulty": "Easy",
+    "question": "For A = [10 20; 30 40], what is A(2, 1)?",
+    "options": {
+      "A": "10",
+      "B": "20",
+      "C": "30",
+      "D": "40"
+    },
+    "correct_option": "C",
+    "explanation": "Indexing is (row, column) and starts at 1. Row 2, column 1 is 30."
+  },
+  {
+    "id": "OCT05",
+    "topic": "Element-wise",
+    "difficulty": "Medium",
+    "question": "For v = [1 2 3], which expression squares each element?",
+    "options": {
+      "A": "v^2",
+      "B": "v.^2",
+      "C": "v*v",
+      "D": "sqrt(v)"
+    },
+    "correct_option": "B",
+    "explanation": "The dot makes the operation element-wise. v^2 is matrix power, which fails for a 1×3 vector."
+  },
+  {
+    "id": "OCT06",
+    "topic": "Matrix multiply",
+    "difficulty": "Medium",
+    "question": "What is the size of the result of a 2×3 matrix times a 3×4 matrix?",
+    "options": {
+      "A": "2×4",
+      "B": "3×3",
+      "C": "4×2",
+      "D": "It is not defined"
+    },
+    "correct_option": "A",
+    "explanation": "Inner dimensions (3 and 3) must match; the result takes the outer dimensions, 2×4."
+  },
+  {
+    "id": "OCT07",
+    "topic": "Linear systems",
+    "difficulty": "Medium",
+    "question": "Which expression solves A*x = b for x?",
+    "options": {
+      "A": "A/b",
+      "B": "A\\b",
+      "C": "b\\A",
+      "D": "A*b"
+    },
+    "correct_option": "B",
+    "explanation": "The backslash operator solves the linear system A x = b."
+  },
+  {
+    "id": "OCT08",
+    "topic": "Plotting",
+    "difficulty": "Easy",
+    "question": "Which command draws y against x as a line?",
+    "options": {
+      "A": "plot(x, y)",
+      "B": "draw(x, y)",
+      "C": "line_plot(y)",
+      "D": "graph(y, x)"
+    },
+    "correct_option": "A",
+    "explanation": "plot(x, y) draws a 2D line plot of y against x."
+  }
+]

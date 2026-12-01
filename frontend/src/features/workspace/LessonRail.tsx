@@ -36,16 +36,16 @@ export function LessonRail({ course, lesson, stepIndex, completedStepIds, status
       : null
 
   return (
-    <nav aria-label="Lesson progress" className="flex w-60 shrink-0 flex-col overflow-y-auto border-r border-[#252923]/10 bg-white">
+    <nav aria-label="Lesson progress" className="flex w-60 shrink-0 flex-col overflow-y-auto border-r border-[var(--ink)]/10 bg-[var(--surface)]">
       {course && course.curriculum && course.curriculum.length > 0 ? (
-        <div className="border-b border-[#252923]/10 px-4 py-3">
+        <div className="border-b border-[var(--ink)]/10 px-4 py-3">
           <div className="flex items-center justify-between gap-2">
-            <Link to={`/courses/${course.id}`} className="truncate text-[11px] font-medium uppercase tracking-wider text-[#252923]/75 hover:text-[#56764B]">
+            <Link to={`/courses/${course.id}`} className="truncate text-[11px] font-medium uppercase tracking-wider text-[var(--ink)]/75 hover:text-[var(--accent)]">
               {course.title}
             </Link>
             {progress && (
               <span
-                className="shrink-0 text-[11px] font-medium text-[#56764B]"
+                className="shrink-0 text-[11px] font-medium text-[var(--accent)]"
                 title={`${progress.completedLessons} of ${progress.totalLessons} interactive lessons completed`}
               >
                 {coursePct}%
@@ -56,20 +56,20 @@ export function LessonRail({ course, lesson, stepIndex, completedStepIds, status
             {course.curriculum.map((mod) => {
               const isExpanded = expandedModules[mod.id] ?? mod.id === activeModuleId
               return (
-                <div key={mod.id} className="rounded border border-[#252923]/10 bg-[#F4F2EC]/40">
+                <div key={mod.id} className="rounded border border-[var(--ink)]/10 bg-[var(--paper)]/40">
                   <button
                     type="button"
                     aria-expanded={isExpanded}
                     onClick={() => setExpandedModules((prev) => ({ ...prev, [mod.id]: !isExpanded }))}
-                    className="flex w-full cursor-pointer items-center justify-between gap-2 px-2.5 py-1.5 text-left text-[11px] font-semibold text-[#252923] hover:bg-[#F4F2EC]"
+                    className="flex w-full cursor-pointer items-center justify-between gap-2 px-2.5 py-1.5 text-left text-[11px] font-semibold text-[var(--ink)] hover:bg-[var(--paper)]"
                   >
                     <span className="truncate">{mod.title}</span>
-                    <span aria-hidden="true" className="shrink-0 text-[10px] text-[#252923]/60">
+                    <span aria-hidden="true" className="shrink-0 text-[10px] text-[var(--ink)]/60">
                       {isExpanded ? '▾' : '▸'}
                     </span>
                   </button>
                   {isExpanded && (
-                    <ol className="space-y-0.5 border-t border-[#252923]/10 bg-white p-1">
+                    <ol className="space-y-0.5 border-t border-[var(--ink)]/10 bg-[var(--surface)] p-1">
                       {mod.items.map((item) => {
                         if (item.status === 'available' && item.lessonId) {
                           const current = item.lessonId === lesson.id
@@ -81,10 +81,10 @@ export function LessonRail({ course, lesson, stepIndex, completedStepIds, status
                                 aria-current={current ? 'page' : undefined}
                                 className={[
                                   'flex items-center gap-2 rounded px-2 py-1.5 text-xs',
-                                  current ? 'bg-[#F4F2EC] font-semibold text-[#252923]' : 'text-[#252923]/80 hover:bg-[#F4F2EC]',
+                                  current ? 'bg-[var(--paper)] font-semibold text-[var(--ink)]' : 'text-[var(--ink)]/80 hover:bg-[var(--paper)]',
                                 ].join(' ')}
                               >
-                                <span className="w-3.5 shrink-0 text-center text-[#56764B]">{completed ? '✓' : '·'}</span>
+                                <span className="w-3.5 shrink-0 text-center text-[var(--accent)]">{completed ? '✓' : '·'}</span>
                                 <span className="truncate">{item.title}</span>
                                 {completed && <span className="sr-only">(completed)</span>}
                               </Link>
@@ -92,9 +92,9 @@ export function LessonRail({ course, lesson, stepIndex, completedStepIds, status
                           )
                         }
                         return (
-                          <li key={item.id} className="flex items-center justify-between gap-1.5 px-2 py-1 text-[11px] text-[#252923]/75">
+                          <li key={item.id} className="flex items-center justify-between gap-1.5 px-2 py-1 text-[11px] text-[var(--ink)]/75">
                             <span className="truncate">{item.title}</span>
-                            <span className="shrink-0 rounded bg-[#F4F2EC] px-1 py-0.5 text-[9px] font-medium uppercase tracking-wide text-[#252923]/80">
+                            <span className="shrink-0 rounded bg-[var(--paper)] px-1 py-0.5 text-[9px] font-medium uppercase tracking-wide text-[var(--ink)]/80">
                               Upcoming
                             </span>
                           </li>
@@ -107,20 +107,20 @@ export function LessonRail({ course, lesson, stepIndex, completedStepIds, status
             })}
           </div>
           {(prevLessonId || nextLessonId) && (
-            <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[#252923]/10 pt-2 text-[11px]">
+            <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[var(--ink)]/10 pt-2 text-[11px]">
               {prevLessonId ? (
-                <Link to={`/learn/${prevLessonId}`} className="font-medium text-[#252923]/80 hover:text-[#56764B]">
+                <Link to={`/learn/${prevLessonId}`} className="font-medium text-[var(--ink)]/80 hover:text-[var(--accent)]">
                   ← Previous
                 </Link>
               ) : (
-                <span aria-disabled="true" className="text-[#252923]/65">← Previous</span>
+                <span aria-disabled="true" className="text-[var(--ink)]/65">← Previous</span>
               )}
               {nextLessonId ? (
-                <Link to={`/learn/${nextLessonId}`} className="font-medium text-[#56764B] hover:underline">
+                <Link to={`/learn/${nextLessonId}`} className="font-medium text-[var(--accent)] hover:underline">
                   Next →
                 </Link>
               ) : (
-                <span aria-disabled="true" className="text-[#252923]/65">Next →</span>
+                <span aria-disabled="true" className="text-[var(--ink)]/65">Next →</span>
               )}
             </div>
           )}
@@ -128,8 +128,8 @@ export function LessonRail({ course, lesson, stepIndex, completedStepIds, status
       ) : (
         course &&
         course.lessonIds.length > 1 && (
-          <div className="border-b border-[#252923]/10 px-4 py-3">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#252923]/75">{course.title}</p>
+          <div className="border-b border-[var(--ink)]/10 px-4 py-3">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-[var(--ink)]/75">{course.title}</p>
             <ol className="mt-2 space-y-0.5">
               {course.lessonIds.map((id, i) => {
                 const l = findLesson(id)
@@ -143,10 +143,10 @@ export function LessonRail({ course, lesson, stepIndex, completedStepIds, status
                       aria-current={current ? 'page' : undefined}
                       className={[
                         'flex items-center gap-2 rounded px-2 py-1.5 text-xs',
-                        current ? 'bg-[#F4F2EC] font-semibold text-[#252923]' : 'text-[#252923]/80 hover:bg-[#F4F2EC]',
+                        current ? 'bg-[var(--paper)] font-semibold text-[var(--ink)]' : 'text-[var(--ink)]/80 hover:bg-[var(--paper)]',
                       ].join(' ')}
                     >
-                      <span className="w-4 text-[#56764B]">{completed ? '✓' : `${i + 1}.`}</span>
+                      <span className="w-4 text-[var(--accent)]">{completed ? '✓' : `${i + 1}.`}</span>
                       <span className="truncate">{l.lesson.title}</span>
                       {completed && <span className="sr-only">(completed)</span>}
                     </Link>
@@ -159,14 +159,14 @@ export function LessonRail({ course, lesson, stepIndex, completedStepIds, status
       )}
 
       <div className="px-4 py-3">
-        <div className="flex items-center justify-between text-[11px] text-[#252923]/70">
+        <div className="flex items-center justify-between text-[11px] text-[var(--ink)]/70">
           <span className="font-medium uppercase tracking-wider">Steps</span>
           <span>
             {done}/{lesson.steps.length}
           </span>
         </div>
         <div
-          className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#F4F2EC]"
+          className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--paper)]"
           role="progressbar"
           aria-label="Lesson progress"
           aria-valuemin={0}
@@ -174,7 +174,7 @@ export function LessonRail({ course, lesson, stepIndex, completedStepIds, status
           aria-valuenow={done}
           aria-valuetext={`${done} of ${lesson.steps.length} steps complete`}
         >
-          <div className="h-full rounded-full bg-[#56764B] transition-[width] duration-300" style={{ width: `${pct}%` }} />
+          <div className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-300" style={{ width: `${pct}%` }} />
         </div>
         <ol className="mt-3 space-y-1">
           {lesson.steps.map((step, i) => {
@@ -186,14 +186,14 @@ export function LessonRail({ course, lesson, stepIndex, completedStepIds, status
                 aria-current={isCurrent ? 'step' : undefined}
                 className={[
                   'flex gap-2 rounded px-2 py-1.5 text-xs leading-snug',
-                  isCurrent ? 'bg-[#CEDCC5]/50 font-semibold text-[#252923]' : isDone ? 'text-[#252923]/80' : 'text-[#252923]/75',
+                  isCurrent ? 'bg-[var(--sage)]/50 font-semibold text-[var(--ink)]' : isDone ? 'text-[var(--ink)]/80' : 'text-[var(--ink)]/75',
                 ].join(' ')}
               >
                 <span
                   aria-hidden="true"
                   className={[
                     'mt-px flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px]',
-                    isDone ? 'bg-[#56764B] text-white' : isCurrent ? 'border-2 border-[#56764B]' : 'border border-[#252923]/30',
+                    isDone ? 'bg-[var(--accent)] text-[var(--on-accent)]' : isCurrent ? 'border-2 border-[var(--accent)]' : 'border border-[var(--ink)]/30',
                   ].join(' ')}
                 >
                   {isDone ? '✓' : ''}
@@ -208,12 +208,12 @@ export function LessonRail({ course, lesson, stepIndex, completedStepIds, status
         </ol>
       </div>
 
-      <div className="mt-auto border-t border-[#252923]/10 px-4 py-3 text-[11px] leading-relaxed text-[#252923]/70">
-        <p className="font-medium text-[#252923]/80">Source</p>
+      <div className="mt-auto border-t border-[var(--ink)]/10 px-4 py-3 text-[11px] leading-relaxed text-[var(--ink)]/70">
+        <p className="font-medium text-[var(--ink)]/80">Source</p>
         {lesson.sources.map((s) => (
           <p key={s.title}>
             {s.url ? (
-              <a href={s.url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-[#56764B]">
+              <a href={s.url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-[var(--accent)]">
                 {s.title}
               </a>
             ) : (

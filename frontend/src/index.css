@@ -2,6 +2,8 @@
 @import '@fontsource-variable/newsreader';
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-serif: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
@@ -15,13 +17,47 @@
   --sherpa-white: #ffffff;
 }
 
+/* Theme tokens. Every page uses these; simulators keep their own fixed light palette. */
+:root,
+.dark .sim-surface {
+  --paper: #f4f2ec;
+  --surface: #ffffff;
+  --surface-2: #faf9f5;
+  --ink: #252923;
+  --ink-hover: #3a3f37;
+  --accent: #56764b;
+  --accent-strong: #3f5a37;
+  --sage: #cedcc5;
+  --on-accent: #ffffff;
+  --warn-bg: #f3e6c8;
+  --warn-ink: #5c4413;
+  color-scheme: light;
+}
+.dark {
+  --paper: #131612;
+  --surface: #1b1f1a;
+  --surface-2: #20251f;
+  --ink: #e7e9e1;
+  --ink-hover: #c8cbc1;
+  --accent: #93b784;
+  --accent-strong: #aacb9b;
+  --sage: #2b3727;
+  --on-accent: #10140f;
+  --warn-bg: #3a2f17;
+  --warn-ink: #f0d9a6;
+  color-scheme: dark;
+}
+.sim-surface {
+  color: var(--ink);
+}
+
 html,
 body,
 #root {
   height: 100%;
   margin: 0;
-  background-color: var(--sherpa-ivory);
-  color: var(--sherpa-charcoal);
+  background-color: var(--paper);
+  color: var(--ink);
   font-family: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
 }

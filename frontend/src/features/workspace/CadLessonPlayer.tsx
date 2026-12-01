@@ -27,6 +27,7 @@ import { CompletionPanel } from './CompletionPanel'
 import { ConfirmDialog } from './ConfirmDialog'
 import { LessonRail } from './LessonRail'
 import { ToolSwitcher } from './ToolSwitcher'
+import { ThemeToggle } from '../theme/ThemeToggle'
 
 const INACTIVITY_HINT_MS = 15_000
 const VOICE_KEY = 'sherpa.voice'
@@ -150,25 +151,25 @@ export function CadLessonPlayer({ lesson, generated }: CadLessonPlayerProps) {
     : `All ${lesson.steps.length} steps done. Well done — ${lesson.title} is finished.`
 
   return (
-    <div className="flex h-[calc(100dvh-var(--preview-banner,0px))] min-h-[560px] flex-col bg-[#F4F2EC] text-[#252923]">
-      <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-[#252923]/10 bg-white px-4">
+    <div className="flex h-[calc(100dvh-var(--preview-banner,0px))] min-h-[560px] flex-col bg-[var(--paper)] text-[var(--ink)]">
+      <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-[var(--ink)]/10 bg-[var(--surface)] px-4">
         <div className="flex min-w-0 items-center gap-2 text-sm">
-          <Link to="/" className="font-serif text-lg leading-none tracking-tight hover:text-[#56764B]">
+          <Link to="/" className="font-serif text-lg leading-none tracking-tight hover:text-[var(--accent)]">
             Sherpa
           </Link>
-          <span aria-hidden="true" className="text-[#252923]/30">
+          <span aria-hidden="true" className="text-[var(--ink)]/30">
             /
           </span>
           {course ? (
-            <Link to={`/courses/${course.id}`} className="truncate text-[#252923]/70 hover:text-[#56764B]">
+            <Link to={`/courses/${course.id}`} className="truncate text-[var(--ink)]/70 hover:text-[var(--accent)]">
               {course.title}
             </Link>
           ) : (
-            <Link to="/generate" className="truncate text-[#252923]/70 hover:text-[#56764B]">
+            <Link to="/generate" className="truncate text-[var(--ink)]/70 hover:text-[var(--accent)]">
               Generated lessons
             </Link>
           )}
-          <span aria-hidden="true" className="text-[#252923]/30">
+          <span aria-hidden="true" className="text-[var(--ink)]/30">
             /
           </span>
           <h1 className="truncate font-medium">{lesson.title}</h1>
@@ -176,7 +177,7 @@ export function CadLessonPlayer({ lesson, generated }: CadLessonPlayerProps) {
             <span
               className={[
                 'shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium',
-                generated.source === 'live' ? 'bg-[#CEDCC5] text-[#252923]' : 'bg-[#f3e6c8] text-[#5c4413]',
+                generated.source === 'live' ? 'bg-[var(--sage)] text-[var(--ink)]' : 'bg-[var(--warn-bg)] text-[var(--warn-ink)]',
               ].join(' ')}
             >
               {generated.source === 'live' ? 'Generated live by AI' : 'Offline fallback lesson'}
@@ -185,16 +186,17 @@ export function CadLessonPlayer({ lesson, generated }: CadLessonPlayerProps) {
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <ToolSwitcher current="onshape-sim" />
+          <ThemeToggle className="h-7 w-7" />
           <button
             type="button"
             onClick={() => setConfirmReset(true)}
-            className="cursor-pointer rounded-md border border-[#252923]/15 px-2.5 py-1 text-xs font-medium hover:bg-[#F4F2EC]"
+            className="cursor-pointer rounded-md border border-[var(--ink)]/15 px-2.5 py-1 text-xs font-medium hover:bg-[var(--paper)]"
           >
             Reset lesson
           </button>
           <Link
             to={course ? `/courses/${course.id}` : '/courses'}
-            className="rounded-md px-2.5 py-1 text-xs font-medium text-[#252923]/80 hover:bg-[#F4F2EC]"
+            className="rounded-md px-2.5 py-1 text-xs font-medium text-[var(--ink)]/80 hover:bg-[var(--paper)]"
           >
             Exit
           </Link>
@@ -215,11 +217,11 @@ export function CadLessonPlayer({ lesson, generated }: CadLessonPlayerProps) {
         />
         <div className="flex min-w-0 flex-1 flex-col">
           {completedBefore && inProgress && engine.stepIndex === 0 && (
-            <p className="border-b border-[#252923]/10 bg-[#CEDCC5]/30 px-4 py-1.5 text-xs text-[#252923]/80">
+            <p className="border-b border-[var(--ink)]/10 bg-[var(--sage)]/30 px-4 py-1.5 text-xs text-[var(--ink)]/80">
               You completed this lesson before. This is a fresh practice run.
             </p>
           )}
-          <main className="flex min-h-0 flex-1 flex-col p-2">
+          <main className="sim-surface flex min-h-0 flex-1 flex-col p-2">
             <CadSimulator
               state={engine.simState}
               onAction={handleAction}
