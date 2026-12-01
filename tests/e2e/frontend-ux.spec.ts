@@ -13,7 +13,7 @@ test.describe('Sherpa frontend journeys', () => {
 
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Explore courses' }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Explore courses' })).toBeVisible()
-    await expect(page.getByRole('list', { name: 'Course list' }).getByRole('listitem')).toHaveCount(12)
+    await expect(page.getByRole('list', { name: 'Course list' }).getByRole('listitem')).toHaveCount(13)
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 
     // An upcoming course opens a syllabus preview, never a lesson

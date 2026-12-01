@@ -57,4 +57,14 @@ test.describe('Sherpa multi-course simulators', () => {
     await expect(page.getByRole('heading', { name: 'Override precedence with parentheses' })).toBeVisible()
     expect(errors).toEqual([])
   })
+
+  test('Digital Electronics: loads AND gate lesson with zero a11y violations', async ({ page }) => {
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+
+    await page.goto('/learn/de-and-gate')
+    await expect(page.getByRole('region', { name: 'Digital Electronics Simulator' })).toBeVisible()
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+    expect(errors).toEqual([])
+  })
 })
