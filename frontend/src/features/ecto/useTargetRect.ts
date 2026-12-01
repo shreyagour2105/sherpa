@@ -44,13 +44,9 @@ export function useTargetRect(targetId: string | null, intervalMs = 200): Target
   const [rect, setRect] = useState<TargetRect | null>(null)
 
   useEffect(() => {
-    let current: TargetRect | null = null
     const update = () => {
       const next = measure(targetId)
-      if (!same(current, next)) {
-        current = next
-        setRect(next)
-      }
+      setRect((prev) => (same(prev, next) ? prev : next))
     }
     update()
     const timer = window.setInterval(update, intervalMs)
@@ -64,4 +60,9 @@ export function useTargetRect(targetId: string | null, intervalMs = 200): Target
   }, [targetId, intervalMs])
 
   return rect
+}
+
+/** Current rectangles of several targets (missing ones are skipped). */
+export function measureTargets(ids: readonly string[]): TargetRect[] {
+  return ids.map((id) => measure(id)).filter((r): r is TargetRect => r !== null)
 }

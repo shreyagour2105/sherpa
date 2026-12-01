@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GhostOverlay } from './GhostOverlay'
 import { findTargetElement } from './useTargetRect'
@@ -43,5 +43,16 @@ describe('GhostOverlay', () => {
     mountTarget('cad.toolbar.sketch')
     expect(findTargetElement('cad.toolbar.sketch')).not.toBeNull()
     expect(findTargetElement('"] , body, [x="')).toBeNull()
+  })
+})
+
+describe('GhostOverlay when the step ends', () => {
+  it('removes the spotlight once the target is cleared', async () => {
+    mountTarget('cad.toolbar.sketch')
+    const { rerender } = render(<GhostOverlay targetId="cad.toolbar.sketch" action={null} />)
+    expect(await screen.findByTestId('ghost-spotlight')).toBeInTheDocument()
+    rerender(<GhostOverlay targetId={null} action={null} />)
+    await waitFor(() => expect(screen.queryByTestId('ghost-spotlight')).toBeNull())
+    expect(screen.queryByTestId('ghost-cursor')).toBeNull()
   })
 })

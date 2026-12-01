@@ -1,7 +1,8 @@
 import type { GhostAction, NormalizedPoint } from '@sherpa/shared'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useState } from 'react'
-import { useTargetRect, type TargetRect } from './useTargetRect'
+import { BUBBLE_HEIGHT, BUBBLE_WIDTH, placeBubble } from './placement'
+import { measureTargets, useTargetRect, type TargetRect } from './useTargetRect'
 
 export interface GhostOverlayProps {
   /** Target to spotlight and demonstrate on; null hides the overlay. */
@@ -12,6 +13,10 @@ export interface GhostOverlayProps {
   replayKey?: number
   /** Dim everything except the target. */
   spotlight?: boolean
+  /** Short contextual line shown beside (never over) the target. */
+  bubble?: string | null
+  /** Other controls this step needs; the bubble avoids covering them too. */
+  avoidTargetIds?: readonly string[]
 }
 
 interface Point {
@@ -31,7 +36,7 @@ function pointIn(rect: TargetRect, p: NormalizedPoint): Point {
  * `aria-hidden`: the ghost shows where and how, but the learner still has to
  * perform the action, and the step only advances on a verified learner action.
  */
-export function GhostOverlay({ targetId, action, replayKey = 0, spotlight = true }: GhostOverlayProps) {
+export function GhostOverlay({ targetId, action, replayKey = 0, spotlight = true, bubble, avoidTargetIds = [] }: GhostOverlayProps) {
   const rect = useTargetRect(targetId)
   const [lastPoint, setLastPoint] = useState<Point | null>(null)
   const demo = action && action.target === targetId ? action : null
@@ -40,6 +45,7 @@ export function GhostOverlay({ targetId, action, replayKey = 0, spotlight = true
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-40" data-testid="ghost-overlay">
       <AnimatePresence>
         {spotlight && rect && <Spotlight key="spotlight" rect={rect} />}
+        {bubble && rect && <SpeechBubble key={`bubble:${targetId}:${replayKey}`} rect={rect} text={bubble} avoid={measureTargets(avoidTargetIds)} />}
       </AnimatePresence>
       {rect && targetId && (
         <GhostCursor
@@ -51,6 +57,27 @@ export function GhostOverlay({ targetId, action, replayKey = 0, spotlight = true
         />
       )}
     </div>
+  )
+}
+
+function SpeechBubble({ rect, text, avoid }: { rect: TargetRect; text: string; avoid: TargetRect[] }) {
+  const viewport = { width: window.innerWidth, height: window.innerHeight }
+  const spot = placeBubble(rect, avoid, viewport)
+  return (
+    <motion.div
+      className="absolute flex items-center rounded-lg bg-[#252923] px-3 py-2 text-xs leading-snug text-[#F4F2EC] shadow-lg"
+      style={{ left: spot.x, top: spot.y, width: BUBBLE_WIDTH, minHeight: BUBBLE_HEIGHT }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.18, delay: 0.35 }}
+      data-testid="ghost-bubble"
+    >
+      <span>
+        <span className="font-semibold text-[#CEDCC5]">Ecto · </span>
+        {text}
+      </span>
+    </motion.div>
   )
 }
 
@@ -113,7 +140,7 @@ function GhostCursor({ rect, action, from, onRest }: GhostCursorProps) {
   })
 
   const restPoint = pointIn(rect, action?.path?.at(-1) ?? CENTER)
-  const travel = reduceMotion ? 0 : 0.75
+  const travel = reduceMotion ? 0 : 0.55
   const pathTime = reduceMotion ? 0 : 0.35 * (plan.stops.length - 1)
   const total = travel + pathTime
   const xs = [plan.start.x, ...plan.stops.map((p) => p.x)]
@@ -179,9 +206,11 @@ function GhostCursor({ rect, action, from, onRest }: GhostCursorProps) {
           strokeLinejoin="round"
         />
       </motion.svg>
-      <span className="absolute left-5 top-5 whitespace-nowrap rounded-full bg-[#252923] px-2 py-0.5 text-[10px] font-medium tracking-wide text-[#F4F2EC]">
-        Ecto{bubble ? ` · ${bubble}` : ''}
-      </span>
+      {bubble && (
+        <span className="absolute left-5 top-5 whitespace-nowrap rounded-full bg-[#56764B] px-2 py-0.5 text-[10px] font-medium tracking-wide text-white">
+          {bubble}
+        </span>
+      )}
     </motion.div>
   )
 }

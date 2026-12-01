@@ -1,0 +1,258 @@
+import type { CadAction, CadState, Lesson, TutorContext } from '@sherpa/shared'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import {
+  buildTutorContext,
+  createLessonEngine,
+  currentStep,
+  dispatchLessonAction,
+  resetLessonEngine,
+  showStepHint,
+  triggerGhostReplay,
+  type LessonEngineState,
+} from '../../engine/lessonEngine'
+import { loadLessonProgress } from '../../engine/progressStorage'
+import { cadAdapter } from '../../simulators/cad/cadAdapter'
+import { CadSimulator } from '../../simulators/cad/CadSimulator'
+import { getHint } from '../../services/api'
+import { courseForLesson } from '../catalogue/courses'
+import { GhostOverlay } from '../ecto/GhostOverlay'
+import { findLesson } from '../lessons/lessonRegistry'
+import { TutorPanel } from '../tutor/TutorPanel'
+import type { TutorPhase } from '../tutor/useTutor'
+import { CaptionBar } from './CaptionBar'
+import { completionSummary } from './completionSummary'
+import { CompletionPanel } from './CompletionPanel'
+import { ConfirmDialog } from './ConfirmDialog'
+import { LessonRail } from './LessonRail'
+import { ToolSwitcher } from './ToolSwitcher'
+
+const INACTIVITY_HINT_MS = 15_000
+const VOICE_KEY = 'sherpa.voice'
+
+function readVoicePref(): boolean {
+  try {
+    return window.localStorage.getItem(VOICE_KEY) !== 'off'
+  } catch {
+    return true
+  }
+}
+
+interface HintState {
+  key: string
+  text: string
+  source: 'live' | 'fallback' | 'lesson'
+}
+
+export interface CadLessonPlayerProps {
+  lesson: Lesson
+  generated?: { source: 'live' | 'fallback'; model?: string }
+}
+
+export function CadLessonPlayer({ lesson, generated }: CadLessonPlayerProps) {
+  const [engine, setEngine] = useState<LessonEngineState<CadState>>(() => createLessonEngine(lesson, cadAdapter))
+  const [voiceOn, setVoiceOn] = useState(readVoicePref)
+  const [tutorPhase, setTutorPhase] = useState<TutorPhase>('idle')
+  const [confirmReset, setConfirmReset] = useState(false)
+  const [hint, setHint] = useState<HintState | null>(null)
+  const [hintLoading, setHintLoading] = useState(false)
+  const [completedBefore] = useState(() => loadLessonProgress(lesson.id)?.status === 'completed')
+  const engineRef = useRef(engine)
+
+  useEffect(() => {
+    engineRef.current = engine
+  }, [engine])
+
+  const step = currentStep(engine)
+  const stepKey = `${lesson.id}:${engine.stepIndex}`
+  const playKey = `${stepKey}:${engine.ghostDemoVersion}`
+  const course = courseForLesson(lesson.id)
+  const inProgress = engine.status === 'in_progress'
+  const visibleHint = hint && hint.key === stepKey ? hint : null
+  const feedback = inProgress ? (engine.mistakeFeedback ?? engine.lastValidationFailure) : null
+
+  const getContext = useCallback((): TutorContext => buildTutorContext(engineRef.current, cadAdapter), [])
+
+  const requestHint = useCallback(
+    async (reason: 'requested' | 'inactivity') => {
+      const key = `${engineRef.current.lesson.id}:${engineRef.current.stepIndex}`
+      const fallback = currentStep(engineRef.current).hint
+      setHintLoading(reason === 'requested')
+      setEngine((prev) => showStepHint(prev))
+      try {
+        const res = await getHint(getContext(), reason)
+        setHint({ key, text: res.hint, source: res.source })
+      } catch {
+        setHint({ key, text: fallback, source: 'lesson' })
+      } finally {
+        setHintLoading(false)
+      }
+    },
+    [getContext],
+  )
+
+  // Inactivity hint: 15 s on a step without any simulator change. Never auto-advances.
+  useEffect(() => {
+    if (!inProgress || visibleHint || tutorPhase !== 'idle') return
+    const timer = window.setTimeout(() => void requestHint('inactivity'), INACTIVITY_HINT_MS)
+    return () => window.clearTimeout(timer)
+  }, [inProgress, visibleHint, tutorPhase, engine.stepIndex, engine.simState.revision, requestHint])
+
+  const toggleVoice = () => {
+    setVoiceOn((on) => {
+      try {
+        window.localStorage.setItem(VOICE_KEY, on ? 'off' : 'on')
+      } catch {
+        // preference is best-effort
+      }
+      return !on
+    })
+  }
+
+  const handleAction = (action: CadAction) => setEngine((prev) => dispatchLessonAction(prev, cadAdapter, action))
+  const doReset = () => {
+    setEngine((prev) => resetLessonEngine(prev, cadAdapter))
+    setHint(null)
+    setConfirmReset(false)
+  }
+
+  const lessonIds = course?.lessonIds ?? []
+  const nextId = lessonIds[lessonIds.indexOf(lesson.id) + 1]
+  const nextLookup = nextId ? findLesson(nextId) : null
+  const nextLesson = nextLookup && nextLookup.kind !== 'missing' ? { id: nextId, title: nextLookup.lesson.title } : null
+
+  const announcement = inProgress
+    ? `Step ${engine.stepIndex + 1} of ${lesson.steps.length}: ${step.title}`
+    : `All ${lesson.steps.length} steps done. Well done — ${lesson.title} is finished.`
+
+  return (
+    <div className="flex h-screen min-h-[560px] flex-col bg-[#F4F2EC] text-[#252923]">
+      <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-[#252923]/10 bg-white px-4">
+        <div className="flex min-w-0 items-center gap-2 text-sm">
+          <Link to="/" className="font-serif text-lg leading-none tracking-tight hover:text-[#56764B]">
+            Sherpa
+          </Link>
+          <span aria-hidden="true" className="text-[#252923]/30">
+            /
+          </span>
+          {course ? (
+            <Link to={`/courses/${course.id}`} className="truncate text-[#252923]/70 hover:text-[#56764B]">
+              {course.title}
+            </Link>
+          ) : (
+            <Link to="/generate" className="truncate text-[#252923]/70 hover:text-[#56764B]">
+              Generated lessons
+            </Link>
+          )}
+          <span aria-hidden="true" className="text-[#252923]/30">
+            /
+          </span>
+          <h1 className="truncate font-medium">{lesson.title}</h1>
+          {generated && (
+            <span
+              className={[
+                'shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium',
+                generated.source === 'live' ? 'bg-[#CEDCC5] text-[#252923]' : 'bg-[#f3e6c8] text-[#5c4413]',
+              ].join(' ')}
+            >
+              {generated.source === 'live' ? 'Generated live by AI' : 'Offline fallback lesson'}
+            </span>
+          )}
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <ToolSwitcher current="onshape-sim" />
+          <button
+            type="button"
+            onClick={() => setConfirmReset(true)}
+            className="cursor-pointer rounded-md border border-[#252923]/15 px-2.5 py-1 text-xs font-medium hover:bg-[#F4F2EC]"
+          >
+            Reset lesson
+          </button>
+          <Link
+            to={course ? `/courses/${course.id}` : '/courses'}
+            className="rounded-md px-2.5 py-1 text-xs font-medium text-[#252923]/80 hover:bg-[#F4F2EC]"
+          >
+            Exit
+          </Link>
+        </div>
+      </header>
+
+      <p className="sr-only" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </p>
+
+      <div className="flex min-h-0 flex-1">
+        <LessonRail
+          course={course}
+          lesson={lesson}
+          stepIndex={engine.stepIndex}
+          completedStepIds={engine.completedStepIds}
+          status={engine.status}
+        />
+        <div className="flex min-w-0 flex-1 flex-col">
+          {completedBefore && inProgress && engine.stepIndex === 0 && (
+            <p className="border-b border-[#252923]/10 bg-[#CEDCC5]/30 px-4 py-1.5 text-xs text-[#252923]/80">
+              You completed this lesson before. This is a fresh practice run.
+            </p>
+          )}
+          <main className="flex min-h-0 flex-1 flex-col p-2">
+            <CadSimulator
+              state={engine.simState}
+              onAction={handleAction}
+              onResetAll={() => setConfirmReset(true)}
+              highlightedTarget={inProgress ? step.target : null}
+            />
+          </main>
+          {inProgress ? (
+            <CaptionBar
+              step={step}
+              stepNumber={engine.stepIndex + 1}
+              stepCount={lesson.steps.length}
+              voiceOn={voiceOn}
+              onToggleVoice={toggleVoice}
+              playKey={playKey}
+              tutorPhase={tutorPhase}
+              feedback={feedback}
+              hint={visibleHint}
+              hintLoading={hintLoading}
+              onReplay={() => setEngine((prev) => triggerGhostReplay(prev))}
+              onHint={() => void requestHint('requested')}
+              stepEmotion={step.emotion}
+            />
+          ) : (
+            <CompletionPanel
+              lesson={lesson}
+              summary={completionSummary(lesson, engine.simState)}
+              nextLesson={nextLesson}
+              courseHref={course ? `/courses/${course.id}` : null}
+              onPracticeAgain={doReset}
+            />
+          )}
+        </div>
+      </div>
+
+      <GhostOverlay
+        targetId={inProgress && tutorPhase === 'idle' ? step.target : null}
+        action={inProgress ? step.ghostAction : null}
+        replayKey={engine.ghostDemoVersion}
+        bubble={inProgress ? step.title : null}
+        avoidTargetIds={inProgress ? (step.allowedTargets ?? []) : []}
+      />
+
+      <TutorPanel
+        getContext={getContext}
+        context={buildTutorContext(engine, cadAdapter)}
+        onPhaseChange={setTutorPhase}
+      />
+
+      <ConfirmDialog
+        open={confirmReset}
+        title="Reset this lesson?"
+        body="Your part and progress in this lesson will be cleared and you’ll start again from step 1."
+        confirmLabel="Reset lesson"
+        onConfirm={doReset}
+        onCancel={() => setConfirmReset(false)}
+      />
+    </div>
+  )
+}
