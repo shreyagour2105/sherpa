@@ -1,11 +1,14 @@
 import type { SimulatorCapabilities } from './capabilities'
 import { validateLessonCompatibility, type CompatibilityIssue } from './capabilities'
 import { LessonSchema, type Lesson, type SimulatorId } from './lesson'
+import { GITHUB_CAPABILITIES } from './simulators/github-sim'
 import { CAD_CAPABILITIES } from './simulators/onshape-sim'
 
 /** Capability registry. GitHub and Git simulators register here once implemented. */
 export const SIMULATOR_REGISTRY: Partial<Record<SimulatorId, SimulatorCapabilities>> = {
   'onshape-sim': CAD_CAPABILITIES,
+  // EXPERIMENT: registered on the local experiment/github-course branch only.
+  'github-sim': GITHUB_CAPABILITIES,
 }
 
 export type LessonCheckResult =

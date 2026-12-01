@@ -21,9 +21,10 @@ describe('course registry', () => {
     expect(new Set(COURSES.map((c) => c.id)).size).toBe(12)
   })
 
-  it('marks only CAD interactive, backed by reviewed lessons', () => {
+  it('marks CAD and (in this experiment) GitHub interactive, backed by reviewed lessons', () => {
     const available = COURSES.filter((c) => c.status === 'available')
-    expect(available.map((c) => c.id)).toEqual(['cad-fundamentals'])
+    expect(available.map((c) => c.id)).toEqual(['cad-fundamentals', 'github-collaboration'])
+    for (const id of available[1].lessonIds) expect(REVIEWED_LESSON_IDS).toContain(id)
     expect(available[0].lessonIds).toEqual([
       'cad-orientation',
       'cad-sketch-extrude',
@@ -34,8 +35,7 @@ describe('course registry', () => {
     for (const id of available[0].lessonIds) expect(REVIEWED_LESSON_IDS).toContain(id)
   })
 
-  it('keeps GitHub in development and everything else upcoming, with no playable lessons', () => {
-    expect(COURSES.find((c) => c.id === 'github-collaboration')!.status).toBe('in_development')
+  it('keeps everything else upcoming, with no playable lessons', () => {
     for (const c of COURSES.filter((c) => c.status !== 'available')) {
       expect(c.lessonIds).toEqual([])
       expect(c.modules.length).toBeGreaterThan(0)

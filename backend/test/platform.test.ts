@@ -38,6 +38,12 @@ describe('foundation', () => {
       'cad-front-plane-plate',
       'cad-orientation',
       'cad-sketch-extrude',
+      'github-branch-commit',
+      'github-fix-issue',
+      'github-fork-actions-release',
+      'github-issues',
+      'github-pull-request',
+      'github-repo-tour',
     ])
     expect((await request(app).get('/api/lessons/nope')).status).toBe(404)
   })

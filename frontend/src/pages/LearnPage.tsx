@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { SiteFooter, SiteHeader } from '../components/SiteHeader'
 import { findLesson } from '../features/lessons/lessonRegistry'
 import { CadLessonPlayer } from '../features/workspace/CadLessonPlayer'
+import { GithubLessonPlayer } from '../features/workspace/GithubLessonPlayer'
 
 function NotPlayable({ title, body }: { title: string; body: string }) {
   return (
@@ -35,6 +36,9 @@ export function LearnPage() {
         body="It may have been a generated lesson from another browser tab, or the link is wrong. Generated lessons are kept only in the tab that created them."
       />
     )
+  }
+  if (found.lesson.tool === 'github-sim') {
+    return <GithubLessonPlayer key={found.lesson.id} lesson={found.lesson} />
   }
   if (found.lesson.tool !== 'onshape-sim') {
     return <NotPlayable title={found.lesson.title} body="This lesson needs a simulator that isn’t ready yet, so it can’t be played." />

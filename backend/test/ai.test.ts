@@ -82,7 +82,8 @@ describe('POST /api/lessons/generate', () => {
 
   it('refuses simulators that are not available yet', async () => {
     const { app } = await makeApp({ llm: new FakeLlm() })
-    const res = await request(app).post('/api/lessons/generate').send({ ...gen, tool: 'github-sim' })
+    // github-sim is registered on the experiment branch; git-sim still isn't.
+    const res = await request(app).post('/api/lessons/generate').send({ ...gen, tool: 'git-sim' })
     expect(res.status).toBe(422)
     expect(res.body.error.code).toBe('INCOMPATIBLE_LESSON')
   })
