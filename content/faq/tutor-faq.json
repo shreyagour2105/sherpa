@@ -11,8 +11,8 @@
     {
       "id": "cad-sketch-vs-solid",
       "simulators": ["onshape-sim"],
-      "keywordGroups": [["sketch"], ["solid", "3d", "body", "difference", "block"]],
-      "answer": "A sketch is a flat 2D drawing on a plane, with no thickness. A solid is a 3D object with volume that could actually be made. Extrude is what turns a sketch into a solid."
+      "keywordGroups": [["sketch", "2d", "flat"], ["solid", "3d", "body", "difference", "block", "part", "start", "why", "first"]],
+      "answer": "Every 3D CAD part starts as a flat 2D sketch on a reference plane because it is much easier to define exact shapes and dimensions in two dimensions first. Once the 2D profile is right, Extrude pulls it into a 3D solid with thickness."
     },
     {
       "id": "cad-extrude-not-working",
