@@ -13,6 +13,7 @@ for (const raw of Object.values(modules)) {
 }
 
 export const REVIEWED_LESSON_IDS: readonly string[] = [...reviewed.keys()]
+export const REVIEWED_LESSONS: readonly Lesson[] = [...reviewed.values()]
 
 const GENERATED_PREFIX = 'sherpa.generated.'
 

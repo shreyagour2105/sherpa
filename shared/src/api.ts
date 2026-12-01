@@ -58,6 +58,15 @@ export type ApiError = z.infer<typeof ApiErrorSchema>
 export const ResponseSourceSchema = z.enum(['live', 'fallback'])
 export type ResponseSource = z.infer<typeof ResponseSourceSchema>
 
+export const TutorAnswerOriginSchema = z.enum([
+  'live_gemini',
+  'live_bedrock',
+  'fallback_provider',
+  'offline_reviewed',
+  'unavailable_fallback',
+])
+export type TutorAnswerOrigin = z.infer<typeof TutorAnswerOriginSchema>
+
 // GET /api/health
 export const IntegrationStatusSchema = z.enum(['configured', 'not_configured'])
 export const HealthResponseSchema = z
@@ -103,6 +112,7 @@ export const TutorAnswerSchema = z
   .object({
     answer: z.string().min(1).max(2000),
     source: ResponseSourceSchema,
+    origin: TutorAnswerOriginSchema.optional(),
     /** Optional control Ecto may point at; validated against simulator capabilities client-side. */
     suggestedTarget: z.string().max(80).optional(),
   })
@@ -113,7 +123,12 @@ export type TutorAnswer = z.infer<typeof TutorAnswerSchema>
 export const TutorHintRequestSchema = z.object({ context: TutorContextSchema }).strict()
 export type TutorHintRequest = z.infer<typeof TutorHintRequestSchema>
 export const TutorHintResponseSchema = z
-  .object({ hint: z.string().min(1).max(600), source: ResponseSourceSchema, suggestedTarget: z.string().max(80).optional() })
+  .object({
+    hint: z.string().min(1).max(600),
+    source: ResponseSourceSchema,
+    origin: TutorAnswerOriginSchema.optional(),
+    suggestedTarget: z.string().max(80).optional(),
+  })
   .strict()
 export type TutorHintResponse = z.infer<typeof TutorHintResponseSchema>
 

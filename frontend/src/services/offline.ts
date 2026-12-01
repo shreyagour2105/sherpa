@@ -1,6 +1,16 @@
-import type { GenerateLessonResponse, SimulatorId, TutorAnswer, TutorContext, TutorHintResponse } from '@sherpa/shared'
+import {
+  matchFaq as sharedMatchFaq,
+  resolveOfflineEctoResponse,
+  type FaqEntryLike,
+  type GenerateLessonResponse,
+  type SimulatorId,
+  type TutorAnswer,
+  type TutorContext,
+  type TutorHintResponse,
+  type TutorHistoryTurn,
+} from '@sherpa/shared'
 import faqFile from '../../../content/faq/tutor-faq.json'
-import { findLesson } from '../features/lessons/lessonRegistry'
+import { REVIEWED_LESSONS, findLesson } from '../features/lessons/lessonRegistry'
 
 /**
  * Client-side copy of the backend's offline behaviour, used only when the
@@ -8,35 +18,29 @@ import { findLesson } from '../features/lessons/lessonRegistry'
  * Same reviewed content, same matching rule, always labelled `fallback`.
  */
 
-interface FaqEntry {
-  id: string
-  simulators: SimulatorId[]
-  keywordGroups: string[][]
-  answer: string
+const FAQ = (faqFile as { entries: FaqEntryLike[] }).entries
+
+/** Mirrors backend/src/services/faq.ts matchFaq via @sherpa/shared. */
+export function matchFaq(question: string, simulator: SimulatorId): FaqEntryLike | undefined {
+  return sharedMatchFaq(FAQ, question, simulator)
 }
 
-const FAQ = (faqFile as { entries: FaqEntry[] }).entries
-
-const norm = (s: string) => ` ${s.toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').replace(/\s+/g, ' ')} `
-
-/** Mirrors backend/src/services/faq.ts matchFaq. */
-export function matchFaq(question: string, simulator: SimulatorId): FaqEntry | undefined {
-  const q = norm(question)
-  let best: { e: FaqEntry; score: number } | undefined
-  for (const e of FAQ) {
-    if (!e.simulators.includes(simulator)) continue
-    const hit = e.keywordGroups.every((group) => group.some((k) => q.includes(norm(k).trimEnd())))
-    if (hit && (!best || e.keywordGroups.length > best.score)) best = { e, score: e.keywordGroups.length }
-  }
-  return best?.e
-}
-
-export function offlineAnswer(question: string, ctx: TutorContext): TutorAnswer {
-  const faq = matchFaq(question, ctx.simulator)
-  if (faq) return { answer: faq.answer, source: 'fallback' }
+export function offlineAnswer(question: string, ctx: TutorContext, history?: readonly TutorHistoryTurn[]): TutorAnswer {
+  const found = findLesson(ctx.lessonId)
+  const stepTarget = found.kind !== 'missing' ? found.lesson.steps.find((s) => s.id === ctx.stepId)?.target : undefined
+  const res = resolveOfflineEctoResponse({
+    question,
+    context: ctx,
+    history,
+    faqEntries: FAQ,
+    lessons: REVIEWED_LESSONS,
+    stepTarget,
+  })
   return {
-    answer: `Offline guidance doesn't cover that specific question. For the current step (${ctx.stepTitle}): ${ctx.stepHint}`.slice(0, 2000),
+    answer: res.answer,
     source: 'fallback',
+    origin: res.canAnswerOffline ? 'offline_reviewed' : 'unavailable_fallback',
+    ...(res.suggestedTarget ? { suggestedTarget: res.suggestedTarget } : {}),
   }
 }
 

@@ -1,4 +1,4 @@
-import { CAD_TARGET_IDS as T, type TutorContext } from '@sherpa/shared'
+import { CAD_TARGET_IDS as T, diagnoseSimulatorIssue, isChallengeOrAssessmentContext, type TutorContext } from '@sherpa/shared'
 
 export interface DeterministicHint {
   hint: string
@@ -89,6 +89,12 @@ export function deterministicHint(ctx: TutorContext, stepTarget: string | undefi
   else if (ctx.simulator === 'github-sim') pre = githubPrerequisite(ctx, stepTarget)
   else if (ctx.simulator === 'octave-sim') pre = octavePrerequisite(ctx, stepTarget)
   if (pre) return pre
+  if (ctx.incorrectAttempts < 2) {
+    const diag = diagnoseSimulatorIssue('why is this not working', ctx, stepTarget)
+    if (diag && !isChallengeOrAssessmentContext(ctx)) {
+      return { ruleId: 'sim.diagnosis', hint: diag.explanation.slice(0, 600), suggestedTarget: diag.suggestedTarget }
+    }
+  }
   if (ctx.incorrectAttempts === 0) return { ruleId: 'step.hint', hint: ctx.stepHint, suggestedTarget: stepTarget }
   if (ctx.incorrectAttempts === 1) return { ruleId: 'step.commonMistake', hint: `Watch out: ${ctx.commonMistake}`.slice(0, 600), suggestedTarget: stepTarget }
   return undefined
