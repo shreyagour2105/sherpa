@@ -91,6 +91,9 @@ function ReferencePlanes({
   return (
     <group>
       {planes.map((plane) => {
+        if (state.mode === 'sketch' && activePlane && activePlane !== plane.id) {
+          return null
+        }
         const isSelected =
           activePlane === plane.id || (state.selection?.kind === 'plane' && state.selection.id === plane.id)
         const isHighlighted = highlightedTarget === PLANE_TARGETS[plane.id]
@@ -325,6 +328,7 @@ function SceneTargetProjector({
 function SceneContent({ state, onAction, highlightedTarget, onSceneTargets }: CadViewportProps) {
   const controlsRef = useRef<OrbitControlsImpl | null>(null)
   const lastResetCount = useRef(state.camera.resetCount)
+  const lastAlignedPlane = useRef<CadPlane | null>(null)
   const [dragStart, setDragStart] = useState<{ x: number; y: number } | null>(null)
   const [dragCurrent, setDragCurrent] = useState<{ x: number; y: number } | null>(null)
 
@@ -333,6 +337,19 @@ function SceneContent({ state, onAction, highlightedTarget, onSceneTargets }: Ca
   const fillet = getFillet(state)
   const activePlane = state.activeSketch?.plane ?? null
   const isDrawingTool = state.mode === 'sketch' && activePlane !== null && state.activeTool === 'rectangle'
+
+  useEffect(() => {
+    if (state.mode === 'sketch' && activePlane && activePlane !== lastAlignedPlane.current && controlsRef.current) {
+      lastAlignedPlane.current = activePlane
+      const pos: [number, number, number] =
+        activePlane === 'top' ? [0, 125, 0.01] : activePlane === 'front' ? [0, 0, 125] : [125, 0, 0]
+      controlsRef.current.object.position.set(...pos)
+      controlsRef.current.target.set(0, 0, 0)
+      controlsRef.current.update()
+    } else if (state.mode !== 'sketch') {
+      lastAlignedPlane.current = null
+    }
+  }, [state.mode, activePlane])
 
   useEffect(() => {
     if (state.camera.resetCount !== lastResetCount.current && controlsRef.current) {

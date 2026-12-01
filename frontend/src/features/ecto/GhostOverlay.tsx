@@ -1,6 +1,6 @@
 import type { GhostAction, NormalizedPoint } from '@sherpa/shared'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BUBBLE_HEIGHT, BUBBLE_WIDTH, placeBubble } from './placement'
 import { measureTargets, useTargetRect, type TargetRect } from './useTargetRect'
 
@@ -39,12 +39,22 @@ function pointIn(rect: TargetRect, p: NormalizedPoint): Point {
 export function GhostOverlay({ targetId, action, replayKey = 0, spotlight = true, bubble, avoidTargetIds = [] }: GhostOverlayProps) {
   const rect = useTargetRect(targetId)
   const [lastPoint, setLastPoint] = useState<Point | null>(null)
+  const [dismissedKey, setDismissedKey] = useState<string | null>(null)
   const demo = action && action.target === targetId ? action : null
+  const currentKey = targetId ? `${targetId}:${replayKey}` : null
+  const spotVisible = Boolean(spotlight && currentKey && dismissedKey !== currentKey)
+
+  // Spotlight appears temporarily during demonstrations so the workspace is never dimmed indefinitely.
+  useEffect(() => {
+    if (!spotlight || !currentKey) return
+    const timer = window.setTimeout(() => setDismissedKey(currentKey), 3200)
+    return () => window.clearTimeout(timer)
+  }, [spotlight, currentKey])
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-40" data-testid="ghost-overlay">
       <AnimatePresence>
-        {spotlight && rect && <Spotlight key="spotlight" rect={rect} />}
+        {spotVisible && rect && <Spotlight key={`spotlight:${currentKey}`} rect={rect} />}
         {bubble && rect && <SpeechBubble key={`bubble:${targetId}:${replayKey}`} rect={rect} text={bubble} avoid={measureTargets(avoidTargetIds)} />}
       </AnimatePresence>
       {rect && targetId && (

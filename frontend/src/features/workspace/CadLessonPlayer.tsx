@@ -49,6 +49,24 @@ export interface CadLessonPlayerProps {
   generated?: { source: 'live' | 'fallback'; model?: string }
 }
 
+function resolveActiveTarget(stepId: string, defaultTarget: string, sim: CadState): string {
+  if (stepId === 'draw-rectangle' && sim.activeTool === 'rectangle' && !sim.activeSketch?.rectangle) {
+    return 'cad.viewport'
+  }
+  if (stepId === 'apply-dimensions' && sim.activeSketch?.rectangle) {
+    return sim.activeSketch.rectangle.width === 60 ? 'cad.props.height' : 'cad.props.width'
+  }
+  if (stepId === 'extrude-solid' && sim.mode === 'extrude' && sim.extrudeDraft) {
+    if (!sim.extrudeDraft.profileId) return 'cad.props.extrude-profile'
+    return sim.extrudeDraft.depth === 20 ? 'cad.props.extrude-confirm' : 'cad.props.depth'
+  }
+  if (stepId === 'apply-fillet' && sim.mode === 'fillet' && sim.filletDraft) {
+    if (!sim.filletDraft.edgeId) return 'cad.props.fillet-edge'
+    return sim.filletDraft.radius === 3 ? 'cad.props.fillet-confirm' : 'cad.props.fillet-radius'
+  }
+  return defaultTarget
+}
+
 export function CadLessonPlayer({ lesson, generated }: CadLessonPlayerProps) {
   const [engine, setEngine] = useState<LessonEngineState<CadState>>(() => createLessonEngine(lesson, cadAdapter))
   const [voiceOn, setVoiceOn] = useState(readVoicePref)
@@ -64,6 +82,7 @@ export function CadLessonPlayer({ lesson, generated }: CadLessonPlayerProps) {
   }, [engine])
 
   const step = currentStep(engine)
+  const activeTargetId = resolveActiveTarget(step.id, step.target, engine.simState)
   const stepKey = `${lesson.id}:${engine.stepIndex}`
   const playKey = `${stepKey}:${engine.ghostDemoVersion}`
   const course = courseForLesson(lesson.id)
@@ -200,7 +219,7 @@ export function CadLessonPlayer({ lesson, generated }: CadLessonPlayerProps) {
               state={engine.simState}
               onAction={handleAction}
               onResetAll={() => setConfirmReset(true)}
-              highlightedTarget={inProgress ? step.target : null}
+              highlightedTarget={inProgress ? activeTargetId : null}
             />
           </main>
           {inProgress ? (
@@ -232,7 +251,7 @@ export function CadLessonPlayer({ lesson, generated }: CadLessonPlayerProps) {
       </div>
 
       <GhostOverlay
-        targetId={inProgress && tutorPhase === 'idle' ? step.target : null}
+        targetId={inProgress && tutorPhase === 'idle' ? activeTargetId : null}
         action={inProgress ? step.ghostAction : null}
         replayKey={engine.ghostDemoVersion}
         bubble={inProgress ? step.title : null}
