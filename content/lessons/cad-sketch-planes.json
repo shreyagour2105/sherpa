@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "id": "cad-sketch-planes",
+  "tool": "onshape-sim",
+  "title": "Understanding Top, Front and Right sketch planes",
+  "description": "Explore the three orthogonal reference planes and learn how choosing a plane determines the orientation of your 3D part.",
+  "difficulty": "beginner",
+  "estimatedDuration": 3,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for the 3D CAD practice viewport."
+    }
+  ],
+  "steps": [
+    {
+      "id": "inspect-top-plane",
+      "title": "Select the Top plane",
+      "target": "cad.tree.plane.top",
+      "narration": "The Top plane is horizontal, like a tabletop. Click Top plane in the Feature Tree to highlight it.",
+      "ghostAction": { "type": "click", "target": "cad.tree.plane.top" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "selection.kind", "value": "plane" },
+          { "op": "equals", "field": "selection.id", "value": "top" }
+        ]
+      },
+      "allowedTargets": ["cad.viewport.plane.top"],
+      "hint": "Click Top plane in the Feature Tree on the left.",
+      "commonMistake": "Clicking Sketch before inspecting the planes.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "inspect-front-plane",
+      "title": "Select the Front plane",
+      "target": "cad.tree.plane.front",
+      "narration": "The Front plane is vertical and faces you. Click Front plane in the Feature Tree to compare.",
+      "ghostAction": { "type": "click", "target": "cad.tree.plane.front" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "selection.kind", "value": "plane" },
+          { "op": "equals", "field": "selection.id", "value": "front" }
+        ]
+      },
+      "allowedTargets": ["cad.viewport.plane.front"],
+      "hint": "Click Front plane in the Feature Tree.",
+      "commonMistake": "Selecting Right plane instead of Front plane.",
+      "emotion": "curious"
+    },
+    {
+      "id": "inspect-right-plane",
+      "title": "Select the Right plane",
+      "target": "cad.tree.plane.right",
+      "narration": "The Right plane is vertical and perpendicular to Front. Click Right plane in the Feature Tree.",
+      "ghostAction": { "type": "click", "target": "cad.tree.plane.right" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "selection.kind", "value": "plane" },
+          { "op": "equals", "field": "selection.id", "value": "right" }
+        ]
+      },
+      "allowedTargets": ["cad.viewport.plane.right"],
+      "hint": "Click Right plane in the Feature Tree.",
+      "commonMistake": "Confusing Front and Right planes.",
+      "emotion": "curious"
+    },
+    {
+      "id": "start-sketch-front",
+      "title": "Start a sketch on the Front plane",
+      "target": "cad.toolbar.sketch",
+      "narration": "Now click Sketch and choose the Front plane. Notice how the camera aligns directly perpendicular to your chosen plane.",
+      "ghostAction": { "type": "click", "target": "cad.toolbar.sketch" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "mode", "value": "sketch" },
+          { "op": "equals", "field": "sketch.plane", "value": "front" }
+        ]
+      },
+      "allowedTargets": ["cad.tree.plane.front", "cad.viewport.plane.front"],
+      "hint": "Click Sketch in the toolbar, then click Front plane.",
+      "commonMistake": "Picking Top plane when a vertical Front sketch was requested.",
+      "emotion": "celebrating"
+    }
+  ]
+}

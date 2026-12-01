@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import type { Lesson } from '@sherpa/shared'
 import { Link } from 'react-router-dom'
 import { loadLessonProgress } from '../../engine/progressStorage'
+import { courseProgress } from '../catalogue/courseProgress'
 import type { Course } from '../catalogue/courses'
 import { findLesson } from '../lessons/lessonRegistry'
 
@@ -16,36 +18,144 @@ export function LessonRail({ course, lesson, stepIndex, completedStepIds, status
   const done = status === 'completed' ? lesson.steps.length : completedStepIds.length
   const pct = Math.round((done / lesson.steps.length) * 100)
 
+  const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>({})
+  const activeModuleId =
+    course?.curriculum?.find((mod) => mod.items.some((item) => item.lessonId === lesson.id))?.id ??
+    course?.curriculum?.[0]?.id
+
+  const progress = course ? courseProgress(course) : null
+  const coursePct =
+    progress && progress.totalLessons > 0
+      ? Math.round((progress.completedLessons / progress.totalLessons) * 100)
+      : 0
+  const currentCourseIndex = course ? course.lessonIds.indexOf(lesson.id) : -1
+  const prevLessonId = course && currentCourseIndex > 0 ? course.lessonIds[currentCourseIndex - 1] : null
+  const nextLessonId =
+    course && currentCourseIndex >= 0 && currentCourseIndex < course.lessonIds.length - 1
+      ? course.lessonIds[currentCourseIndex + 1]
+      : null
+
   return (
     <nav aria-label="Lesson progress" className="flex w-60 shrink-0 flex-col overflow-y-auto border-r border-[#252923]/10 bg-white">
-      {course && course.lessonIds.length > 1 && (
+      {course && course.curriculum && course.curriculum.length > 0 ? (
         <div className="border-b border-[#252923]/10 px-4 py-3">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-[#252923]/75">{course.title}</p>
-          <ol className="mt-2 space-y-0.5">
-            {course.lessonIds.map((id, i) => {
-              const l = findLesson(id)
-              if (l.kind === 'missing') return null
-              const current = id === lesson.id
-              const completed = loadLessonProgress(id)?.status === 'completed'
+          <div className="flex items-center justify-between gap-2">
+            <Link to={`/courses/${course.id}`} className="truncate text-[11px] font-medium uppercase tracking-wider text-[#252923]/75 hover:text-[#56764B]">
+              {course.title}
+            </Link>
+            {progress && (
+              <span
+                className="shrink-0 text-[11px] font-medium text-[#56764B]"
+                title={`${progress.completedLessons} of ${progress.totalLessons} interactive lessons completed`}
+              >
+                {coursePct}%
+              </span>
+            )}
+          </div>
+          <div className="mt-2 space-y-1.5">
+            {course.curriculum.map((mod) => {
+              const isExpanded = expandedModules[mod.id] ?? mod.id === activeModuleId
               return (
-                <li key={id}>
-                  <Link
-                    to={`/learn/${id}`}
-                    aria-current={current ? 'page' : undefined}
-                    className={[
-                      'flex items-center gap-2 rounded px-2 py-1.5 text-xs',
-                      current ? 'bg-[#F4F2EC] font-semibold text-[#252923]' : 'text-[#252923]/80 hover:bg-[#F4F2EC]',
-                    ].join(' ')}
+                <div key={mod.id} className="rounded border border-[#252923]/10 bg-[#F4F2EC]/40">
+                  <button
+                    type="button"
+                    aria-expanded={isExpanded}
+                    onClick={() => setExpandedModules((prev) => ({ ...prev, [mod.id]: !isExpanded }))}
+                    className="flex w-full cursor-pointer items-center justify-between gap-2 px-2.5 py-1.5 text-left text-[11px] font-semibold text-[#252923] hover:bg-[#F4F2EC]"
                   >
-                    <span className="w-4 text-[#56764B]">{completed ? '✓' : `${i + 1}.`}</span>
-                    <span className="truncate">{l.lesson.title}</span>
-                    {completed && <span className="sr-only">(completed)</span>}
-                  </Link>
-                </li>
+                    <span className="truncate">{mod.title}</span>
+                    <span aria-hidden="true" className="shrink-0 text-[10px] text-[#252923]/60">
+                      {isExpanded ? '▾' : '▸'}
+                    </span>
+                  </button>
+                  {isExpanded && (
+                    <ol className="space-y-0.5 border-t border-[#252923]/10 bg-white p-1">
+                      {mod.items.map((item) => {
+                        if (item.status === 'available' && item.lessonId) {
+                          const current = item.lessonId === lesson.id
+                          const completed = loadLessonProgress(item.lessonId)?.status === 'completed'
+                          return (
+                            <li key={item.id}>
+                              <Link
+                                to={`/learn/${item.lessonId}`}
+                                aria-current={current ? 'page' : undefined}
+                                className={[
+                                  'flex items-center gap-2 rounded px-2 py-1.5 text-xs',
+                                  current ? 'bg-[#F4F2EC] font-semibold text-[#252923]' : 'text-[#252923]/80 hover:bg-[#F4F2EC]',
+                                ].join(' ')}
+                              >
+                                <span className="w-3.5 shrink-0 text-center text-[#56764B]">{completed ? '✓' : '·'}</span>
+                                <span className="truncate">{item.title}</span>
+                                {completed && <span className="sr-only">(completed)</span>}
+                              </Link>
+                            </li>
+                          )
+                        }
+                        return (
+                          <li key={item.id} className="flex items-center justify-between gap-1.5 px-2 py-1 text-[11px] text-[#252923]/75">
+                            <span className="truncate">{item.title}</span>
+                            <span className="shrink-0 rounded bg-[#F4F2EC] px-1 py-0.5 text-[9px] font-medium uppercase tracking-wide text-[#252923]/80">
+                              Upcoming
+                            </span>
+                          </li>
+                        )
+                      })}
+                    </ol>
+                  )}
+                </div>
               )
             })}
-          </ol>
+          </div>
+          {(prevLessonId || nextLessonId) && (
+            <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[#252923]/10 pt-2 text-[11px]">
+              {prevLessonId ? (
+                <Link to={`/learn/${prevLessonId}`} className="font-medium text-[#252923]/80 hover:text-[#56764B]">
+                  ← Previous
+                </Link>
+              ) : (
+                <span aria-disabled="true" className="text-[#252923]/65">← Previous</span>
+              )}
+              {nextLessonId ? (
+                <Link to={`/learn/${nextLessonId}`} className="font-medium text-[#56764B] hover:underline">
+                  Next →
+                </Link>
+              ) : (
+                <span aria-disabled="true" className="text-[#252923]/65">Next →</span>
+              )}
+            </div>
+          )}
         </div>
+      ) : (
+        course &&
+        course.lessonIds.length > 1 && (
+          <div className="border-b border-[#252923]/10 px-4 py-3">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-[#252923]/75">{course.title}</p>
+            <ol className="mt-2 space-y-0.5">
+              {course.lessonIds.map((id, i) => {
+                const l = findLesson(id)
+                if (l.kind === 'missing') return null
+                const current = id === lesson.id
+                const completed = loadLessonProgress(id)?.status === 'completed'
+                return (
+                  <li key={id}>
+                    <Link
+                      to={`/learn/${id}`}
+                      aria-current={current ? 'page' : undefined}
+                      className={[
+                        'flex items-center gap-2 rounded px-2 py-1.5 text-xs',
+                        current ? 'bg-[#F4F2EC] font-semibold text-[#252923]' : 'text-[#252923]/80 hover:bg-[#F4F2EC]',
+                      ].join(' ')}
+                    >
+                      <span className="w-4 text-[#56764B]">{completed ? '✓' : `${i + 1}.`}</span>
+                      <span className="truncate">{l.lesson.title}</span>
+                      {completed && <span className="sr-only">(completed)</span>}
+                    </Link>
+                  </li>
+                )
+              })}
+            </ol>
+          </div>
+        )
       )}
 
       <div className="px-4 py-3">

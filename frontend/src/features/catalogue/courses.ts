@@ -27,6 +27,21 @@ export interface CourseModule {
   summary: string
 }
 
+export interface CurriculumItem {
+  id: string
+  title: string
+  lessonId?: string
+  status: 'available' | 'upcoming'
+  note?: string
+}
+
+export interface CurriculumModule {
+  id: string
+  title: string
+  summary: string
+  items: CurriculumItem[]
+}
+
 export interface Course {
   id: string
   title: string
@@ -36,6 +51,7 @@ export interface Course {
   prerequisites: string[]
   objectives: string[]
   modules: CourseModule[]
+  curriculum?: CurriculumModule[]
   resources: CourseResource[]
   status: CourseStatus
   simulator?: SimulatorId
@@ -62,22 +78,75 @@ const INPUTS: CourseInput[] = [
     title: '3D CAD Fundamentals',
     category: 'Engineering',
     description:
-      'Move around a 3D workspace, sketch on a reference plane, set exact dimensions and extrude a flat drawing into a solid part.',
+      'Move around a 3D workspace, sketch on a reference plane, set exact dimensions, extrude solids, round edges with fillets, and build a practical bracket.',
     difficulty: 'Beginner',
     prerequisites: ['None. A mouse or trackpad helps for orbiting the view.'],
     objectives: [
       'Orbit, pan, zoom and reset a 3D view',
       'Choose the right reference plane for a sketch',
       'Draw a rectangle and give it exact dimensions',
-      'Extrude a closed profile into a solid',
+      'Extrude a closed profile into a solid and apply a fillet',
     ],
     modules: [
-      { title: 'Finding your way around', summary: 'Camera controls and the three reference planes.' },
-      { title: 'Sketch and extrude', summary: 'From a dimensioned 60 × 40 mm rectangle to a 20 mm solid block.' },
+      { title: 'Getting Started', summary: 'Viewport orientation, camera controls, and reference planes.' },
+      { title: 'Sketching Fundamentals', summary: 'Rectangle sketching and exact millimetre dimensioning.' },
+      { title: '3D Modelling', summary: 'Extrusion, solid creation, and rounded edge fillets.' },
+      { title: 'Practical Projects', summary: 'Independent bracket modelling challenge.' },
+    ],
+    curriculum: [
+      {
+        id: 'mod-getting-started',
+        title: 'Module 1: Getting Started',
+        summary: 'Viewport navigation and reference planes.',
+        items: [
+          { id: 'cad-orientation', title: 'Finding your way around 3D CAD', lessonId: 'cad-orientation', status: 'available' },
+          { id: 'cad-camera-controls', title: 'Camera controls: orbit, pan, zoom and reset', lessonId: 'cad-camera-controls', status: 'available' },
+          { id: 'cad-sketch-planes', title: 'Understanding Top, Front and Right sketch planes', lessonId: 'cad-sketch-planes', status: 'available' },
+        ],
+      },
+      {
+        id: 'mod-sketching',
+        title: 'Module 2: Sketching Fundamentals',
+        summary: '2D profiles and dimensional precision.',
+        items: [
+          { id: 'cad-sketch-extrude', title: 'Sketch a rectangle and extrude a block', lessonId: 'cad-sketch-extrude', status: 'available' },
+          { id: 'cad-sketch-circles', title: 'Drawing and dimensioning circles', status: 'upcoming', note: 'Requires circle sketch tool' },
+          { id: 'cad-sketch-constraints', title: 'Sketch constraints and precision', status: 'upcoming', note: 'Requires constraint solver' },
+        ],
+      },
+      {
+        id: 'mod-modelling',
+        title: 'Module 3: 3D Modelling',
+        summary: 'Solids and edge finishing.',
+        items: [
+          { id: 'cad-extrusion-solids', title: 'Extrusion and solid creation', lessonId: 'cad-extrusion-solids', status: 'available' },
+          { id: 'cad-fillets-edges', title: 'Fillets and rounded edges', lessonId: 'cad-fillets-edges', status: 'available' },
+          { id: 'cad-holes-cutouts', title: 'Creating holes and cutouts', status: 'upcoming', note: 'Requires boolean cut tool' },
+          { id: 'cad-chamfers', title: 'Chamfers and edge finishing', status: 'upcoming', note: 'Requires chamfer tool' },
+        ],
+      },
+      {
+        id: 'mod-projects',
+        title: 'Module 4: Practical Projects',
+        summary: 'Apply your skills independently.',
+        items: [
+          { id: 'cad-name-tag', title: 'Design a 3D printable name tag', status: 'upcoming', note: 'Requires 3D text engraving' },
+          { id: 'cad-mounting-bracket', title: 'Design a mounting bracket', lessonId: 'cad-mounting-bracket', status: 'available' },
+          { id: 'cad-independent-challenge', title: 'Independent modelling challenge', status: 'upcoming', note: 'Requires multi-feature support' },
+        ],
+      },
     ],
     resources: [{ title: 'FreeCAD Documentation', url: 'https://wiki.freecad.org/', note: 'Concepts checked against; no text copied' }],
     simulator: 'onshape-sim',
-    plannedLessonIds: ['cad-orientation', 'cad-sketch-extrude'],
+    plannedLessonIds: [
+      'cad-orientation',
+      'cad-camera-controls',
+      'cad-sketch-planes',
+      'cad-sketch-extrude',
+      'cad-extrusion-solids',
+      'cad-fillets-edges',
+      'cad-mounting-bracket',
+    ],
   },
   {
     id: 'github-collaboration',

@@ -24,7 +24,15 @@ describe('course registry', () => {
   it('marks only CAD interactive, backed by reviewed lessons', () => {
     const available = COURSES.filter((c) => c.status === 'available')
     expect(available.map((c) => c.id)).toEqual(['cad-fundamentals'])
-    expect(available[0].lessonIds).toEqual(['cad-orientation', 'cad-sketch-extrude'])
+    expect(available[0].lessonIds).toEqual([
+      'cad-orientation',
+      'cad-camera-controls',
+      'cad-sketch-planes',
+      'cad-sketch-extrude',
+      'cad-extrusion-solids',
+      'cad-fillets-edges',
+      'cad-mounting-bracket',
+    ])
     for (const id of available[0].lessonIds) expect(REVIEWED_LESSON_IDS).toContain(id)
   })
 

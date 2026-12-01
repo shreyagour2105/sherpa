@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "cad-extrusion-solids",
+  "tool": "onshape-sim",
+  "title": "Extrusion and solid creation",
+  "description": "Build an upright 50 × 30 × 15 mm plate by sketching on the Front plane and extruding along its normal.",
+  "difficulty": "beginner",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for the 3D CAD practice viewport."
+    }
+  ],
+  "steps": [
+    {
+      "id": "sketch-on-front",
+      "title": "Start a sketch on the Front plane",
+      "target": "cad.toolbar.sketch",
+      "narration": "Click Sketch and select the Front plane to create an upright plate.",
+      "ghostAction": { "type": "click", "target": "cad.toolbar.sketch" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "mode", "value": "sketch" },
+          { "op": "equals", "field": "sketch.plane", "value": "front" }
+        ]
+      },
+      "allowedTargets": ["cad.tree.plane.front", "cad.viewport.plane.front"],
+      "hint": "Click Sketch, then click Front plane.",
+      "commonMistake": "Selecting the Top plane instead of Front.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "draw-plate-rect",
+      "title": "Draw and size a 50 × 30 mm rectangle",
+      "target": "cad.toolbar.rectangle",
+      "narration": "Choose Rectangle, draw a rectangle on the Front plane, set Width to 50 mm and Height to 30 mm, then click Finish sketch.",
+      "ghostAction": { "type": "click", "target": "cad.toolbar.rectangle" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "profile.count", "value": 1 },
+          { "op": "equals", "field": "profile.plane", "value": "front" },
+          { "op": "inRange", "field": "profile.width", "min": 50, "max": 50 },
+          { "op": "inRange", "field": "profile.height", "min": 30, "max": 30 }
+        ]
+      },
+      "allowedTargets": [
+        "cad.viewport",
+        "cad.props.place-rectangle",
+        "cad.props.width",
+        "cad.props.height",
+        "cad.toolbar.finish-sketch",
+        "cad.tree.sketch.edit"
+      ],
+      "hint": "Draw a rectangle, type 50 in Width and 30 in Height, then click Finish sketch.",
+      "commonMistake": "Finishing the sketch before setting 50 × 30 mm.",
+      "emotion": "curious"
+    },
+    {
+      "id": "extrude-plate",
+      "title": "Extrude the plate by 15 mm",
+      "target": "cad.toolbar.extrude",
+      "narration": "Click Extrude, select Sketch 1 profile, set Depth to 15 mm, and click Confirm.",
+      "ghostAction": { "type": "click", "target": "cad.toolbar.extrude" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "solid.count", "value": 1 },
+          { "op": "inRange", "field": "solid.depth", "min": 15, "max": 15 }
+        ]
+      },
+      "allowedTargets": [
+        "cad.viewport.profile",
+        "cad.tree.sketch",
+        "cad.props.extrude-profile",
+        "cad.props.depth",
+        "cad.props.extrude-confirm"
+      ],
+      "hint": "Click Extrude, select the profile, enter 15 in Depth, and press Confirm.",
+      "commonMistake": "Forgetting to select the profile before confirming.",
+      "emotion": "celebrating"
+    }
+  ]
+}

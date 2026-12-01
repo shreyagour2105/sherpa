@@ -22,7 +22,8 @@ test.describe('Sherpa frontend journeys', () => {
     await page.getByRole('link', { name: '← All courses' }).click()
 
     await page.getByRole('link', { name: '3D CAD Fundamentals' }).click()
-    await page.getByRole('link', { name: 'Open lesson' }).last().click()
+    await expect(page.getByRole('link', { name: 'Open lesson' })).toHaveCount(7)
+    await page.locator('a[href="/learn/cad-sketch-extrude"]').click()
     await expect(page).toHaveURL(/\/learn\/cad-sketch-extrude$/)
     await expect(page.getByRole('heading', { name: 'Activate Sketch' })).toBeVisible()
     expect(errors).toEqual([])
@@ -87,5 +88,31 @@ test.describe('Sherpa frontend journeys', () => {
     await expect(page.getByRole('heading', { name: 'This lesson isn’t available' })).toBeVisible()
     await page.goto('/nowhere')
     await expect(page.getByRole('heading', { name: 'This page doesn’t exist' })).toBeVisible()
+  })
+
+  test('curriculum sidebar expands modules, navigates next/previous, and runs practical mode without continuous ghost', async ({
+    page,
+  }) => {
+    await page.goto('/learn/cad-orientation')
+    await expect(page.getByRole('button', { name: /Module 1: Getting Started/i })).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.getByRole('button', { name: /Module 2: Sketching Fundamentals/i })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+
+    // Expand Module 2 and verify upcoming label
+    await page.getByRole('button', { name: /Module 2: Sketching Fundamentals/i }).click()
+    await expect(page.getByText('Drawing and dimensioning circles')).toBeVisible()
+
+    // Navigate Next -> cad-camera-controls, then Previous -> cad-orientation
+    await page.getByRole('link', { name: 'Next →' }).click()
+    await expect(page).toHaveURL(/\/learn\/cad-camera-controls$/)
+    await page.getByRole('link', { name: '← Previous' }).click()
+    await expect(page).toHaveURL(/\/learn\/cad-orientation$/)
+
+    // Practical exercise: no continuous ghost cursor initially
+    await page.goto('/learn/cad-mounting-bracket')
+    await expect(page.getByRole('heading', { name: 'Create an 80 × 50 mm sketch on the Top plane' })).toBeVisible()
+    await expect(page.getByTestId('ghost-cursor')).toHaveCount(0)
   })
 })

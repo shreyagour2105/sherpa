@@ -75,6 +75,7 @@ export function CadLessonPlayer({ lesson, generated }: CadLessonPlayerProps) {
   const [hint, setHint] = useState<HintState | null>(null)
   const [hintLoading, setHintLoading] = useState(false)
   const [completedBefore] = useState(() => loadLessonProgress(lesson.id)?.status === 'completed')
+  const [initialGhostVersion] = useState(() => engine.ghostDemoVersion)
   const engineRef = useRef(engine)
 
   useEffect(() => {
@@ -110,12 +111,15 @@ export function CadLessonPlayer({ lesson, generated }: CadLessonPlayerProps) {
     [getContext],
   )
 
+  const isPractical = lesson.id === 'cad-mounting-bracket'
+
   // Inactivity hint: 15 s on a step without any simulator change. Never auto-advances.
+  // Disabled for practical exercises so learners work independently unless they request a hint.
   useEffect(() => {
-    if (!inProgress || visibleHint || tutorPhase !== 'idle') return
+    if (isPractical || !inProgress || visibleHint || tutorPhase !== 'idle') return
     const timer = window.setTimeout(() => void requestHint('inactivity'), INACTIVITY_HINT_MS)
     return () => window.clearTimeout(timer)
-  }, [inProgress, visibleHint, tutorPhase, engine.stepIndex, engine.simState.revision, requestHint])
+  }, [isPractical, inProgress, visibleHint, tutorPhase, engine.stepIndex, engine.simState.revision, requestHint])
 
   const toggleVoice = () => {
     setVoiceOn((on) => {
@@ -251,8 +255,8 @@ export function CadLessonPlayer({ lesson, generated }: CadLessonPlayerProps) {
       </div>
 
       <GhostOverlay
-        targetId={inProgress && tutorPhase === 'idle' ? activeTargetId : null}
-        action={inProgress ? step.ghostAction : null}
+        targetId={inProgress && tutorPhase === 'idle' && (!isPractical || engine.ghostDemoVersion > initialGhostVersion) ? activeTargetId : null}
+        action={inProgress && (!isPractical || engine.ghostDemoVersion > initialGhostVersion) ? step.ghostAction : null}
         replayKey={engine.ghostDemoVersion}
         bubble={inProgress ? step.title : null}
         avoidTargetIds={inProgress ? (step.allowedTargets ?? []) : []}

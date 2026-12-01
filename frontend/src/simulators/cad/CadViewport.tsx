@@ -329,6 +329,7 @@ function SceneContent({ state, onAction, highlightedTarget, onSceneTargets }: Ca
   const controlsRef = useRef<OrbitControlsImpl | null>(null)
   const lastResetCount = useRef(state.camera.resetCount)
   const lastAlignedPlane = useRef<CadPlane | null>(null)
+  const prevCamRef = useRef<{ dist: number; target: THREE.Vector3 } | null>(null)
   const [dragStart, setDragStart] = useState<{ x: number; y: number } | null>(null)
   const [dragCurrent, setDragCurrent] = useState<{ x: number; y: number } | null>(null)
 
@@ -499,7 +500,27 @@ function SceneContent({ state, onAction, highlightedTarget, onSceneTargets }: Ca
         enabled={!isDrawingTool}
         minDistance={30}
         maxDistance={400}
-        onEnd={() => onAction({ type: 'camera', target: CAD_TARGET_IDS.viewport, mode: 'orbit' })}
+        onStart={() => {
+          if (!controlsRef.current) return
+          const ctrl = controlsRef.current
+          prevCamRef.current = {
+            dist: ctrl.object.position.distanceTo(ctrl.target),
+            target: ctrl.target.clone(),
+          }
+        }}
+        onEnd={() => {
+          const ctrl = controlsRef.current
+          const prev = prevCamRef.current
+          if (!ctrl || !prev) {
+            onAction({ type: 'camera', target: CAD_TARGET_IDS.viewport, mode: 'orbit' })
+            return
+          }
+          const nextDist = ctrl.object.position.distanceTo(ctrl.target)
+          const targetMoved = ctrl.target.distanceTo(prev.target) > 0.25
+          const distChanged = Math.abs(nextDist - prev.dist) > 0.5
+          const mode = targetMoved ? 'pan' : distChanged ? 'zoom' : 'orbit'
+          onAction({ type: 'camera', target: CAD_TARGET_IDS.viewport, mode })
+        }}
       />
 
       <SceneTargetProjector state={state} onSceneTargets={onSceneTargets} />

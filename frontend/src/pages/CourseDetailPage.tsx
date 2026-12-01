@@ -79,43 +79,93 @@ export function CourseDetailPage() {
 
             <section className="mt-10" aria-labelledby="modules">
               <h2 id="modules" className="font-serif text-2xl">
-                {playable ? 'Lessons' : 'Planned modules'}
+                {playable && course.curriculum ? 'Curriculum' : playable ? 'Lessons' : 'Planned modules'}
               </h2>
-              <ol className="mt-3 divide-y divide-[#252923]/10 rounded-lg border border-[#252923]/15 bg-white">
-                {playable
-                  ? course.lessonIds.map((id, i) => {
-                      const found = findLesson(id)
-                      if (found.kind === 'missing') return null
-                      const done = loadLessonProgress(id)?.status === 'completed'
-                      return (
-                        <li key={id} className="flex items-center justify-between gap-4 px-4 py-3">
-                          <div>
-                            <p className="font-medium">
-                              {i + 1}. {found.lesson.title}
-                            </p>
-                            <p className="text-sm text-[#252923]/70">
-                              {found.lesson.steps.length} steps · about {found.lesson.estimatedDuration} min
-                              {done ? ' · completed' : ''}
-                            </p>
-                          </div>
-                          <Link
-                            to={`/learn/${id}`}
-                            className="shrink-0 rounded-md border border-[#252923]/20 px-3 py-1.5 text-sm font-medium hover:bg-[#F4F2EC]"
-                          >
-                            {done ? 'Practice again' : 'Open lesson'}
-                          </Link>
+              {playable && course.curriculum ? (
+                <div className="mt-3 space-y-4">
+                  {course.curriculum.map((mod) => (
+                    <div key={mod.id} className="overflow-hidden rounded-lg border border-[#252923]/15 bg-white">
+                      <div className="border-b border-[#252923]/10 bg-[#F4F2EC]/50 px-4 py-3">
+                        <h3 className="font-medium text-[#252923]">{mod.title}</h3>
+                        <p className="mt-0.5 text-sm text-[#252923]/70">{mod.summary}</p>
+                      </div>
+                      <ol className="divide-y divide-[#252923]/10">
+                        {mod.items.map((item) => {
+                          if (item.status === 'available' && item.lessonId) {
+                            const found = findLesson(item.lessonId)
+                            if (found.kind === 'missing') return null
+                            const done = loadLessonProgress(item.lessonId)?.status === 'completed'
+                            return (
+                              <li key={item.id} className="flex items-center justify-between gap-4 px-4 py-3">
+                                <div>
+                                  <p className="font-medium">{found.lesson.title}</p>
+                                  <p className="text-sm text-[#252923]/70">
+                                    {found.lesson.steps.length} steps · about {found.lesson.estimatedDuration} min
+                                    {done ? ' · completed' : ''}
+                                  </p>
+                                </div>
+                                <Link
+                                  to={`/learn/${item.lessonId}`}
+                                  className="shrink-0 rounded-md border border-[#252923]/20 px-3 py-1.5 text-sm font-medium hover:bg-[#F4F2EC]"
+                                >
+                                  {done ? 'Practice again' : 'Open lesson'}
+                                </Link>
+                              </li>
+                            )
+                          }
+                          return (
+                            <li key={item.id} className="flex items-center justify-between gap-4 px-4 py-3 text-[#252923]/65">
+                              <div>
+                                <p className="font-medium">{item.title}</p>
+                                {item.note && <p className="text-sm text-[#252923]/60">{item.note}</p>}
+                              </div>
+                              <span className="shrink-0 rounded-full border border-[#252923]/15 bg-[#F4F2EC] px-2.5 py-0.5 text-xs font-medium text-[#252923]/70">
+                                Upcoming
+                              </span>
+                            </li>
+                          )
+                        })}
+                      </ol>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <ol className="mt-3 divide-y divide-[#252923]/10 rounded-lg border border-[#252923]/15 bg-white">
+                  {playable
+                    ? course.lessonIds.map((id, i) => {
+                        const found = findLesson(id)
+                        if (found.kind === 'missing') return null
+                        const done = loadLessonProgress(id)?.status === 'completed'
+                        return (
+                          <li key={id} className="flex items-center justify-between gap-4 px-4 py-3">
+                            <div>
+                              <p className="font-medium">
+                                {i + 1}. {found.lesson.title}
+                              </p>
+                              <p className="text-sm text-[#252923]/70">
+                                {found.lesson.steps.length} steps · about {found.lesson.estimatedDuration} min
+                                {done ? ' · completed' : ''}
+                              </p>
+                            </div>
+                            <Link
+                              to={`/learn/${id}`}
+                              className="shrink-0 rounded-md border border-[#252923]/20 px-3 py-1.5 text-sm font-medium hover:bg-[#F4F2EC]"
+                            >
+                              {done ? 'Practice again' : 'Open lesson'}
+                            </Link>
+                          </li>
+                        )
+                      })
+                    : course.modules.map((m, i) => (
+                        <li key={m.title} className="px-4 py-3">
+                          <p className="font-medium">
+                            {i + 1}. {m.title}
+                          </p>
+                          <p className="text-sm text-[#252923]/70">{m.summary}</p>
                         </li>
-                      )
-                    })
-                  : course.modules.map((m, i) => (
-                      <li key={m.title} className="px-4 py-3">
-                        <p className="font-medium">
-                          {i + 1}. {m.title}
-                        </p>
-                        <p className="text-sm text-[#252923]/70">{m.summary}</p>
-                      </li>
-                    ))}
-              </ol>
+                      ))}
+                </ol>
+              )}
             </section>
           </div>
 
