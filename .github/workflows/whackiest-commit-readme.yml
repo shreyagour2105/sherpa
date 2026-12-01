@@ -1,0 +1,30 @@
+name: Brownie Challenge 1 — wHACKiest Commits & README
+
+on:
+  push:
+    paths:
+      - 'frontend/**'
+      - 'backend/**'
+      - 'shared/**'
+      - 'content/**'
+      - 'scripts/**'
+      - 'package.json'
+
+jobs:
+  whackiest-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify latest commit uses wHACKiest prefix
+        run: |
+          MSG="$(git log -1 --pretty=%B)"
+          TMP="$(mktemp)"
+          printf '%s\n' "$MSG" > "$TMP"
+          node scripts/brownie/whackiest.mjs --validate "$TMP"
+      - name: Verify personalized README snapshot
+        run: node scripts/brownie/generate-readme.mjs --check
