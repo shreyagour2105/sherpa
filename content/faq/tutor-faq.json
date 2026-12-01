@@ -17,7 +17,10 @@
     {
       "id": "cad-reset-view",
       "simulators": ["onshape-sim"],
-      "keywordGroups": [["default", "reset", "back", "starting", "original"], ["view", "camera", "orientation", "zoom", "lost"]],
+      "keywordGroups": [
+        ["default", "reset", "back", "starting", "original", "home", "recenter", "center", "restore"],
+        ["view", "camera", "orientation", "zoom", "lost", "cad", "model", "3d", "screen"]
+      ],
       "answer": "Click Reset view to restore the default camera orientation.",
       "suggestedTarget": "cad.toolbar.reset-view"
     },
@@ -35,10 +38,33 @@
       "answer": "Extruding pushes a closed 2D sketch straight out to give it thickness. A 60 by 40 millimetre rectangle extruded 20 millimetres becomes a 60 by 40 by 20 block."
     },
     {
+      "id": "cad-how-extrude",
+      "simulators": ["onshape-sim"],
+      "keywordGroups": [
+        ["extrude", "extrusion"],
+        ["how", "do", "make", "solid", "3d", "depth"]
+      ],
+      "answer": "Click Finish sketch if you are still sketching, then click Extrude, select your closed sketch profile, enter a positive depth, and confirm.",
+      "suggestedTarget": "cad.toolbar.extrude"
+    },
+    {
+      "id": "cad-create-sketch",
+      "simulators": ["onshape-sim"],
+      "keywordGroups": [
+        ["sketch", "draw", "rectangle", "profile"],
+        ["create", "start", "make", "new", "begin", "how"]
+      ],
+      "answer": "Click Sketch in the top toolbar, select a plane such as Top, draw your shape in the viewport, and click Finish sketch when done.",
+      "suggestedTarget": "cad.toolbar.sketch"
+    },
+    {
       "id": "cad-which-plane",
       "simulators": ["onshape-sim"],
-      "keywordGroups": [["plane", "top", "front", "right"], ["which", "why", "difference", "choose"]],
-      "answer": "Top is the horizontal plane, so a sketch there lies flat like a plate on a table. Front and Right are vertical, so the same sketch would stand upright.",
+      "keywordGroups": [
+        ["plane", "top", "front", "right"],
+        ["which", "why", "difference", "choose", "select", "pick", "where", "how"]
+      ],
+      "answer": "Click Top, Front, or Right in the feature tree to select a sketch plane. Top is horizontal like a table, while Front and Right are vertical.",
       "suggestedTarget": "cad.tree.plane.top"
     },
     {

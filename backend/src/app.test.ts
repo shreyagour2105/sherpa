@@ -144,4 +144,132 @@ describe('sherpa api scaffold', () => {
       deps.llm = prevLlm
     }
   })
+
+  it('answers CAD Reset view questions with Reset view (not Orbit) in offline fallback and speaks Gemini answers via TTS', async () => {
+    const cadLesson = deps.content.lessons.get('cad-orientation')!
+    const step = cadLesson.steps[0]
+    const cadContext = {
+      lessonId: cadLesson.id,
+      lessonTitle: cadLesson.title,
+      simulator: 'onshape-sim' as const,
+      stepId: step.id,
+      stepIndex: 0,
+      stepCount: cadLesson.steps.length,
+      stepTitle: step.title,
+      stepNarration: step.narration,
+      stepHint: step.hint,
+      commonMistake: step.commonMistake,
+      lessonStatus: 'in_progress' as const,
+      simulatorState: {},
+      lastAction: null,
+      lastValidationFailure: null,
+      incorrectAttempts: 0,
+    }
+
+    for (const q of ['How do I get back to the default CAD view?', 'How do I recenter the 3D model?']) {
+      const res = await post('/api/tutor/ask', { question: q, context: cadContext })
+      expect(res.status).toBe(200)
+      const parsed = TutorAnswerSchema.parse(await res.json())
+      expect(parsed.source).toBe('fallback')
+      expect(parsed.answer).toContain('Reset view')
+      expect(parsed.answer).not.toContain('Orbit')
+      expect(parsed.suggestedTarget).toBe('cad.toolbar.reset-view')
+    }
+
+    const prevLlm = deps.llm
+    const prevVoice = deps.voice
+    const spokenTexts: string[] = []
+    const expectedReply = `2 + 3 equals 5 (${Date.now()}).`
+    deps.llm = {
+      modelId: 'gemini:gemini-3.1-flash-lite',
+      complete: async ({ user }) => ({
+        text: JSON.stringify({
+          answer: user.includes('2+3') ? expectedReply : 'Click Reset view in the top toolbar.',
+        }),
+        latencyMs: 10,
+      }),
+    }
+    deps.voice = {
+      voiceId: 'test-voice',
+      ttsModel: 'eleven_multilingual_v2',
+      tts: async (text: string) => {
+        spokenTexts.push(text)
+        return Buffer.from('ID3mock-mp3')
+      },
+      stt: async () => ({ text: 'What is 2+3?' }),
+    }
+    try {
+      const askRes = await post('/api/tutor/ask', { question: 'What is 2+3?', context: cadContext })
+      expect(askRes.status).toBe(200)
+      const answer = TutorAnswerSchema.parse(await askRes.json())
+      expect(answer.source).toBe('live')
+      expect(answer.answer).toBe(expectedReply)
+
+      const ttsRes = await post('/api/voice/tts', { text: answer.answer })
+      expect(ttsRes.status).toBe(200)
+      expect(spokenTexts).toEqual([expectedReply])
+    } finally {
+      deps.llm = prevLlm
+      deps.voice = prevVoice
+    }
+  })
+
+  it('covers sketch, plane, and extrude FAQs offline without returning unrelated step instructions for off-topic queries, and tolerates null suggestedTarget', async () => {
+    const cadLesson = deps.content.lessons.get('cad-orientation')!
+    const step = cadLesson.steps[0]
+    const cadContext = {
+      lessonId: cadLesson.id,
+      lessonTitle: cadLesson.title,
+      simulator: 'onshape-sim' as const,
+      stepId: step.id,
+      stepIndex: 0,
+      stepCount: cadLesson.steps.length,
+      stepTitle: step.title,
+      stepNarration: step.narration,
+      stepHint: step.hint,
+      commonMistake: step.commonMistake,
+      lessonStatus: 'in_progress' as const,
+      simulatorState: {},
+      lastAction: null,
+      lastValidationFailure: null,
+      incorrectAttempts: 0,
+    }
+
+    const faqChecks = [
+      { q: 'How do I create a sketch?', expectText: 'Click Sketch in the top toolbar' },
+      { q: 'How do I select a plane?', expectText: 'Click Top, Front, or Right' },
+      { q: 'How do I extrude a sketch?', expectText: 'click Extrude' },
+    ]
+    for (const c of faqChecks) {
+      const res = await post('/api/tutor/ask', { question: c.q, context: cadContext })
+      expect(res.status).toBe(200)
+      const parsed = TutorAnswerSchema.parse(await res.json())
+      expect(parsed.source).toBe('fallback')
+      expect(parsed.answer).toContain(c.expectText)
+    }
+
+    const offTopic = await post('/api/tutor/ask', { question: 'What is the weather today?', context: cadContext })
+    expect(offTopic.status).toBe(200)
+    const offParsed = TutorAnswerSchema.parse(await offTopic.json())
+    expect(offParsed.source).toBe('fallback')
+    expect(offParsed.answer).not.toContain('Press and hold the left mouse button')
+
+    const prevLlm = deps.llm
+    deps.llm = {
+      modelId: 'gemini:gemini-3.1-flash-lite',
+      complete: async () => ({
+        text: JSON.stringify({ answer: '2 + 3 is 5.', suggestedTarget: null, reasoning: 'extra key' }),
+        latencyMs: 8,
+      }),
+    }
+    try {
+      const res = await post('/api/tutor/ask', { question: 'What is 2+3?', context: cadContext })
+      expect(res.status).toBe(200)
+      const parsed = TutorAnswerSchema.parse(await res.json())
+      expect(parsed.source).toBe('live')
+      expect(parsed.answer).toBe('2 + 3 is 5.')
+    } finally {
+      deps.llm = prevLlm
+    }
+  })
 })
