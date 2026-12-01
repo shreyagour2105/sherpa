@@ -35,7 +35,7 @@ export function offlineAnswer(question: string, ctx: TutorContext): TutorAnswer 
   const faq = matchFaq(question, ctx.simulator)
   if (faq) return { answer: faq.answer, source: 'fallback' }
   return {
-    answer: `I can't reach my thinking service right now, so I can't answer that properly. Here's the hint for this step: ${ctx.stepHint}`.slice(0, 2000),
+    answer: `Offline guidance doesn't cover that specific question. For the current step (${ctx.stepTitle}): ${ctx.stepHint}`.slice(0, 2000),
     source: 'fallback',
   }
 }

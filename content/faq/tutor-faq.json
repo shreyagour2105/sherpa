@@ -12,7 +12,14 @@
       "id": "cad-sketch-vs-solid",
       "simulators": ["onshape-sim"],
       "keywordGroups": [["sketch", "2d", "flat"], ["solid", "3d", "body", "difference", "block", "part", "start", "why", "first"]],
-      "answer": "Every 3D CAD part starts as a flat 2D sketch on a reference plane because it is much easier to define exact shapes and dimensions in two dimensions first. Once the 2D profile is right, Extrude pulls it into a 3D solid with thickness."
+      "answer": "A sketch defines the two-dimensional shape and dimensions of your part. Extrusion then turns that profile into a three-dimensional solid."
+    },
+    {
+      "id": "cad-reset-view",
+      "simulators": ["onshape-sim"],
+      "keywordGroups": [["default", "reset", "back", "starting", "original"], ["view", "camera", "orientation", "zoom", "lost"]],
+      "answer": "Click Reset view to restore the default camera orientation.",
+      "suggestedTarget": "cad.toolbar.reset-view"
     },
     {
       "id": "cad-extrude-not-working",

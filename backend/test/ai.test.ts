@@ -121,7 +121,7 @@ describe('POST /api/tutor/ask', () => {
     expect(faq.body.answer).toMatch(/finished sketch profile/)
     const none = await request(app).post('/api/tutor/ask').send({ ...ask, question: 'Explain quaternions in depth' })
     expect(none.body.source).toBe('fallback')
-    expect(none.body.answer).toMatch(/can't reach/)
+    expect(none.body.answer).toMatch(/Offline guidance/)
   })
 
   it('falls back when the model output is invalid twice', async () => {
@@ -129,7 +129,7 @@ describe('POST /api/tutor/ask', () => {
     const { app } = await makeApp({ llm })
     const res = await request(app).post('/api/tutor/ask').send({ ...ask, question: 'What is the difference between a sketch and a solid?' })
     expect(res.body.source).toBe('fallback')
-    expect(res.body.answer).toMatch(/flat 2D drawing/)
+    expect(res.body.answer).toMatch(/two-dimensional shape/)
   })
 
   it('wraps the question as untrusted data', async () => {

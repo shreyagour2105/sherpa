@@ -36,13 +36,16 @@ function isAbort(error: unknown) {
   return error instanceof DOMException && error.name === 'AbortError'
 }
 
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
+
 async function request(path: string, init: RequestInit, timeoutMs: number, signal?: AbortSignal): Promise<Response> {
   const controller = new AbortController()
   const onAbort = () => controller.abort()
   signal?.addEventListener('abort', onAbort)
   const timer = window.setTimeout(() => controller.abort(new DOMException('timeout', 'TimeoutError')), timeoutMs)
   try {
-    const res = await fetch(path, { ...init, signal: controller.signal })
+    const url = path.startsWith('http') ? path : `${API_BASE}${path}`
+    const res = await fetch(url, { ...init, signal: controller.signal })
     if (!res.ok) {
       let parsed: z.infer<typeof ApiErrorSchema> | null = null
       try {

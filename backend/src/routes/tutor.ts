@@ -98,7 +98,7 @@ async function answer(d: Deps, input: TutorAskRequest, signal: AbortSignal): Pro
     const faq = matchFaq(d.content.faq, input.question, ctx.simulator)
     if (faq) return { answer: faq.answer, source: 'fallback', suggestedTarget: keepTarget(faq.suggestedTarget) }
     return {
-      answer: `I can't reach my thinking service right now, so I can't answer that properly. Here's the hint for this step: ${ctx.stepHint}`.slice(0, 2000),
+      answer: `Offline guidance doesn't cover that specific question. For the current step (${ctx.stepTitle}): ${ctx.stepHint}`.slice(0, 2000),
       source: 'fallback',
       suggestedTarget: keepTarget(findLesson(d, ctx.lessonId)?.steps.find((s) => s.id === ctx.stepId)?.target),
     }
