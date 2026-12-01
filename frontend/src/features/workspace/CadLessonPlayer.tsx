@@ -20,6 +20,7 @@ import { GhostOverlay } from '../ecto/GhostOverlay'
 import { findLesson } from '../lessons/lessonRegistry'
 import { TutorPanel } from '../tutor/TutorPanel'
 import type { TutorPhase } from '../tutor/useTutor'
+import { gestureLabel, wrongGestureMessage } from './cameraGuidance'
 import { CaptionBar } from './CaptionBar'
 import { completionSummary } from './completionSummary'
 import { CompletionPanel } from './CompletionPanel'
@@ -56,6 +57,7 @@ export function CadLessonPlayer({ lesson, generated }: CadLessonPlayerProps) {
   const [confirmReset, setConfirmReset] = useState(false)
   const [hint, setHint] = useState<HintState | null>(null)
   const [hintLoading, setHintLoading] = useState(false)
+  const [nudge, setNudge] = useState<{ key: string; text: string } | null>(null)
   const [completedBefore] = useState(() => loadLessonProgress(lesson.id)?.status === 'completed')
   const engineRef = useRef(engine)
 
@@ -69,7 +71,8 @@ export function CadLessonPlayer({ lesson, generated }: CadLessonPlayerProps) {
   const course = courseForLesson(lesson.id)
   const inProgress = engine.status === 'in_progress'
   const visibleHint = hint && hint.key === stepKey ? hint : null
-  const feedback = inProgress ? (engine.mistakeFeedback ?? engine.lastValidationFailure) : null
+  const visibleNudge = nudge && nudge.key === stepKey ? nudge.text : null
+  const feedback = inProgress ? (engine.mistakeFeedback ?? engine.lastValidationFailure ?? visibleNudge) : null
 
   const getContext = useCallback((): TutorContext => buildTutorContext(engineRef.current, cadAdapter), [])
 
@@ -109,7 +112,15 @@ export function CadLessonPlayer({ lesson, generated }: CadLessonPlayerProps) {
     })
   }
 
-  const handleAction = (action: CadAction) => setEngine((prev) => dispatchLessonAction(prev, cadAdapter, action))
+  const handleAction = (action: CadAction) => {
+    // Camera gestures are always allowed, so the engine stays silent when the
+    // learner orbits on a pan step. Say which gesture this step wants instead.
+    if (action.type === 'camera' && inProgress) {
+      const text = wrongGestureMessage(step, action.mode)
+      setNudge(text ? { key: stepKey, text } : null)
+    }
+    setEngine((prev) => dispatchLessonAction(prev, cadAdapter, action))
+  }
   const doReset = () => {
     setEngine((prev) => resetLessonEngine(prev, cadAdapter))
     setHint(null)
@@ -237,6 +248,7 @@ export function CadLessonPlayer({ lesson, generated }: CadLessonPlayerProps) {
         replayKey={engine.ghostDemoVersion}
         bubble={inProgress ? step.title : null}
         avoidTargetIds={inProgress ? (step.allowedTargets ?? []) : []}
+        actionLabel={inProgress ? gestureLabel(step) : null}
       />
 
       <TutorPanel

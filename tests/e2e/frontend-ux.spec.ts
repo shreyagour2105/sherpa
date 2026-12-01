@@ -89,3 +89,30 @@ test.describe('Sherpa frontend journeys', () => {
     await expect(page.getByRole('heading', { name: 'This page doesn’t exist' })).toBeVisible()
   })
 })
+
+test('orientation lesson: orbit, pan, zoom, reset view and planes all advance', async ({ page }) => {
+  await page.goto('/learn/cad-orientation')
+  const canvas = page.locator('canvas')
+  await canvas.waitFor()
+  const box = (await canvas.boundingBox())!
+  const cx = box.x + box.width / 2
+  const cy = box.y + box.height / 2
+  const heading = page.locator('section[aria-label=Narration] h2')
+  const drag = async (button: 'left' | 'right') => {
+    await page.mouse.move(cx, cy)
+    await page.mouse.down({ button })
+    await page.mouse.move(cx + 110, cy + 30, { steps: 10 })
+    await page.mouse.up({ button })
+  }
+  await drag('left')
+  await expect(heading).toHaveText('Pan the view')
+  await drag('right')
+  await expect(heading).toHaveText('Zoom in and out')
+  await page.mouse.move(cx, cy)
+  await page.mouse.wheel(0, -300)
+  await expect(heading).toHaveText('Reset the view')
+  await page.locator('[data-sherpa-target="cad.toolbar.reset-view"]').click()
+  await expect(heading).toHaveText('Meet the reference planes')
+  await page.locator('[data-sherpa-target="cad.tree.plane.top"]').click()
+  await expect(page.getByRole('region', { name: 'Lesson complete' })).toBeVisible()
+})
