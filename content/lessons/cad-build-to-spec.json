@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "id": "cad-build-to-spec",
+  "tool": "onshape-sim",
+  "title": "Build to a spec: a 120 × 80 × 25 mm base plate",
+  "description": "A short brief and less hand-holding. Read the spec, build the base plate yourself, then select it and check its size against the drawing.",
+  "difficulty": "beginner",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for this practice simulator as a capstone for the 3D CAD Fundamentals course; no third-party text or assets were copied."
+    }
+  ],
+  "steps": [
+    {
+      "id": "spec-profile",
+      "title": "Sketch the 120 × 80 mm footprint",
+      "target": "cad.toolbar.sketch",
+      "narration": "The brief: a base plate that sits flat on a bench, 120 mm long, 80 mm wide and 25 mm thick. Start with the footprint. Choose the plane yourself, draw the rectangle, dimension it to 120 by 80, and finish the sketch.",
+      "ghostAction": { "type": "point", "target": "cad.toolbar.sketch" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "profile.count", "value": 1 },
+          { "op": "equals", "field": "profile.plane", "value": "top" },
+          { "op": "inRange", "field": "profile.width", "min": 120, "max": 120 },
+          { "op": "inRange", "field": "profile.height", "min": 80, "max": 80 }
+        ]
+      },
+      "allowedTargets": [
+        "cad.tree.plane.top",
+        "cad.tree.plane.front",
+        "cad.tree.plane.right",
+        "cad.viewport.plane.top",
+        "cad.viewport.plane.front",
+        "cad.viewport.plane.right",
+        "cad.toolbar.rectangle",
+        "cad.viewport",
+        "cad.props.place-rectangle",
+        "cad.props.width",
+        "cad.props.height",
+        "cad.toolbar.finish-sketch",
+        "cad.toolbar.cancel-sketch",
+        "cad.tree.sketch.edit"
+      ],
+      "mistakes": [
+        {
+          "when": { "op": "oneOf", "field": "sketch.plane", "values": ["front", "right"] },
+          "feedback": "That plane is vertical, but the plate sits flat on a bench. Pick the Top plane — you can switch until you draw."
+        },
+        {
+          "when": {
+            "op": "all",
+            "conditions": [
+              { "op": "equals", "field": "profile.count", "value": 1 },
+              {
+                "op": "not",
+                "condition": {
+                  "op": "all",
+                  "conditions": [
+                    { "op": "inRange", "field": "profile.width", "min": 120, "max": 120 },
+                    { "op": "inRange", "field": "profile.height", "min": 80, "max": 80 }
+                  ]
+                }
+              }
+            ]
+          },
+          "feedback": "The footprint isn't 120 × 80 mm. Click Edit next to Sketch 1 and fix the dimensions before you extrude."
+        }
+      ],
+      "hint": "Flat part, so Top plane. Then Rectangle, drag or Place rectangle, Width 120, Height 80, Finish sketch.",
+      "commonMistake": "Mixing up the thickness with the footprint. The sketch holds the 120 × 80 outline; the 25 mm comes from the extrude.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "spec-thickness",
+      "title": "Give it the 25 mm thickness",
+      "target": "cad.toolbar.extrude",
+      "narration": "Now the third dimension from the brief. Extrude the footprint to the right thickness.",
+      "ghostAction": { "type": "point", "target": "cad.toolbar.extrude" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "solid.count", "value": 1 },
+          { "op": "inRange", "field": "solid.depth", "min": 25, "max": 25 }
+        ]
+      },
+      "allowedTargets": [
+        "cad.viewport.profile",
+        "cad.tree.sketch",
+        "cad.props.extrude-profile",
+        "cad.props.depth",
+        "cad.props.extrude-confirm",
+        "cad.props.extrude-cancel"
+      ],
+      "mistakes": [
+        {
+          "when": {
+            "op": "all",
+            "conditions": [
+              { "op": "equals", "field": "extrude.active", "value": true },
+              { "op": "actionPerformed", "action": "set_extrude_depth" },
+              { "op": "not", "condition": { "op": "inRange", "field": "extrude.depth", "min": 25, "max": 25 } }
+            ]
+          },
+          "feedback": "Check the brief: the plate is 25 mm thick. Set Depth to 25 before confirming."
+        },
+        {
+          "when": {
+            "op": "all",
+            "conditions": [
+              { "op": "equals", "field": "solid.count", "value": 1 },
+              { "op": "not", "condition": { "op": "inRange", "field": "solid.depth", "min": 25, "max": 25 } }
+            ]
+          },
+          "feedback": "That thickness doesn't match the brief. Use Restart step and extrude 25 mm."
+        }
+      ],
+      "hint": "Extrude → select the profile → Depth 25 → Enter → Confirm.",
+      "commonMistake": "Confirming with the default depth instead of the one in the brief.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "inspect-part",
+      "title": "Select the part and check it",
+      "target": "cad.tree.extrude",
+      "narration": "Engineers check their work against the drawing. Click Extrude 1 in the feature tree, or click the solid in the viewport, and compare the size in Properties with the brief.",
+      "ghostAction": { "type": "click", "target": "cad.tree.extrude" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "selection.kind", "value": "solid" },
+          { "op": "inRange", "field": "solid.width", "min": 120, "max": 120 },
+          { "op": "inRange", "field": "solid.height", "min": 80, "max": 80 },
+          { "op": "inRange", "field": "solid.depth", "min": 25, "max": 25 }
+        ]
+      },
+      "allowedTargets": ["cad.viewport.solid", "cad.tree.sketch"],
+      "hint": "Click “Extrude 1” in the feature tree on the left. Properties should read 120 × 80 × 25 mm.",
+      "commonMistake": "Skipping the check. Selecting the part takes a second and catches mistakes before they reach the workshop.",
+      "emotion": "celebrating"
+    }
+  ]
+}
