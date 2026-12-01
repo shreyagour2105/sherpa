@@ -1,7 +1,11 @@
+import type { DeAction } from '@sherpa/shared'
 import { Link, useParams } from 'react-router-dom'
 import { SiteFooter, SiteHeader } from '../components/SiteHeader'
 import { findLesson } from '../features/lessons/lessonRegistry'
 import { CadLessonPlayer } from '../features/workspace/CadLessonPlayer'
+import { LessonPlayer } from '../features/workspace/LessonPlayer'
+import { deAdapter, type DeState } from '../simulators/digital-electronics/deAdapter'
+import { DigitalElectronicsSimulator } from '../simulators/digital-electronics/DigitalElectronicsSimulator'
 
 function NotPlayable({ title, body }: { title: string; body: string }) {
   return (
@@ -36,15 +40,42 @@ export function LearnPage() {
       />
     )
   }
-  if (found.lesson.tool !== 'onshape-sim') {
-    return <NotPlayable title={found.lesson.title} body="This lesson needs a simulator that isn’t ready yet, so it can’t be played." />
+  if (found.lesson.tool === 'onshape-sim') {
+    // key: a fresh engine per lesson
+    return (
+      <CadLessonPlayer
+        key={found.lesson.id}
+        lesson={found.lesson}
+        generated={found.kind === 'generated' ? { source: found.source, model: found.model } : undefined}
+      />
+    )
   }
-  // key: a fresh engine per lesson
-  return (
-    <CadLessonPlayer
-      key={found.lesson.id}
-      lesson={found.lesson}
-      generated={found.kind === 'generated' ? { source: found.source, model: found.model } : undefined}
-    />
-  )
+
+  if (found.lesson.tool === 'digital-electronics-sim') {
+    return (
+      <LessonPlayer<DeState, DeAction>
+        key={found.lesson.id}
+        lesson={found.lesson}
+        adapter={deAdapter}
+        generated={found.kind === 'generated' ? { source: found.source, model: found.model } : undefined}
+        renderSimulator={({ state, onAction, onResetAll, highlightedTarget }) => (
+          <DigitalElectronicsSimulator
+            state={state}
+            onAction={onAction}
+            onResetAll={onResetAll}
+            highlightedTarget={highlightedTarget}
+          />
+        )}
+        getCompletionSummary={(lesson, state) =>
+          state.mode === 'half-adder'
+            ? `Lesson complete — Half-Adder verified (${state.testedCombinations.length}/4 combinations tested).`
+            : `Lesson complete — ${lesson.title} (${state.gateType} gate).`
+        }
+        completionNote="Keep experimenting with the switches above, or return to the Digital Electronics course page for the 15-question quiz."
+        resetDialogBody="Your circuit state and progress in this lesson will be cleared and you’ll start again from step 1."
+      />
+    )
+  }
+
+  return <NotPlayable title={found.lesson.title} body="This lesson needs a simulator that isn’t ready yet, so it can’t be played." />
 }

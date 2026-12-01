@@ -3,9 +3,10 @@ import { REVIEWED_LESSON_IDS } from '../lessons/lessonRegistry'
 import { COURSES } from './courses'
 
 describe('course registry', () => {
-  it('has the 12 courses from the brief, with unique ids', () => {
+  it('has the 13 courses including Digital Electronics, with unique ids', () => {
     expect(COURSES.map((c) => c.title)).toEqual([
       '3D CAD Fundamentals',
+      'Digital Electronics',
       'GitHub Essentials',
       'Git Fundamentals',
       'MATLAB and GNU Octave',
@@ -18,12 +19,12 @@ describe('course registry', () => {
       'Cybersecurity Fundamentals',
       'Blender',
     ])
-    expect(new Set(COURSES.map((c) => c.id)).size).toBe(12)
+    expect(new Set(COURSES.map((c) => c.id)).size).toBe(13)
   })
 
-  it('marks only CAD interactive, backed by reviewed lessons', () => {
+  it('marks CAD and Digital Electronics interactive, backed by reviewed lessons', () => {
     const available = COURSES.filter((c) => c.status === 'available')
-    expect(available.map((c) => c.id)).toEqual(['cad-fundamentals'])
+    expect(available.map((c) => c.id)).toEqual(['cad-fundamentals', 'digital-electronics'])
     expect(available[0].lessonIds).toEqual([
       'cad-orientation',
       'cad-sketch-extrude',
@@ -31,7 +32,16 @@ describe('course registry', () => {
       'cad-edit-sketch',
       'cad-build-to-spec',
     ])
-    for (const id of available[0].lessonIds) expect(REVIEWED_LESSON_IDS).toContain(id)
+    expect(available[1].lessonIds).toEqual([
+      'de-and-gate',
+      'de-or-not-gates',
+      'de-nand-nor-xor',
+      'de-truth-tables',
+      'de-half-adder',
+    ])
+    for (const c of available) {
+      for (const id of c.lessonIds) expect(REVIEWED_LESSON_IDS).toContain(id)
+    }
   })
 
   it('keeps GitHub in development and everything else upcoming, with no playable lessons', () => {

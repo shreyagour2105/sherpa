@@ -1,11 +1,13 @@
 import type { SimulatorCapabilities } from './capabilities'
 import { validateLessonCompatibility, type CompatibilityIssue } from './capabilities'
 import { LessonSchema, type Lesson, type SimulatorId } from './lesson'
+import { DIGITAL_ELECTRONICS_CAPABILITIES } from './simulators/digital-electronics-sim'
 import { CAD_CAPABILITIES } from './simulators/onshape-sim'
 
 /** Capability registry. GitHub and Git simulators register here once implemented. */
 export const SIMULATOR_REGISTRY: Partial<Record<SimulatorId, SimulatorCapabilities>> = {
   'onshape-sim': CAD_CAPABILITIES,
+  'digital-electronics-sim': DIGITAL_ELECTRONICS_CAPABILITIES,
 }
 
 export type LessonCheckResult =

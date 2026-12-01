@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { PredicateSchema } from './predicates'
 
-export const SIMULATOR_IDS = ['onshape-sim', 'github-sim', 'git-sim'] as const
+export const SIMULATOR_IDS = ['onshape-sim', 'github-sim', 'git-sim', 'digital-electronics-sim'] as const
 export const SimulatorIdSchema = z.enum(SIMULATOR_IDS)
 export type SimulatorId = z.infer<typeof SimulatorIdSchema>
 

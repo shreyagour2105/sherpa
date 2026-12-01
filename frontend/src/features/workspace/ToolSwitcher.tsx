@@ -4,6 +4,7 @@ import { COURSES, STATUS_LABEL } from '../catalogue/courses'
 
 const TOOLS: { simulator: SimulatorId; label: string }[] = [
   { simulator: 'onshape-sim', label: '3D CAD' },
+  { simulator: 'digital-electronics-sim', label: 'Digital Electronics' },
   { simulator: 'github-sim', label: 'GitHub' },
   { simulator: 'git-sim', label: 'Git' },
 ]

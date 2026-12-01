@@ -11,6 +11,12 @@ export function suggestedQuestions(ctx: TutorContext): string[] {
     if (/sketch|plane/.test(step)) out.push('Why does a part start as a flat sketch?')
     if (/extrude/.test(step)) out.push('What is the difference between extrude and fillet?')
     if (/orbit|pan|zoom|view|camera/.test(step)) out.push('How do I get back to the default view?')
+  } else if (ctx.simulator === 'digital-electronics-sim') {
+    const step = `${ctx.stepId} ${ctx.stepTitle}`.toLowerCase()
+    if (/half-adder|carry|sum/.test(step)) out.push('How does a Half-Adder compute Sum and Carry?')
+    if (/truth-table|table/.test(step)) out.push('How many rows does a truth table have?')
+    if (/nand|nor|xor/.test(step)) out.push('What is the difference between OR and XOR?')
+    if (/and|or|not/.test(step)) out.push('When does an AND gate output 1?')
   } else if (ctx.simulator === 'github-sim' || ctx.simulator === 'git-sim') {
     out.push('Why should I create a Git branch?')
   }

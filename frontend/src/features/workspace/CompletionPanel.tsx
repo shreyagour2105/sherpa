@@ -5,12 +5,20 @@ import { Ecto } from '../ecto/Ecto'
 interface CompletionPanelProps {
   lesson: Lesson
   summary: string
+  note?: string
   nextLesson: { id: string; title: string } | null
   courseHref: string | null
   onPracticeAgain: () => void
 }
 
-export function CompletionPanel({ lesson, summary, nextLesson, courseHref, onPracticeAgain }: CompletionPanelProps) {
+export function CompletionPanel({
+  lesson,
+  summary,
+  note = 'Orbit the viewport to inspect your work. Your progress is saved in this browser.',
+  nextLesson,
+  courseHref,
+  onPracticeAgain,
+}: CompletionPanelProps) {
   return (
     <section aria-label="Lesson complete" className="flex items-center gap-4 border-t border-[#252923]/10 bg-white py-4 pl-4 pr-4 md:pr-44">
       <Ecto size={56} mood="success" />
@@ -19,7 +27,7 @@ export function CompletionPanel({ lesson, summary, nextLesson, courseHref, onPra
           {lesson.steps.length} of {lesson.steps.length} steps · done
         </p>
         <p className="mt-0.5 font-serif text-xl text-[#252923]">{summary}</p>
-        <p className="mt-1 text-xs text-[#252923]/70">Orbit the viewport to inspect your work. Your progress is saved in this browser.</p>
+        <p className="mt-1 text-xs text-[#252923]/70">{note}</p>
       </div>
       <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
         <button
