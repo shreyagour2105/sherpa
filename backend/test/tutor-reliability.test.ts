@@ -52,7 +52,9 @@ describe('POST /api/tutor/ask — live answers', () => {
     const llm = new FakeLlm().queue('{"answer":"2 + 3 = 5."}')
     const { app } = await makeApp({ llm })
     const res = await request(app).post('/api/tutor/ask').send(ask('What is 2+3?'))
-    expect(TutorAnswerSchema.parse(res.body)).toEqual({ answer: '2 + 3 = 5.', source: 'live' })
+    const parsed = TutorAnswerSchema.parse(res.body)
+    expect(parsed).toMatchObject({ answer: '2 + 3 = 5.', source: 'live' })
+    expect(parsed.notice).toBeUndefined()
     expect(llm.calls[0]!.system).toContain('what is 2+3?')
   })
 

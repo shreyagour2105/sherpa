@@ -18,6 +18,7 @@ import type { LlmClient, LlmRequest, LlmResult } from './llm'
 const BASE = 'https://generativelanguage.googleapis.com/v1beta'
 /** Don't start an attempt with less time than this left: it would only time out. */
 const MIN_ATTEMPT_MS = 1500
+const MAX_RESPONSE_BYTES = 256 * 1024
 
 export interface GeminiOptions {
   apiKey: string
@@ -36,6 +37,7 @@ export interface GeminiOptions {
   now?: () => number
   sleep?: (ms: number, signal?: AbortSignal) => Promise<void>
   random?: () => number
+  retryDelaysMs?: readonly number[]
 }
 
 export const normalizeModel = (m: string) => m.trim().replace(/^models\//, '')
@@ -79,7 +81,10 @@ export class GeminiLlm implements LlmClient {
     this.fetchImpl = options.fetchImpl ?? fetch
     this.sleep = options.sleep ?? defaultSleep
     this.now = options.now ?? Date.now
-    this.maxAttempts = Math.max(1, Math.min(options.maxAttempts ?? 3, 5))
+    this.maxAttempts = Math.max(
+      1,
+      Math.min(options.maxAttempts ?? (options.retryDelaysMs ? 1 + options.retryDelaysMs.length : 3), 5),
+    )
     for (const m of [this.primary, this.secondary].filter(Boolean) as string[]) {
       this.breakers.set(m, new CircuitBreaker({ threshold: options.breakerThreshold, openMs: options.breakerOpenMs, now: this.now }))
     }
@@ -138,7 +143,8 @@ export class GeminiLlm implements LlmClient {
         if (!err.retryable && cat !== 'model_unavailable') throw err
 
         const hasNext = modelIdx + 1 < models.length
-        const wait = err.ai?.retryAfterMs ?? backoffMs(attempt, 400, 4000, this.o.random)
+        const delayFallback = this.o.retryDelaysMs?.[attempt - 1]
+        const wait = err.ai?.retryAfterMs ?? delayFallback ?? backoffMs(attempt, 400, 4000, this.o.random)
         const canRetrySame = cat !== 'model_unavailable' && (triesPerModel.get(model) ?? 0) < 2 && wait + minAttempt <= budget.remaining()
         // A model-level outage or quota (429) is best answered by the other model, without waiting.
         const preferNext = hasNext && (cat === 'model_unavailable' || cat === 'rate_limited' || !canRetrySame)
@@ -183,9 +189,18 @@ export class GeminiLlm implements LlmClient {
         this.o.log?.warn({ provider: 'gemini', model, httpStatus, latencyMs, attempt }, 'gemini HTTP error')
         throw geminiHttpError(res.status, parseRetryAfter(res.headers.get('retry-after'), this.now()))
       }
-      const json = (await res.json()) as {
+      const rawText = await res.text()
+      if (rawText.length > MAX_RESPONSE_BYTES) {
+        throw fail('The AI service returned an oversized response.', { category: 'invalid_output', httpStatus }, false)
+      }
+      let json: {
         candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[]
         promptFeedback?: { blockReason?: string }
+      }
+      try {
+        json = JSON.parse(rawText) as typeof json
+      } catch {
+        throw fail('The AI service returned malformed JSON.', { category: 'invalid_output', httpStatus }, true)
       }
       if (json.promptFeedback?.blockReason) {
         this.o.log?.warn({ provider: 'gemini', model, httpStatus, latencyMs, attempt, blockReason: json.promptFeedback.blockReason }, 'gemini blocked request')
@@ -197,8 +212,9 @@ export class GeminiLlm implements LlmClient {
       }
       const finishReason = c?.finishReason === 'MAX_TOKENS' ? 'max_tokens' : c?.finishReason
       const text = (c?.content?.parts ?? []).map((p) => p.text ?? '').join('')
-      this.o.log?.info({ provider: 'gemini', model, httpStatus, latencyMs, finishReason: finishReason ?? 'unknown', attempt }, 'gemini inference ok')
-      return { text, stopReason: finishReason, latencyMs, model }
+      const isFallback = model !== this.primary
+      this.o.log?.info({ provider: 'gemini', model, httpStatus, latencyMs, finishReason: finishReason ?? 'unknown', attempt, isFallback }, 'gemini inference ok')
+      return { text, stopReason: finishReason, latencyMs, model, provider: 'gemini', isFallbackProvider: isFallback }
     } catch (e) {
       if (e instanceof AppError) throw e
       const latencyMs = this.now() - started

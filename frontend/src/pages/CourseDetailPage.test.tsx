@@ -25,8 +25,9 @@ describe('CourseDetailPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Expand all' }))
     const opens = screen.getAllByRole('link', { name: /^Open lesson: / })
     expect(opens.filter((a) => a.getAttribute('href')?.startsWith('/learn/'))).toHaveLength(7)
-    expect(screen.getByRole('link', { name: 'Start: Challenge lab: build a base plate to spec' })).toHaveAttribute('href', '/lab/cad-build-to-spec')
-    expect(screen.getByRole('link', { name: 'Start: Final project: mounting bracket' })).toHaveAttribute('href', '/lab/cad-mounting-bracket')
+    expect(screen.getByText('Challenge lab: build a base plate to spec')).toBeInTheDocument()
+    expect(screen.getByText('Final project: mounting bracket')).toBeInTheDocument()
+    expect(screen.getAllByText('Locked · 7 lessons left')).toHaveLength(2)
     expect(screen.getByRole('link', { name: 'Take assessment: 3D CAD Fundamentals assessment' })).toHaveAttribute('href', '/courses/cad-fundamentals#assessment')
     expect(screen.getByRole('heading', { level: 2, name: 'Assessment' })).toBeInTheDocument()
   })
@@ -35,7 +36,8 @@ describe('CourseDetailPage', () => {
     at('/courses/digital-electronics')
     await userEvent.click(screen.getByRole('button', { name: 'Expand all' }))
     expect(screen.getByRole('link', { name: 'Start: Boolean algebra calculator' })).toHaveAttribute('href', '/practice/digital-electronics#boolean-calculator')
-    expect(screen.getByRole('link', { name: 'Start: Challenge lab: design a circuit from a truth table' })).toHaveAttribute('href', '/practice/digital-electronics#circuit-design')
+    expect(screen.getByText('Challenge lab: design a circuit from a truth table')).toBeInTheDocument()
+    expect(screen.getAllByText('Locked · 5 lessons left')).toHaveLength(2)
   })
 
   it('shows an upcoming course as a syllabus preview with no lesson links', () => {

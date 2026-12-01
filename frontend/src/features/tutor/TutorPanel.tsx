@@ -1,4 +1,4 @@
-import type { TutorContext } from '@sherpa/shared'
+import type { TutorAnswerOrigin, TutorContext } from '@sherpa/shared'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Ecto } from '../ecto/Ecto'
@@ -11,6 +11,8 @@ const PHASE_LABEL: Record<TutorPhase, string> = {
   recording: 'Listening… press Stop when you’re done',
   transcribing: 'Transcribing your question…',
   thinking: 'Ecto is thinking…',
+  generating_speech: 'Generating speech…',
+  buffering: 'Buffering audio…',
   speaking: 'Ecto is answering aloud',
   error: '',
 }
@@ -49,26 +51,48 @@ function Notice({ m, onRetry, disabled }: { m: TutorMessage; onRetry: () => void
   )
 }
 
-function SourceTag({ source }: { source: 'live' | 'fallback' }) {
-  return source === 'live' ? (
-    <span className="text-[10px] text-[var(--ink)]/75">Live AI answer</span>
-  ) : (
-    <span className="rounded bg-[var(--paper)] px-1 text-[10px] font-medium text-[var(--warn-ink)]">Offline reviewed answer</span>
-  )
+function SourceTag({ source, origin }: { source: 'live' | 'fallback'; origin?: TutorAnswerOrigin }) {
+  if (source === 'live') {
+    const label =
+      origin === 'live_gemini'
+        ? 'Live Gemini answer'
+        : origin === 'live_bedrock'
+          ? 'Live Bedrock answer'
+          : origin === 'fallback_provider'
+            ? 'Fallback AI provider'
+            : 'Live AI answer'
+    return <span className="text-[10px] text-[var(--ink)]/75">{label}</span>
+  }
+  const label = origin === 'unavailable_fallback' ? 'AI unavailable — offline notice' : 'Offline reviewed answer'
+  return <span className="rounded bg-[var(--paper)] px-1 text-[10px] font-medium text-[var(--warn-ink)]">{label}</span>
 }
 
 export function TutorPanel({ getContext, context, onRecordingStart, onSessionIdle, onPhaseChange }: TutorPanelProps) {
   const [open, setOpen] = useState(false)
   const [speakAnswers, setSpeakAnswers] = useState(true)
   const [detailed, setDetailed] = useState(false)
+  const [reviewTranscript, setReviewTranscript] = useState(false)
   const [draft, setDraft] = useState('')
   const reduceMotion = useReducedMotion()
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const listRef = useRef<HTMLOListElement>(null)
+  const pressStartRef = useRef<number | null>(null)
   const panelId = useId()
-  const tutor = useTutor({ getContext, speakAnswers, detailed, onRecordingStart, onSessionIdle })
+  const tutor = useTutor({
+    getContext,
+    speakAnswers,
+    detailed,
+    reviewTranscript,
+    onTranscriptReady: (text) => {
+      setDraft(text)
+      inputRef.current?.focus()
+    },
+    lessonId: context.lessonId,
+    onRecordingStart,
+    onSessionIdle,
+  })
   const conn = tutor.connection === 'unknown' ? null : CONNECTION[tutor.connection]
-  const busy = tutor.phase === 'transcribing' || tutor.phase === 'thinking'
+  const busy = tutor.phase === 'transcribing' || tutor.phase === 'thinking' || tutor.phase === 'generating_speech' || tutor.phase === 'buffering'
   const canVoice = voiceInputSupported()
 
   useEffect(() => {
@@ -173,10 +197,10 @@ export function TutorPanel({ getContext, context, onRecordingStart, onSessionIdl
                     {m.role === 'ecto' && (
                       <>
                         <div className="mt-1 flex flex-wrap items-center gap-2">
-                          {m.source && <SourceTag source={m.source} />}
+                          {m.source && <SourceTag source={m.source} origin={m.origin} />}
                           {m.audioUnavailable && (
                             <span className="flex flex-wrap items-center gap-2 text-[10px] text-[var(--ink)]/80">
-                              Spoken answer unavailable —
+                              {m.audioNotice ?? 'Spoken answer unavailable'} —
                               <button type="button" onClick={() => void tutor.retryVoice(m.id)} className="cursor-pointer font-semibold text-[var(--accent-strong)] hover:underline">
                                 Retry voice
                               </button>
@@ -197,7 +221,7 @@ export function TutorPanel({ getContext, context, onRecordingStart, onSessionIdl
             </ol>
 
             <div className="border-t border-[var(--ink)]/10 px-3 py-2">
-              <p role="status" className="min-h-4 text-[11px] text-[var(--accent-strong)]">
+              <p role="status" aria-label="Tutor status" className="min-h-4 text-[11px] text-[var(--accent-strong)]">
                 {PHASE_LABEL[tutor.phase]}
               </p>
               {tutor.error && (
@@ -241,7 +265,7 @@ export function TutorPanel({ getContext, context, onRecordingStart, onSessionIdl
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) submit(e)
                   }}
-                  placeholder="Type a question…"
+                  placeholder={tutor.pendingTranscript ? 'Edit your transcription…' : 'Type a question…'}
                   className="max-h-24 min-h-9 flex-1 resize-none rounded-md border border-[var(--ink)]/20 px-2.5 py-2 text-sm outline-none focus-visible:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]/30"
                 />
                 {tutor.phase === 'recording' ? (
@@ -255,9 +279,19 @@ export function TutorPanel({ getContext, context, onRecordingStart, onSessionIdl
                 ) : (
                   <button
                     type="button"
+                    onPointerDown={() => {
+                      pressStartRef.current = Date.now()
+                    }}
+                    onPointerUp={() => {
+                      const started = pressStartRef.current
+                      pressStartRef.current = null
+                      if (started && Date.now() - started > 350 && tutor.phase === 'recording') {
+                        tutor.stopRecording()
+                      }
+                    }}
                     onClick={() => void tutor.startRecording()}
                     disabled={busy || !canVoice}
-                    title={canVoice ? 'Ask with your voice' : 'Voice input is not supported in this browser'}
+                    title={canVoice ? 'Click to record or hold for push-to-talk' : 'Voice input is not supported in this browser'}
                     className="h-9 cursor-pointer rounded-md border border-[var(--ink)]/20 px-2.5 text-xs font-medium hover:bg-[var(--paper)] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <span aria-hidden="true">🎙</span> Voice
@@ -272,7 +306,7 @@ export function TutorPanel({ getContext, context, onRecordingStart, onSessionIdl
                 </button>
               </form>
 
-              <div className="mt-2 flex items-center gap-3 text-[11px]">
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
                 <button
                   type="button"
                   onClick={() => void tutor.replayAnswer()}
@@ -284,13 +318,51 @@ export function TutorPanel({ getContext, context, onRecordingStart, onSessionIdl
                 <button
                   type="button"
                   onClick={tutor.stopAudio}
-                  disabled={tutor.phase !== 'speaking'}
+                  disabled={tutor.phase !== 'speaking' && tutor.phase !== 'generating_speech' && tutor.phase !== 'buffering'}
                   className="cursor-pointer text-[var(--accent-strong)] underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:text-[var(--ink)]/40 disabled:no-underline"
                 >
                   Stop audio
                 </button>
+                <label className="flex cursor-pointer items-center gap-1 text-[var(--ink)]/75">
+                  <input
+                    type="checkbox"
+                    checked={reviewTranscript}
+                    onChange={(e) => setReviewTranscript(e.target.checked)}
+                    className="accent-[var(--accent)]"
+                  />
+                  Edit voice
+                </label>
+                {speakAnswers && (
+                  <div className="ml-auto flex items-center gap-1.5 text-[var(--ink)]/75">
+                    <label className="sr-only" htmlFor={`${panelId}-vol`}>
+                      Volume
+                    </label>
+                    <input
+                      id={`${panelId}-vol`}
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={0.1}
+                      value={tutor.volume}
+                      onChange={(e) => tutor.setVolume(Number(e.target.value))}
+                      aria-label="Voice volume"
+                      className="w-12 accent-[var(--accent)]"
+                    />
+                    <select
+                      aria-label="Playback speed"
+                      value={tutor.playbackRate}
+                      onChange={(e) => tutor.setPlaybackRate(Number(e.target.value))}
+                      className="rounded border border-[var(--ink)]/15 bg-[var(--surface)] px-1 py-0.5 text-[10px]"
+                    >
+                      <option value={0.85}>0.85x</option>
+                      <option value={1}>1x</option>
+                      <option value={1.25}>1.25x</option>
+                      <option value={1.5}>1.5x</option>
+                    </select>
+                  </div>
+                )}
                 {(busy || tutor.phase === 'recording') && (
-                  <button type="button" onClick={tutor.cancel} className="ml-auto cursor-pointer text-[var(--ink)]/70 hover:underline">
+                  <button type="button" onClick={tutor.cancel} className="cursor-pointer text-[var(--ink)]/70 hover:underline">
                     Cancel
                   </button>
                 )}

@@ -19,6 +19,7 @@ import { ElevenLabsClient } from './services/elevenlabs'
 import { GithubReader } from './services/github'
 import { GeminiLlm } from './services/gemini'
 import { BedrockLlm, type LlmClient } from './services/llm'
+import { CircuitBreaker, ConcurrencyLimiter, HourlyBudget, ResilientProviderChain, type ProviderEntry } from './services/resilience'
 import { AppError, sendAppError, sendError } from './validation/http'
 
 /** Lesson generation runs up to two model attempts, so it gets a longer deadline than other routes. */
@@ -34,36 +35,52 @@ function workspaceName(): string {
 export async function buildDeps(config: ServerConfig): Promise<Deps> {
   const log = createLogger(config.logLevel)
   const content = await loadContent(config.contentDir)
-  const { bedrock: b, elevenlabs: e, gemini: g } = config
-  // Bedrock is the production AI service. Gemini is used ONLY when LLM_PROVIDER=gemini is set explicitly.
+  const { bedrock: b, elevenlabs: e, gemini: g, budget: bg } = config
   const ai = new AiDiagnostics()
   const usage = new UsageGuard({ perMinute: config.ai.perMinute, perDay: config.ai.perDay })
-  let llm: LlmClient | undefined
-  if (config.llmProvider === 'gemini') {
-    ai.provider = 'gemini'
-    if (g.configured) {
-      llm = new GeminiLlm({
-        apiKey: g.apiKey!,
-        model: g.model,
-        fallbackModel: g.fallbackModel,
-        timeoutMs: config.ai.perCallTimeoutMs,
-        maxAttempts: config.ai.maxAttempts,
-        breakerThreshold: config.ai.breakerThreshold,
-        breakerOpenMs: config.ai.breakerOpenMs,
-        usage,
-        diagnostics: ai,
-        log,
+  const entries: ProviderEntry[] = []
+  const seen = new Set<'gemini' | 'bedrock'>()
+  for (const name of config.providerOrder) {
+    if (seen.has(name)) continue
+    seen.add(name)
+    if (name === 'gemini' && g.configured) {
+      if (ai.provider === 'none') ai.provider = 'gemini'
+      entries.push({
+        name: 'gemini',
+        client: new GeminiLlm({
+          apiKey: g.apiKey!,
+          model: g.model,
+          fallbackModel: g.fallbackModel,
+          timeoutMs: config.ai.perCallTimeoutMs,
+          maxAttempts: config.ai.maxAttempts,
+          breakerThreshold: config.ai.breakerThreshold,
+          breakerOpenMs: config.ai.breakerOpenMs,
+          usage,
+          diagnostics: ai,
+          log,
+        }),
+        breaker: new CircuitBreaker({ failureThreshold: config.ai.breakerThreshold, cooldownMs: config.ai.breakerOpenMs }),
+        limiter: new ConcurrencyLimiter(bg.maxConcurrentLlm),
+      })
+    } else if (name === 'bedrock' && config.integrations.bedrock) {
+      if (ai.provider === 'none') ai.provider = 'bedrock'
+      entries.push({
+        name: 'bedrock',
+        client: new BedrockLlm(b.region!, b.modelId!, Math.min(b.timeoutMs, config.ai.perCallTimeoutMs), { usage, diagnostics: ai }),
+        breaker: new CircuitBreaker({ failureThreshold: config.ai.breakerThreshold, cooldownMs: config.ai.breakerOpenMs }),
+        limiter: new ConcurrencyLimiter(bg.maxConcurrentLlm),
       })
     }
-  } else if (config.integrations.bedrock) {
-    llm = new BedrockLlm(b.region!, b.modelId!, Math.min(b.timeoutMs, config.ai.perCallTimeoutMs), { usage, diagnostics: ai })
   }
+  const llm: LlmClient | undefined = entries.length > 0 ? new ResilientProviderChain(entries) : undefined
+  const budget = new HourlyBudget({ maxRequestsPerHour: bg.maxRequestsPerHour, maxTokensPerHour: bg.maxTokensPerHour })
   return {
     config,
     log,
     content,
     runtimeAudio: new AudioCache(path.join(tmpdir(), 'sherpa-tts-cache')),
     llm,
+    budget,
     voice: config.integrations.elevenlabs
       ? new ElevenLabsClient({ apiKey: e.apiKey!, voiceId: e.voiceId!, ttsModel: e.ttsModel, sttModel: e.sttModel, timeoutMs: e.timeoutMs })
       : undefined,
@@ -74,10 +91,10 @@ export async function buildDeps(config: ServerConfig): Promise<Deps> {
   }
 }
 
-function limiter(perMinute: number) {
+function limiter(perWindow: number, windowMs = 60_000) {
   return rateLimit({
-    windowMs: 60_000,
-    limit: perMinute,
+    windowMs,
+    limit: perWindow,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     handler: (_req, res) => sendError(res, 'RATE_LIMITED', 'Too many requests. Please wait a moment and try again.'),
@@ -117,8 +134,8 @@ export function createApp(d: Deps) {
   app.use('/audio', express.static(path.join(d.content.dir, 'audio'), { maxAge: '1h', index: false, dotfiles: 'ignore' }))
 
   app.use('/api', limiter(60))
-  app.use([API_ROUTES.generateLesson.path, '/api/tutor', API_ROUTES.githubTour.path], limiter(20))
-  app.use('/api/voice', limiter(30))
+  app.use([API_ROUTES.generateLesson.path, '/api/tutor', API_ROUTES.githubTour.path], limiter(20), limiter(120, 60 * 60_000))
+  app.use('/api/voice', limiter(30), limiter(120, 60 * 60_000))
   app.use(express.json({ limit: API_LIMITS.jsonBodyBytes }))
   const normal = requestDeadline(API_LIMITS.requestTimeoutMs)
   const long = requestDeadline(GENERATE_DEADLINE_MS)

@@ -1,19 +1,29 @@
-import type { AiNotice, ResponseSource, TutorContext, TutorTurn } from '@sherpa/shared'
+import { normalizeForSpeech, type AiNotice, type ResponseSource, type TutorAnswerOrigin, type TutorContext, type TutorTurn } from '@sherpa/shared'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiClientError, askTutor, synthesizeSpeech, transcribe } from '../../services/api'
 import { liveVoiceConfigured, serverHealth } from '../../services/health'
 import { useAudioPlayer } from '../ecto/useAudioPlayer'
 
-export type TutorPhase = 'idle' | 'recording' | 'transcribing' | 'thinking' | 'speaking' | 'error'
+export type TutorPhase =
+  | 'idle'
+  | 'recording'
+  | 'transcribing'
+  | 'thinking'
+  | 'generating_speech'
+  | 'buffering'
+  | 'speaking'
+  | 'error'
 
 export interface TutorMessage {
   id: number
   role: 'learner' | 'ecto'
   text: string
   source?: ResponseSource
+  origin?: TutorAnswerOrigin
   viaVoice?: boolean
   /** Set on Ecto messages whose spoken version failed. */
   audioUnavailable?: boolean
+  audioNotice?: string
   /** Why live AI wasn't used, for fallback answers. */
   notice?: AiNotice
   /** The question this Ecto message answers, so a fallback can be retried live. */
@@ -66,6 +76,11 @@ interface UseTutorOptions {
   speakAnswers: boolean
   /** Ask for longer technical explanations instead of short spoken ones. */
   detailed?: boolean
+  /** When true, voice transcripts are passed to onTranscriptReady for editing before sending. */
+  reviewTranscript?: boolean
+  onTranscriptReady?: (transcript: string) => void
+  /** Current lesson ID so switching lessons stops playback cleanly. */
+  lessonId?: string
   onRecordingStart?: () => void
   onSessionIdle?: () => void
 }
@@ -82,25 +97,43 @@ export function browserSpeechAvailable(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined'
 }
 
-export function useTutor({ getContext, speakAnswers, detailed = false, onRecordingStart, onSessionIdle }: UseTutorOptions) {
+export function useTutor({
+  getContext,
+  speakAnswers,
+  detailed = false,
+  reviewTranscript = false,
+  onTranscriptReady,
+  lessonId,
+  onRecordingStart,
+  onSessionIdle,
+}: UseTutorOptions) {
   const player = useAudioPlayer()
   const [phase, setPhase] = useState<TutorPhase>('idle')
   const [messages, setMessages] = useState<TutorMessage[]>([])
   const [error, setError] = useState<TutorError | null>(null)
   const [connection, setConnection] = useState<AiConnection>('unknown')
   const [voiceAvailable, setVoiceAvailable] = useState(true)
-  const messagesRef = useRef<TutorMessage[]>([])
+  const [pendingTranscript, setPendingTranscript] = useState<string | null>(null)
   const nextId = useRef(1)
   const abortRef = useRef<AbortController | null>(null)
   const recorderRef = useRef<MediaRecorder | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const stopTimerRef = useRef<number | null>(null)
   const lastAnswerRef = useRef<string | null>(null)
+  const messagesRef = useRef<TutorMessage[]>([])
+  const phaseRef = useRef<TutorPhase>('idle')
+  const ttsCacheRef = useRef<Map<string, Blob>>(new Map())
   const askRef = useRef<(q: string, viaVoice?: boolean, isRetry?: boolean) => Promise<void>>(async () => undefined)
+  const onTranscriptReadyRef = useRef(onTranscriptReady)
+  const prevLessonIdRef = useRef<string | undefined>(lessonId)
 
   useEffect(() => {
     messagesRef.current = messages
   }, [messages])
+
+  useEffect(() => {
+    onTranscriptReadyRef.current = onTranscriptReady
+  }, [onTranscriptReady])
 
   // Before the first answer, show what the server reports about its AI provider.
   useEffect(() => {
@@ -117,6 +150,11 @@ export function useTutor({ getContext, speakAnswers, detailed = false, onRecordi
     }
   }, [])
 
+  const setPhaseSync = useCallback((next: TutorPhase) => {
+    phaseRef.current = next
+    setPhase(next)
+  }, [])
+
   const push = useCallback((message: Omit<TutorMessage, 'id'>) => {
     const id = nextId.current++
     setMessages((prev) => [...prev.slice(-19), { ...message, id }])
@@ -124,26 +162,50 @@ export function useTutor({ getContext, speakAnswers, detailed = false, onRecordi
   }, [])
 
   const finish = useCallback(() => {
-    setPhase('idle')
+    setPhaseSync('idle')
     onSessionIdle?.()
-  }, [onSessionIdle])
+  }, [onSessionIdle, setPhaseSync])
 
   const speak = useCallback(
     async (text: string, messageId: number, signal: AbortSignal) => {
-      setPhase('speaking')
+      // Never start TTS while recording so Ecto cannot record its own playback.
+      if (phaseRef.current === 'recording' || signal.aborted) return
+      const spokenText = normalizeForSpeech(text)
+      if (!spokenText) return
+
+      setPhaseSync('generating_speech')
       try {
-        if (!(await liveVoiceConfigured())) throw new Error('Voice service not configured')
-        const audio = await synthesizeSpeech(text, signal)
-        await player.play(audio.blob)
+        let blob = ttsCacheRef.current.get(spokenText)
+        if (!blob) {
+          if (!(await liveVoiceConfigured())) throw new Error('Voice service not configured')
+          const audio = await synthesizeSpeech(spokenText, signal)
+          blob = audio.blob
+          if (ttsCacheRef.current.size >= 10) {
+            const firstKey = ttsCacheRef.current.keys().next().value
+            if (firstKey !== undefined) ttsCacheRef.current.delete(firstKey)
+          }
+          ttsCacheRef.current.set(spokenText, blob)
+        }
+        if (signal.aborted) return
+        setPhaseSync('buffering')
+        await player.play(blob, {
+          onBuffering: () => {
+            if (!signal.aborted) setPhaseSync('buffering')
+          },
+          onPlaying: () => {
+            if (!signal.aborted) setPhaseSync('speaking')
+          },
+        })
       } catch (err) {
         if (signal.aborted) return
-        // The text answer stays; the learner can retry the voice or use the browser's own voice.
-        setMessages((prev) => prev.map((m) => (m.id === messageId ? { ...m, audioUnavailable: true } : m)))
-        setVoiceAvailable(false)
-        void err
+        const notice = err instanceof Error && err.message.includes('Autoplay blocked') ? err.message : undefined
+        setMessages((prev) =>
+          prev.map((m) => (m.id === messageId ? { ...m, audioUnavailable: true, ...(notice ? { audioNotice: notice } : {}) } : m)),
+        )
+        if (!notice) setVoiceAvailable(false)
       }
     },
-    [player],
+    [player, setPhaseSync],
   )
 
   const ask = useCallback(
@@ -155,16 +217,24 @@ export function useTutor({ getContext, speakAnswers, detailed = false, onRecordi
       abortRef.current = controller
       player.stop()
       setError(null)
+      setPendingTranscript(null)
       const history = historyFrom(messagesRef.current)
       if (!isRetry) push({ role: 'learner', text, viaVoice })
       if (isRetry) setConnection('reconnecting')
-      setPhase('thinking')
+      setPhaseSync('thinking')
       try {
         const answer = await askTutor(text, getContext(), controller.signal, { history, detail: detailed ? 'detailed' : 'brief' })
         if (controller.signal.aborted) return
         lastAnswerRef.current = answer.answer
         setConnection(answer.source === 'live' ? 'online' : 'offline')
-        const id = push({ role: 'ecto', text: answer.answer, source: answer.source, notice: answer.notice, question: text })
+        const id = push({
+          role: 'ecto',
+          text: answer.answer,
+          source: answer.source,
+          origin: answer.origin,
+          notice: answer.notice,
+          question: text,
+        })
         if (speakAnswers) await speak(answer.answer, id, controller.signal)
         if (!controller.signal.aborted) finish()
       } catch (err) {
@@ -176,12 +246,11 @@ export function useTutor({ getContext, speakAnswers, detailed = false, onRecordi
               : err.message
             : 'Something went wrong while asking Ecto.'
         const retryable = !(err instanceof ApiClientError) || err.retryable
-        // The question is already in the conversation; Retry re-sends it without a duplicate bubble.
         setError({ message, retry: retryable ? () => void askRef.current(text, viaVoice, true) : null })
-        setPhase('error')
+        setPhaseSync('error')
       }
     },
-    [detailed, finish, getContext, player, push, speak, speakAnswers],
+    [detailed, finish, getContext, player, push, setPhaseSync, speak, speakAnswers],
   )
 
   /** Re-asks the question behind a fallback answer, keeping the conversation intact. */
@@ -191,17 +260,20 @@ export function useTutor({ getContext, speakAnswers, detailed = false, onRecordi
   }, [])
 
   /** Reads an answer with the browser's built-in voice (no network, no paid request). */
-  const speakWithBrowser = useCallback((text: string) => {
-    if (!browserSpeechAvailable()) return
-    window.speechSynthesis.cancel()
-    const u = new SpeechSynthesisUtterance(text)
-    u.rate = 1
-    // Same controls as the ElevenLabs voice: the panel shows "speaking" and Stop audio works.
-    setPhase('speaking')
-    u.onend = () => finish()
-    u.onerror = () => finish()
-    window.speechSynthesis.speak(u)
-  }, [finish])
+  const speakWithBrowser = useCallback(
+    (text: string) => {
+      if (!browserSpeechAvailable()) return
+      window.speechSynthesis.cancel()
+      const u = new SpeechSynthesisUtterance(normalizeForSpeech(text) || text)
+      u.rate = player.playbackRate
+      u.volume = player.volume
+      setPhaseSync('speaking')
+      u.onend = () => finish()
+      u.onerror = () => finish()
+      window.speechSynthesis.speak(u)
+    },
+    [finish, player.playbackRate, player.volume, setPhaseSync],
+  )
 
   /** Retries the ElevenLabs voice for one answer. */
   const retryVoice = useCallback(
@@ -212,7 +284,7 @@ export function useTutor({ getContext, speakAnswers, detailed = false, onRecordi
       const controller = new AbortController()
       abortRef.current = controller
       setVoiceAvailable(true)
-      setMessages((prev) => prev.map((x) => (x.id === messageId ? { ...x, audioUnavailable: false } : x)))
+      setMessages((prev) => prev.map((x) => (x.id === messageId ? { ...x, audioUnavailable: false, audioNotice: undefined } : x)))
       await speak(m.text, messageId, controller.signal)
       if (!controller.signal.aborted) finish()
     },
@@ -223,28 +295,30 @@ export function useTutor({ getContext, speakAnswers, detailed = false, onRecordi
     askRef.current = ask
   }, [ask])
 
-  const cleanupStream = () => {
+  const cleanupStream = useCallback(() => {
     streamRef.current?.getTracks().forEach((t) => t.stop())
     streamRef.current = null
     if (stopTimerRef.current !== null) window.clearTimeout(stopTimerRef.current)
     stopTimerRef.current = null
-  }
+  }, [])
 
   const startRecording = useCallback(async () => {
     if (!voiceInputSupported()) {
       setError({ message: 'Voice questions are not supported in this browser. Type your question instead.', retry: null })
-      setPhase('error')
+      setPhaseSync('error')
       return
     }
     abortRef.current?.abort()
     player.stop()
+    onRecordingStart?.()
     setError(null)
+    setPendingTranscript(null)
     let stream: MediaStream
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true })
     } catch (err) {
       setError({ message: micErrorMessage(err), retry: null })
-      setPhase('error')
+      setPhaseSync('error')
       return
     }
     streamRef.current = stream
@@ -261,18 +335,25 @@ export function useTutor({ getContext, speakAnswers, detailed = false, onRecordi
       recorderRef.current = null
       if (blob.size < 1200) {
         setError({ message: 'That recording was too short. Hold the mic a little longer, or type instead.', retry: null })
-        setPhase('error')
+        setPhaseSync('error')
         return
       }
       const controller = new AbortController()
       abortRef.current = controller
-      setPhase('transcribing')
+      setPhaseSync('transcribing')
       try {
         const { transcript } = await transcribe(blob, controller.signal)
         if (controller.signal.aborted) return
         if (!transcript.trim()) {
           setError({ message: 'I didn’t catch that. Try again, or type your question.', retry: null })
-          setPhase('error')
+          setPhaseSync('error')
+          return
+        }
+        if (reviewTranscript) {
+          const clean = transcript.trim()
+          setPendingTranscript(clean)
+          onTranscriptReadyRef.current?.(clean)
+          finish()
           return
         }
         await ask(transcript, true)
@@ -282,17 +363,16 @@ export function useTutor({ getContext, speakAnswers, detailed = false, onRecordi
           message: err instanceof ApiClientError ? err.message : 'Transcription failed.',
           retry: null,
         })
-        setPhase('error')
+        setPhaseSync('error')
       }
     }
     recorderRef.current = recorder
     recorder.start()
-    onRecordingStart?.()
-    setPhase('recording')
+    setPhaseSync('recording')
     stopTimerRef.current = window.setTimeout(() => {
       if (recorder.state === 'recording') recorder.stop()
     }, MAX_RECORDING_MS)
-  }, [ask, onRecordingStart, player])
+  }, [ask, cleanupStream, finish, onRecordingStart, player, reviewTranscript, setPhaseSync])
 
   const stopRecording = useCallback(() => {
     const recorder = recorderRef.current
@@ -307,9 +387,11 @@ export function useTutor({ getContext, speakAnswers, detailed = false, onRecordi
     if (recorder && recorder.state === 'recording') recorder.stop()
     cleanupStream()
     player.stop()
+    if (browserSpeechAvailable()) window.speechSynthesis.cancel()
     setError(null)
+    setPendingTranscript(null)
     finish()
-  }, [finish, player])
+  }, [cleanupStream, finish, player])
 
   const replayAnswer = useCallback(async () => {
     const text = lastAnswerRef.current
@@ -317,10 +399,10 @@ export function useTutor({ getContext, speakAnswers, detailed = false, onRecordi
     abortRef.current?.abort()
     const controller = new AbortController()
     abortRef.current = controller
-    const id = messages.findLast((m) => m.role === 'ecto')?.id ?? -1
+    const id = messagesRef.current.findLast((m) => m.role === 'ecto')?.id ?? -1
     await speak(text, id, controller.signal)
     if (!controller.signal.aborted) finish()
-  }, [finish, messages, speak])
+  }, [finish, speak])
 
   const stopAudio = useCallback(() => {
     abortRef.current?.abort()
@@ -329,10 +411,29 @@ export function useTutor({ getContext, speakAnswers, detailed = false, onRecordi
     finish()
   }, [finish, player])
 
+  // Stop active playback/recording when switching lessons.
+  useEffect(() => {
+    if (prevLessonIdRef.current !== undefined && lessonId !== prevLessonIdRef.current) {
+      cancel()
+    }
+    prevLessonIdRef.current = lessonId
+  }, [cancel, lessonId])
+
+  const playerRef = useRef(player)
+  const cleanupStreamRef = useRef(cleanupStream)
+  useEffect(() => {
+    playerRef.current = player
+    cleanupStreamRef.current = cleanupStream
+  }, [cleanupStream, player])
+
   useEffect(
     () => () => {
       abortRef.current?.abort()
-      streamRef.current?.getTracks().forEach((t) => t.stop())
+      const recorder = recorderRef.current
+      recorderRef.current = null
+      if (recorder && recorder.state === 'recording') recorder.stop()
+      cleanupStreamRef.current()
+      playerRef.current.stop()
     },
     [],
   )
@@ -341,7 +442,13 @@ export function useTutor({ getContext, speakAnswers, detailed = false, onRecordi
     phase,
     messages,
     error,
+    pendingTranscript,
+    setPendingTranscript,
     level: player.level,
+    volume: player.volume,
+    playbackRate: player.playbackRate,
+    setVolume: player.setVolume,
+    setPlaybackRate: player.setPlaybackRate,
     hasAnswer: messages.some((m) => m.role === 'ecto'),
     connection,
     voiceAvailable,

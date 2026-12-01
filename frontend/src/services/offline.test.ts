@@ -19,7 +19,7 @@ describe('offline fallback', () => {
     const unrelated = offlineAnswer('what is the weather', ctx)
     expect(unrelated.source).toBe('fallback')
     expect(unrelated.answer).not.toContain('Use the Rectangle tool.')
-    expect(unrelated.answer).toContain('won’t guess')
+    expect(unrelated.answer).toMatch(/won['’]t guess/)
     expect(unrelated.notice).toMatchObject({ category: 'network', retryable: true, offlineAnswerAvailable: false })
     const stuck = offlineAnswer('I am stuck, what should I do?', ctx)
     expect(stuck.answer).toContain('Use the Rectangle tool.')

@@ -41,9 +41,9 @@ export function useNarration(player: Player, step: LessonStep | null, enabled: b
       set('loading', null)
       if (step.audioUrl) {
         try {
-          const playing = player.play(step.audioUrl)
-          set('playing', 'cached')
-          await playing
+          await player.play(step.audioUrl, {
+            onPlaying: () => set('playing', 'cached'),
+          })
           set('done', 'cached')
           return
         } catch {
@@ -61,9 +61,9 @@ export function useNarration(player: Player, step: LessonStep | null, enabled: b
           ttsCache.set(step.narration, audio)
         }
         if (cancelled) return
-        const playing = player.play(audio.blob)
-        set('playing', audio.source)
-        await playing
+        await player.play(audio.blob, {
+          onPlaying: () => set('playing', audio!.source),
+        })
         set('done', audio.source)
       } catch {
         set('unavailable', null)
