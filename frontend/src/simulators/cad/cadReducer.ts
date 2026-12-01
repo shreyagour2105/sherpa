@@ -1,0 +1,267 @@
+import {
+  CAD_LIMITS,
+  type CadAction,
+  type CadExtrudeFeature,
+  type CadPlane,
+  type CadRectangle,
+  type CadSketchFeature,
+  type CadState,
+} from '@sherpa/shared'
+
+/**
+ * Deterministic CAD state machine. Every learner action produces a new state
+ * with `lastAction` describing whether it was accepted; rejected actions
+ * leave the model untouched. Rendering is derived solely from this state, so
+ * the viewport and lesson validation can never disagree.
+ */
+
+export const SKETCH_ID = 'sketch-1'
+export const EXTRUDE_ID = 'extrude-1'
+export const DEFAULT_EXTRUDE_DEPTH = 10
+const PLANE_NAMES: Record<CadPlane, string> = { top: 'Top', front: 'Front', right: 'Right' }
+
+export function createInitialCadState(): CadState {
+  return {
+    version: 1,
+    mode: 'part',
+    activeTool: 'select',
+    activeSketch: null,
+    extrudeDraft: null,
+    features: [],
+    selection: null,
+    camera: { orbitCount: 0, zoomCount: 0, panCount: 0, resetCount: 0 },
+    lastAction: null,
+    revision: 0,
+  }
+}
+
+export const getSketch = (s: CadState) =>
+  s.features.find((f): f is CadSketchFeature => f.type === 'sketch') ?? null
+export const getExtrude = (s: CadState) =>
+  s.features.find((f): f is CadExtrudeFeature => f.type === 'extrude') ?? null
+
+const round = (value: number, step: number) => Math.round(value / step) * step
+
+function validateLength(value: number, label: string, limits: { min: number; max: number }): string | null {
+  if (!Number.isFinite(value)) return `${label} must be a number.`
+  if (value < limits.min || value > limits.max) return `${label} must be between ${limits.min} and ${limits.max} mm.`
+  return null
+}
+
+export function applyCadAction(state: CadState, action: CadAction): CadState {
+  const accept = (patch: Partial<CadState>, message?: string): CadState => ({
+    ...state,
+    ...patch,
+    lastAction: { type: action.type, target: action.target, ok: true, ...(message ? { message } : {}) },
+    revision: state.revision + 1,
+  })
+  const reject = (message: string): CadState => ({
+    ...state,
+    lastAction: { type: action.type, target: action.target, ok: false, message },
+    revision: state.revision + 1,
+  })
+
+  const sketch = getSketch(state)
+  const extrude = getExtrude(state)
+
+  switch (action.type) {
+    case 'select_tool': {
+      switch (action.tool) {
+        case 'sketch':
+          if (state.mode === 'extrude') return reject('Finish or cancel the extrude before starting a sketch.')
+          if (state.mode === 'sketch') return accept({ activeTool: state.activeSketch?.plane ? 'select' : 'sketch' })
+          if (sketch) return reject('This practice part supports one sketch. Use Edit on Sketch 1 to change it.')
+          return accept({
+            mode: 'sketch',
+            activeTool: 'sketch',
+            activeSketch: { id: SKETCH_ID, plane: null, rectangle: null, restore: null },
+            selection: null,
+          })
+        case 'rectangle':
+          if (state.mode !== 'sketch' || !state.activeSketch) return reject('Start a sketch before using the Rectangle tool.')
+          if (!state.activeSketch.plane) return reject('Select a sketch plane first.')
+          return accept({ activeTool: 'rectangle' })
+        case 'extrude':
+          if (state.mode === 'sketch') return reject('Finish the sketch before extruding.')
+          if (state.mode === 'extrude') return accept({})
+          if (!sketch) return reject('Create and finish a sketch before extruding.')
+          if (extrude) return reject('This practice part supports one extrude.')
+          return accept({
+            mode: 'extrude',
+            activeTool: 'extrude',
+            extrudeDraft: {
+              profileId: state.selection?.kind === 'profile' ? state.selection.id : null,
+              depth: DEFAULT_EXTRUDE_DEPTH,
+            },
+            selection: null,
+          })
+        case 'select':
+          if (state.mode === 'extrude') return reject('Confirm or cancel the extrude first.')
+          return accept({ activeTool: 'select' })
+      }
+      return reject('Unsupported tool.')
+    }
+
+    case 'select_plane': {
+      if (state.mode === 'sketch' && state.activeSketch) {
+        if (state.activeSketch.rectangle) {
+          return reject('The plane can’t change after drawing. Cancel the sketch to start over on another plane.')
+        }
+        return accept(
+          { activeSketch: { ...state.activeSketch, plane: action.plane }, activeTool: 'sketch' },
+          `Sketching on the ${PLANE_NAMES[action.plane]} plane.`,
+        )
+      }
+      if (state.mode === 'extrude') return reject('Extrude needs a sketch profile, not a plane.')
+      return accept({ selection: { kind: 'plane', id: action.plane } })
+    }
+
+    case 'draw_rectangle': {
+      const active = state.activeSketch
+      if (state.mode !== 'sketch' || !active?.plane) return reject('Start a sketch on a plane before drawing.')
+      if (state.activeTool !== 'rectangle') return reject('Choose the Rectangle tool first.')
+      const coords = [action.x1, action.y1, action.x2, action.y2]
+      if (coords.some((c) => !Number.isFinite(c) || Math.abs(c) > CAD_LIMITS.sketchExtent)) {
+        return reject('The rectangle must stay inside the drawing area.')
+      }
+      const [x1, y1, x2, y2] = coords.map((c) => round(c, 1))
+      const width = Math.abs(x2 - x1)
+      const height = Math.abs(y2 - y1)
+      if (width < CAD_LIMITS.dimension.min || height < CAD_LIMITS.dimension.min) {
+        return reject('Drag diagonally to draw a rectangle at least 1 mm on each side.')
+      }
+      const rectangle: CadRectangle = { x: Math.min(x1, x2), y: Math.min(y1, y2), width, height }
+      return accept({ activeSketch: { ...active, rectangle } }, `Rectangle ${width} × ${height} mm drawn.`)
+    }
+
+    case 'set_dimension': {
+      const rect = state.activeSketch?.rectangle
+      if (state.mode !== 'sketch' || !state.activeSketch || !rect) return reject('Draw a rectangle before setting dimensions.')
+      const label = action.dimension === 'width' ? 'Width' : 'Height'
+      const error = validateLength(action.value, label, CAD_LIMITS.dimension)
+      if (error) return reject(error)
+      const value = round(action.value, 0.01)
+      return accept(
+        { activeSketch: { ...state.activeSketch, rectangle: { ...rect, [action.dimension]: value } } },
+        `${label} set to ${value} mm.`,
+      )
+    }
+
+    case 'finish_sketch': {
+      const active = state.activeSketch
+      if (state.mode !== 'sketch' || !active) return reject('There is no sketch to finish.')
+      if (!active.plane || !active.rectangle) return reject('Draw a rectangle before finishing the sketch.')
+      const feature: CadSketchFeature = {
+        id: active.id,
+        type: 'sketch',
+        name: 'Sketch 1',
+        plane: active.plane,
+        rectangle: active.rectangle,
+      }
+      return accept({ mode: 'part', activeTool: 'select', activeSketch: null, features: [...state.features, feature] }, 'Sketch finished.')
+    }
+
+    case 'cancel_sketch': {
+      if (state.mode !== 'sketch' || !state.activeSketch) return reject('There is no sketch to cancel.')
+      const { restore } = state.activeSketch
+      return accept(
+        { mode: 'part', activeTool: 'select', activeSketch: null, features: restore ? [restore, ...state.features] : state.features },
+        restore ? 'Edit cancelled; Sketch 1 restored.' : 'Sketch cancelled.',
+      )
+    }
+
+    case 'edit_sketch': {
+      if (state.mode !== 'part') return reject('Finish the current operation before editing Sketch 1.')
+      if (!sketch) return reject('There is no sketch to edit.')
+      if (extrude) return reject('Sketch 1 is used by Extrude 1. Editing after extrusion isn’t supported in this simulator.')
+      const activeSketch = { id: sketch.id, plane: sketch.plane, rectangle: sketch.rectangle, restore: sketch }
+      return accept(
+        { mode: 'sketch', activeTool: 'select', activeSketch, features: state.features.filter((f) => f.id !== sketch.id), selection: null },
+        'Editing Sketch 1.',
+      )
+    }
+
+    case 'select_profile': {
+      if (!sketch) return reject('Finish a sketch to create a profile first.')
+      if (state.mode === 'extrude' && state.extrudeDraft) {
+        return accept({ extrudeDraft: { ...state.extrudeDraft, profileId: sketch.id } }, 'Profile selected.')
+      }
+      if (state.mode === 'part') return accept({ selection: { kind: 'profile', id: sketch.id } })
+      return reject('Finish the sketch before selecting its profile.')
+    }
+
+    case 'set_extrude_depth': {
+      if (state.mode !== 'extrude' || !state.extrudeDraft) return reject('Open the Extrude tool first.')
+      const error = validateLength(action.value, 'Depth', CAD_LIMITS.extrudeDepth)
+      if (error) return reject(error)
+      const depth = round(action.value, 0.01)
+      return accept({ extrudeDraft: { ...state.extrudeDraft, depth } }, `Depth set to ${depth} mm.`)
+    }
+
+    case 'confirm_extrude': {
+      const draft = state.extrudeDraft
+      if (state.mode !== 'extrude' || !draft) return reject('Open the Extrude tool first.')
+      if (!draft.profileId || !sketch || draft.profileId !== sketch.id) return reject('Select the sketch profile to extrude.')
+      const feature: CadExtrudeFeature = { id: EXTRUDE_ID, type: 'extrude', name: 'Extrude 1', profileId: sketch.id, depth: draft.depth }
+      return accept(
+        { mode: 'part', activeTool: 'select', extrudeDraft: null, features: [...state.features, feature] },
+        `Extruded ${draft.depth} mm.`,
+      )
+    }
+
+    case 'cancel_extrude': {
+      if (state.mode !== 'extrude') return reject('There is no extrude to cancel.')
+      return accept({ mode: 'part', activeTool: 'select', extrudeDraft: null }, 'Extrude cancelled.')
+    }
+
+    case 'select_object': {
+      const sel = action.selection
+      if (state.mode !== 'part') {
+        return sel === null ? accept({}) : reject('Selection is available once the current sketch or feature is closed.')
+      }
+      if (sel?.kind === 'solid' && sel.id !== extrude?.id) return reject('That solid does not exist.')
+      if (sel?.kind === 'profile' && sel.id !== sketch?.id) return reject('That profile does not exist.')
+      return accept({ selection: sel })
+    }
+
+    case 'camera': {
+      const key = `${action.mode}Count` as const
+      return accept({ camera: { ...state.camera, [key]: state.camera[key] + 1 } })
+    }
+
+    case 'reset_view':
+      return accept({ camera: { ...state.camera, resetCount: state.camera.resetCount + 1 } })
+  }
+}
+
+/** Flat, allowlisted view of the state for predicates and the tutor. */
+export function cadFields(state: CadState): Record<string, string | number | boolean | null> {
+  const sketch = getSketch(state)
+  const extrude = getExtrude(state)
+  const rect = state.activeSketch?.rectangle ?? null
+  return {
+    mode: state.mode,
+    activeTool: state.activeTool,
+    'sketch.active': state.activeSketch !== null,
+    'sketch.plane': state.activeSketch?.plane ?? null,
+    'sketch.hasRectangle': rect !== null,
+    'sketch.width': rect?.width ?? null,
+    'sketch.height': rect?.height ?? null,
+    'profile.count': sketch ? 1 : 0,
+    'profile.plane': sketch?.plane ?? null,
+    'profile.width': sketch?.rectangle.width ?? null,
+    'profile.height': sketch?.rectangle.height ?? null,
+    'extrude.active': state.mode === 'extrude',
+    'extrude.profileSelected': state.extrudeDraft?.profileId != null,
+    'extrude.depth': state.extrudeDraft?.depth ?? null,
+    'solid.count': extrude ? 1 : 0,
+    'solid.depth': extrude?.depth ?? null,
+    'solid.width': extrude && sketch ? sketch.rectangle.width : null,
+    'solid.height': extrude && sketch ? sketch.rectangle.height : null,
+    'selection.kind': state.selection?.kind ?? 'none',
+    'selection.id': state.selection?.id ?? null,
+    'camera.orbitCount': state.camera.orbitCount,
+    'camera.zoomCount': state.camera.zoomCount,
+    'camera.panCount': state.camera.panCount,
+  }
+}
