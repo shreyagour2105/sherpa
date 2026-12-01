@@ -15,9 +15,9 @@ export function SiteHeader() {
         <NavLink to="/courses" className={navClass}>
           Explore courses
         </NavLink>
-        <a href="/#how-it-works" className="hidden rounded px-2 py-1 text-[#252923]/80 hover:text-[#56764B] md:inline">
+        <Link to={{ pathname: '/', hash: '#how-it-works' }} className="hidden rounded px-2 py-1 text-[#252923]/80 hover:text-[#56764B] md:inline">
           How it works
-        </a>
+        </Link>
         <NavLink to="/about" className={(s) => `${navClass(s)} hidden sm:inline`}>
           About
         </NavLink>

@@ -1,5 +1,6 @@
 import { useReducedMotion } from 'motion/react'
-import { Link } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { SiteFooter, SiteHeader } from '../components/SiteHeader'
 import { STATUS_LABEL, COURSES } from '../features/catalogue/courses'
 import { Ecto, type EctoMood } from '../features/ecto/Ecto'
@@ -14,8 +15,8 @@ function ProductClip() {
     <figure className="overflow-hidden rounded-xl border border-[#252923]/15 bg-white shadow-[0_24px_60px_-30px_rgba(37,41,35,0.45)]">
       <video
         className="block aspect-[16/10] w-full bg-[#F4F2EC] object-cover"
-        src="/media/sherpa-cad-lesson.webm"
-        poster="/media/sherpa-cad-lesson.jpg"
+        src={`${import.meta.env.BASE_URL}media/sherpa-cad-lesson.webm`}
+        poster={`${import.meta.env.BASE_URL}media/sherpa-cad-lesson.jpg`}
         autoPlay={!reduceMotion}
         muted
         loop
@@ -45,6 +46,10 @@ const STEPS = [
 ]
 
 export function LandingPage() {
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView?.({ block: 'start' })
+  }, [hash])
   const cad = COURSES.find((c) => c.id === 'cad-fundamentals')
   const others = COURSES.filter((c) => c.id !== 'cad-fundamentals')
 

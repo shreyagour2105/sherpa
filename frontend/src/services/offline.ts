@@ -1,0 +1,55 @@
+import type { GenerateLessonResponse, SimulatorId, TutorAnswer, TutorContext, TutorHintResponse } from '@sherpa/shared'
+import faqFile from '../../../content/faq/tutor-faq.json'
+import { findLesson } from '../features/lessons/lessonRegistry'
+
+/**
+ * Client-side copy of the backend's offline behaviour, used only when the
+ * Sherpa server itself can't be reached (static preview, server down mid-demo).
+ * Same reviewed content, same matching rule, always labelled `fallback`.
+ */
+
+interface FaqEntry {
+  id: string
+  simulators: SimulatorId[]
+  keywordGroups: string[][]
+  answer: string
+}
+
+const FAQ = (faqFile as { entries: FaqEntry[] }).entries
+
+const norm = (s: string) => ` ${s.toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').replace(/\s+/g, ' ')} `
+
+/** Mirrors backend/src/services/faq.ts matchFaq. */
+export function matchFaq(question: string, simulator: SimulatorId): FaqEntry | undefined {
+  const q = norm(question)
+  let best: { e: FaqEntry; score: number } | undefined
+  for (const e of FAQ) {
+    if (!e.simulators.includes(simulator)) continue
+    const hit = e.keywordGroups.every((group) => group.some((k) => q.includes(norm(k).trimEnd())))
+    if (hit && (!best || e.keywordGroups.length > best.score)) best = { e, score: e.keywordGroups.length }
+  }
+  return best?.e
+}
+
+export function offlineAnswer(question: string, ctx: TutorContext): TutorAnswer {
+  const faq = matchFaq(question, ctx.simulator)
+  if (faq) return { answer: faq.answer, source: 'fallback' }
+  return {
+    answer: `I can't reach my thinking service right now, so I can't answer that properly. Here's the hint for this step: ${ctx.stepHint}`.slice(0, 2000),
+    source: 'fallback',
+  }
+}
+
+export function offlineHint(ctx: TutorContext): TutorHintResponse {
+  return {
+    hint: ctx.lastAction && !ctx.lastAction.ok && ctx.lastAction.message ? ctx.lastAction.message : ctx.incorrectAttempts >= 1 ? ctx.commonMistake : ctx.stepHint,
+    source: 'fallback',
+  }
+}
+
+/** The reviewed sample lesson the backend also falls back to. */
+export function offlineLesson(tool: SimulatorId): GenerateLessonResponse | null {
+  if (tool !== 'onshape-sim') return null
+  const found = findLesson('cad-sketch-extrude')
+  return found.kind === 'missing' ? null : { lesson: found.lesson, source: 'fallback' }
+}

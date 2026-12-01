@@ -126,7 +126,7 @@ export function CadLessonPlayer({ lesson, generated }: CadLessonPlayerProps) {
     : `All ${lesson.steps.length} steps done. Well done — ${lesson.title} is finished.`
 
   return (
-    <div className="flex h-screen min-h-[560px] flex-col bg-[#F4F2EC] text-[#252923]">
+    <div className="flex h-[calc(100dvh-var(--preview-banner,0px))] min-h-[560px] flex-col bg-[#F4F2EC] text-[#252923]">
       <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-[#252923]/10 bg-white px-4">
         <div className="flex min-w-0 items-center gap-2 text-sm">
           <Link to="/" className="font-serif text-lg leading-none tracking-tight hover:text-[#56764B]">

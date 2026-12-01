@@ -17,6 +17,7 @@ import {
   type TutorHintResponse,
 } from '@sherpa/shared'
 import type { z } from 'zod'
+import { offlineAnswer, offlineHint, offlineLesson } from './offline'
 
 /** Error shown to learners: message is always human-readable. */
 export class ApiClientError extends Error {
@@ -50,13 +51,8 @@ async function request(path: string, init: RequestInit, timeoutMs: number, signa
         parsed = null
       }
       if (parsed) throw new ApiClientError(parsed.error.code, parsed.error.message, parsed.error.retryable, parsed.error.details)
-      throw new ApiClientError(
-        res.status === 404 ? 'NOT_FOUND' : 'INTERNAL',
-        res.status === 404 || res.status === 502 || res.status === 504
-          ? 'The Sherpa server is not reachable right now.'
-          : `The server returned an error (${res.status}).`,
-        res.status >= 500 || res.status === 404,
-      )
+      // No ApiError body: a proxy or static host answered, not the Sherpa server.
+      throw new ApiClientError('UNREACHABLE', 'The Sherpa server is not reachable right now.', true)
     }
     return res
   } catch (error) {
@@ -65,7 +61,7 @@ async function request(path: string, init: RequestInit, timeoutMs: number, signa
     if (isAbort(error) || (error instanceof DOMException && error.name === 'TimeoutError')) {
       throw new ApiClientError('UPSTREAM_TIMEOUT', 'This is taking too long. Please try again.', true)
     }
-    throw new ApiClientError('NETWORK', 'Could not reach the Sherpa server. Check that it is running and try again.', true)
+    throw new ApiClientError('UNREACHABLE', 'Could not reach the Sherpa server. Check that it is running and try again.', true)
   } finally {
     window.clearTimeout(timer)
     signal?.removeEventListener('abort', onAbort)
@@ -91,18 +87,31 @@ export async function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
   return parsed.data
 }
 
-export function askTutor(question: string, context: TutorContext, signal?: AbortSignal): Promise<TutorAnswer> {
+const unreachable = (err: unknown) => err instanceof ApiClientError && err.code === 'UNREACHABLE'
+
+/** When the server can't be reached, answer from the same reviewed content the backend uses offline. */
+export async function askTutor(question: string, context: TutorContext, signal?: AbortSignal): Promise<TutorAnswer> {
   const trimmed = question.trim().slice(0, API_LIMITS.questionChars)
-  return postJson(API_ROUTES.tutorAsk.path, { question: trimmed, context }, TutorAnswerSchema, API_LIMITS.requestTimeoutMs, signal)
+  try {
+    return await postJson(API_ROUTES.tutorAsk.path, { question: trimmed, context }, TutorAnswerSchema, API_LIMITS.requestTimeoutMs, signal)
+  } catch (err) {
+    if (unreachable(err)) return offlineAnswer(trimmed, context)
+    throw err
+  }
 }
 
 /** `reason` is an optional backend extension (docs/backend-api.md); inactivity never calls the model. */
-export function getHint(
+export async function getHint(
   context: TutorContext,
   reason: 'inactivity' | 'requested' | 'mistake',
   signal?: AbortSignal,
 ): Promise<TutorHintResponse> {
-  return postJson(API_ROUTES.tutorHint.path, { context, reason }, TutorHintResponseSchema, API_LIMITS.requestTimeoutMs, signal)
+  try {
+    return await postJson(API_ROUTES.tutorHint.path, { context, reason }, TutorHintResponseSchema, API_LIMITS.requestTimeoutMs, signal)
+  } catch (err) {
+    if (unreachable(err)) return offlineHint(context)
+    throw err
+  }
 }
 
 export interface SpeechAudio {
@@ -147,6 +156,12 @@ export interface GenerateLessonInput extends GenerateLessonRequest {
   allowFallback?: boolean
 }
 
-export function generateLesson(input: GenerateLessonInput, signal?: AbortSignal): Promise<GenerateLessonResponse> {
-  return postJson(API_ROUTES.generateLesson.path, input, GenerateLessonResponseSchema, 65_000, signal)
+export async function generateLesson(input: GenerateLessonInput, signal?: AbortSignal): Promise<GenerateLessonResponse> {
+  try {
+    return await postJson(API_ROUTES.generateLesson.path, input, GenerateLessonResponseSchema, 65_000, signal)
+  } catch (err) {
+    const fallback = unreachable(err) && input.allowFallback !== false ? offlineLesson(input.tool) : null
+    if (fallback) return fallback
+    throw err
+  }
 }

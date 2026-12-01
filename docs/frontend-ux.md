@@ -109,3 +109,8 @@ The e2e tests cover:
 | 2:40–3:00 | The catalogue. "Twelve tracks, honestly labelled: CAD is interactive today, GitHub is next. Any open course, any hard tool, one ghost." |
 
 Backup: if Wi-Fi fails, the landing clip and reviewed lessons work offline, and all AI replies fall back to reviewed content with clear labels. Before judging, record a full run with `scripts/record-demo.mjs` or with screen capture.
+
+## Offline preview and server-down fallback
+
+- If the Sherpa server can't be reached at all, the frontend answers from the same reviewed content the backend uses offline: tutor answers from `content/faq/tutor-faq.json` (same matching rule), lesson hints, and the reviewed sample lesson for generation. Everything is labelled offline. Real server errors (rate limits, validation) still show an error with Retry.
+- `npm run build:preview` builds a static, server-free preview (`frontend/dist-preview`) with in-page routing and an "Offline preview" banner. It can be hosted anywhere static, or used as a backup demo.

@@ -49,3 +49,10 @@ describe('placeBubble with a large drawing surface in the step', () => {
     for (const r of [target, topPlane, finish]) expect(overlap(spot, r)).toBe(false)
   })
 })
+
+describe('placeBubble on a large target', () => {
+  it('sits inside the target’s top-left corner', () => {
+    const canvas = { x: 500, y: 140, width: 650, height: 640 }
+    expect(placeBubble(canvas, [], viewport)).toMatchObject({ x: 512, y: 152 })
+  })
+})

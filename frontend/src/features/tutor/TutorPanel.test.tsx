@@ -49,12 +49,24 @@ describe('TutorPanel', () => {
     await waitFor(() => expect(screen.getByText('Spoken answer unavailable')).toBeInTheDocument())
   })
 
-  it('shows a clear error with retry when the server is down', async () => {
+  it('answers from reviewed offline content when the server is unreachable', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('Failed to fetch'))))
     render(<TutorPanel getContext={() => context} context={context} />)
     await userEvent.click(screen.getByRole('button', { name: 'Ask Ecto' }))
+    await userEvent.type(screen.getByRole('textbox', { name: 'Type a question for Ecto' }), 'Why do I need to dimension?{Enter}')
+    expect(await screen.findByText(/Dimensions turn a rough drawing into an exact one/)).toBeInTheDocument()
+    expect(screen.getByText('Offline reviewed answer')).toBeInTheDocument()
+  })
+
+  it('shows a clear error with retry when the server refuses the request', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json({ error: { code: 'RATE_LIMITED', message: 'Too many questions. Wait a moment.', retryable: true } }, 429)),
+    )
+    render(<TutorPanel getContext={() => context} context={context} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Ask Ecto' }))
     await userEvent.type(screen.getByRole('textbox', { name: 'Type a question for Ecto' }), 'Why dimension?{Enter}')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not reach the Sherpa server')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Too many questions. Wait a moment.')
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
   })
 })

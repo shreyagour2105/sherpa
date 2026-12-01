@@ -12,6 +12,10 @@ const GAP = 12
 export function placeBubble(rect: TargetRect, avoid: TargetRect[], viewport: { width: number; height: number }) {
   const pad = SPOT_PADDING + 4
   const clampX = (x: number) => Math.max(8, Math.min(x, viewport.width - BUBBLE_WIDTH - 8))
+  // A large target (the 3D viewport) has room inside: tuck the bubble into its top-left corner.
+  if (rect.width * rect.height > viewport.width * viewport.height * 0.2) {
+    return { x: rect.x + 12, y: rect.y + 12, width: BUBBLE_WIDTH, height: BUBBLE_HEIGHT }
+  }
   const below = rect.y + rect.height + pad + 24
   const above = rect.y - pad - BUBBLE_HEIGHT - GAP
   const midY = rect.y + rect.height / 2 - BUBBLE_HEIGHT / 2

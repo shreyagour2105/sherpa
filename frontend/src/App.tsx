@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom'
+import { BrowserRouter, MemoryRouter, Navigate, Route, Routes, useParams } from 'react-router-dom'
 import { AboutPage } from './pages/AboutPage'
 import { CataloguePage } from './pages/CataloguePage'
 import { CourseDetailPage } from './pages/CourseDetailPage'
@@ -13,9 +13,24 @@ function LegacyLessonRedirect() {
   return <Navigate to={`/learn/${lessonId ?? ''}`} replace />
 }
 
+/** Static offline preview (VITE_PREVIEW=1): in-page routing, because the host frame has no URL routing. */
+const PREVIEW = import.meta.env.VITE_PREVIEW === '1'
+const Router = PREVIEW ? MemoryRouter : BrowserRouter
+if (PREVIEW && typeof document !== 'undefined') document.documentElement.style.setProperty('--preview-banner', '28px')
+
+function PreviewBanner() {
+  return (
+    <p className="flex h-7 items-center justify-center overflow-hidden bg-[#f3e6c8] px-4 text-center text-xs text-[#5c4413]">
+      Offline preview · no Sherpa server is connected, so Ecto answers, hints and lesson generation use reviewed offline content
+      and voice is captions only.
+    </p>
+  )
+}
+
 export function App() {
   return (
-    <BrowserRouter>
+    <Router>
+      {PREVIEW && <PreviewBanner />}
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/courses" element={<CataloguePage />} />
@@ -26,7 +41,7 @@ export function App() {
         <Route path="/about" element={<AboutPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
-    </BrowserRouter>
+    </Router>
   )
 }
 
