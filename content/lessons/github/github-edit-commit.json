@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "github-edit-commit",
+  "tool": "github-sim",
+  "title": "Edit files and commit changes",
+  "description": "Create a branch, edit a TypeScript file, and record a clear commit message.",
+  "difficulty": "beginner",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for the GitHub practice simulator."
+    }
+  ],
+  "steps": [
+    {
+      "id": "branch-for-edit",
+      "title": "Create a working branch",
+      "target": "github.branch.create",
+      "allowedTargets": ["github.branch.input"],
+      "narration": "Before editing code, create a branch such as fix/dry-threshold.",
+      "ghostAction": { "type": "click", "target": "github.branch.create" },
+      "completion": { "op": "inRange", "field": "repo.branchCount", "min": 3, "max": 100 },
+      "hint": "Type a branch name and click Create branch.",
+      "commonMistake": "Editing directly on main without creating a branch.",
+      "emotion": "encouraging",
+      "cliExplanation": "git checkout -b fix/dry-threshold"
+    },
+    {
+      "id": "open-ts-file",
+      "title": "Open src/index.ts",
+      "target": "github.file.src",
+      "narration": "Click src/index.ts in the file explorer to open the TypeScript module.",
+      "ghostAction": { "type": "click", "target": "github.file.src" },
+      "completion": { "op": "equals", "field": "repo.currentFile", "value": "src/index.ts" },
+      "hint": "Click src/index.ts in the left file list.",
+      "commonMistake": "Editing README.md instead of src/index.ts.",
+      "emotion": "neutral",
+      "path": "src/index.ts"
+    },
+    {
+      "id": "edit-ts-file",
+      "title": "Modify src/index.ts",
+      "target": "github.editor.textarea",
+      "allowedTargets": ["github.editor.toggle"],
+      "narration": "Click Edit file and update src/index.ts in the editor.",
+      "ghostAction": { "type": "type", "target": "github.editor.textarea", "value": "// Adjusted dry threshold" },
+      "completion": { "op": "equals", "field": "repo.editedFile", "value": true },
+      "hint": "Click Edit file, then edit the code in the textarea.",
+      "commonMistake": "Trying to commit before making any changes to the file.",
+      "emotion": "curious"
+    },
+    {
+      "id": "commit-ts-edit",
+      "title": "Commit your changes",
+      "target": "github.commit.submit",
+      "allowedTargets": ["github.commit.message"],
+      "narration": "Write a concise commit message and click Commit changes to save a snapshot on your branch.",
+      "ghostAction": { "type": "click", "target": "github.commit.submit" },
+      "completion": { "op": "inRange", "field": "repo.commitCount", "min": 3, "max": 1000 },
+      "hint": "Type a commit message in the Commit changes box and click Commit changes.",
+      "commonMistake": "Leaving the commit message blank.",
+      "emotion": "celebrating",
+      "cliExplanation": "git commit -am \"fix: adjust dry moisture threshold\""
+    }
+  ]
+}

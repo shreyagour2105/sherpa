@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "cad-camera-controls",
+  "tool": "onshape-sim",
+  "title": "Camera controls: orbit, pan, zoom and reset",
+  "description": "Master inspecting 3D parts from every angle using orbit, pan, zoom and view reset without altering geometry.",
+  "difficulty": "beginner",
+  "estimatedDuration": 2,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for the 3D CAD practice viewport."
+    }
+  ],
+  "steps": [
+    {
+      "id": "orbit-camera",
+      "title": "Orbit around the origin",
+      "target": "cad.viewport",
+      "narration": "Click and drag with the left mouse button in the 3D viewport to orbit around the workspace.",
+      "ghostAction": { "type": "drag", "target": "cad.viewport", "path": [{ "x": 0.4, "y": 0.5 }, { "x": 0.65, "y": 0.45 }] },
+      "completion": { "op": "inRange", "field": "camera.orbitCount", "min": 1, "max": 1000000 },
+      "hint": "Hold the left mouse button inside the 3D viewport and drag.",
+      "commonMistake": "Clicking once without dragging.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "pan-camera",
+      "title": "Pan across the workspace",
+      "target": "cad.viewport",
+      "narration": "Right-click and drag to pan sideways without rotating your angle.",
+      "ghostAction": { "type": "drag", "target": "cad.viewport", "path": [{ "x": 0.6, "y": 0.5 }, { "x": 0.4, "y": 0.5 }] },
+      "completion": { "op": "inRange", "field": "camera.panCount", "min": 1, "max": 1000000 },
+      "hint": "Hold the right mouse button inside the 3D viewport and drag.",
+      "commonMistake": "Using left-drag, which orbits instead of panning.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "zoom-camera",
+      "title": "Zoom in and out",
+      "target": "cad.viewport",
+      "narration": "Scroll the mouse wheel (or pinch on a trackpad) to zoom closer to the origin.",
+      "ghostAction": { "type": "point", "target": "cad.viewport" },
+      "completion": { "op": "inRange", "field": "camera.zoomCount", "min": 1, "max": 1000000 },
+      "hint": "Scroll over the 3D viewport.",
+      "commonMistake": "Scrolling outside the viewport area.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "reset-camera",
+      "title": "Reset to the isometric home view",
+      "target": "cad.toolbar.reset-view",
+      "narration": "Click Reset view in the toolbar to return cleanly to the default isometric camera.",
+      "ghostAction": { "type": "click", "target": "cad.toolbar.reset-view" },
+      "completion": { "op": "actionPerformed", "action": "reset_view", "target": "cad.toolbar.reset-view" },
+      "hint": "Click Reset view on the right side of the CAD toolbar.",
+      "commonMistake": "Clicking Reset part instead of Reset view.",
+      "emotion": "celebrating"
+    }
+  ]
+}

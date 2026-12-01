@@ -1,0 +1,53 @@
+{
+  "courseTitle": "Digital Electronics and Logic Design",
+  "interactive": false,
+  "status": "reference_only",
+  "note": "No digital logic simulator is implemented in SIMULATOR_REGISTRY yet; these modules are reference-only study outlines and are not labelled interactive.",
+  "modules": [
+    {
+      "id": "de-binary-numbers",
+      "title": "Binary Numbers and Radix Conversion",
+      "interactive": false,
+      "objectives": [
+        "Convert between decimal, binary, octal, and hexadecimal representations.",
+        "Represent signed integers using two's complement."
+      ]
+    },
+    {
+      "id": "de-boolean-algebra",
+      "title": "Boolean Algebra and De Morgan's Laws",
+      "interactive": false,
+      "objectives": [
+        "Simplify Boolean expressions using identity, distributive, and absorption laws.",
+        "Apply De Morgan's theorems to convert between AND/OR and NAND/NOR forms."
+      ]
+    },
+    {
+      "id": "de-logic-gates-truth-tables",
+      "title": "Basic Logic Gates and Truth Tables",
+      "interactive": false,
+      "objectives": [
+        "Construct truth tables for AND, OR, NOT, NAND, NOR, XOR, and XNOR gates.",
+        "Verify universal gate implementations using NAND and NOR."
+      ]
+    },
+    {
+      "id": "de-combinational-circuits",
+      "title": "Combinational Circuits",
+      "interactive": false,
+      "objectives": [
+        "Design half adders, full adders, multiplexers, and decoders from truth tables.",
+        "Trace propagation paths in multi-level combinational logic."
+      ]
+    },
+    {
+      "id": "de-karnaugh-maps",
+      "title": "Karnaugh Maps (K-Maps)",
+      "interactive": false,
+      "objectives": [
+        "Plot 2-, 3-, and 4-variable Boolean functions onto Karnaugh maps.",
+        "Group prime implicants and don't-care conditions to derive minimal SOP expressions."
+      ]
+    }
+  ]
+}

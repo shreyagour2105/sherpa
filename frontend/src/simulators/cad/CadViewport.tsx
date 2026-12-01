@@ -1,16 +1,25 @@
-import { CAD_TARGET_IDS, type CadAction, type CadPlane, type CadRectangle, type CadState } from '@sherpa/shared'
+import { CAD_TARGET_IDS, type CadAction, type CadEdgeId, type CadPlane, type CadRectangle, type CadState } from '@sherpa/shared'
 import { Edges, Grid, Line, OrbitControls } from '@react-three/drei'
-import { Canvas, type ThreeEvent } from '@react-three/fiber'
-import { useEffect, useRef, useState } from 'react'
+import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
-import { getExtrude, getSketch } from './cadReducer'
-import { planeRotation, sketchRectCenterWorld, solidBoxDimensions, worldPointToSketch } from './cadGeometry'
+import { getExtrude, getFillet, getSketch } from './cadReducer'
+import { planeRotation, sketchRectCenterWorld, solidBoxDimensions, solidTopEdges, worldPointToSketch } from './cadGeometry'
+
+export interface ScreenRect {
+  left: number
+  top: number
+  width: number
+  height: number
+}
 
 interface CadViewportProps {
   state: CadState
   onAction: (action: CadAction) => void
   highlightedTarget?: string | null
+  onSceneTargets?: (rects: Record<string, ScreenRect>) => void
 }
 
 const DEFAULT_CAMERA_POS: [number, number, number] = [95, 78, 110]
@@ -70,21 +79,21 @@ function ReferencePlanes({
   onSelectPlane: (plane: CadPlane) => void
   highlightedTarget?: string | null
 }) {
-  const planes: Array<{
-    id: CadPlane
-    label: string
-    pos: [number, number, number]
-  }> = [
+  const planes: Array<{ id: CadPlane; label: string; pos: [number, number, number] }> = [
     { id: 'top', label: 'Top', pos: [0, 0.05, 0] },
     { id: 'front', label: 'Front', pos: [0, 24, 0] },
     { id: 'right', label: 'Right', pos: [0, 24, 0] },
   ]
 
   const activePlane = state.activeSketch?.plane ?? null
+  const hasSolid = getExtrude(state) !== null
 
   return (
     <group>
       {planes.map((plane) => {
+        if (state.mode === 'sketch' && activePlane && activePlane !== plane.id) {
+          return null
+        }
         const isSelected =
           activePlane === plane.id || (state.selection?.kind === 'plane' && state.selection.id === plane.id)
         const isHighlighted = highlightedTarget === PLANE_TARGETS[plane.id]
@@ -92,10 +101,14 @@ function ReferencePlanes({
         return (
           <group key={plane.id} position={plane.pos} rotation={planeRotation(plane.id)}>
             <mesh
-              onClick={(e) => {
-                e.stopPropagation()
-                onSelectPlane(plane.id)
-              }}
+              onClick={
+                hasSolid
+                  ? undefined
+                  : (e) => {
+                      e.stopPropagation()
+                      onSelectPlane(plane.id)
+                    }
+              }
             >
               <planeGeometry args={[52, 52]} />
               <meshBasicMaterial
@@ -153,6 +166,94 @@ function SketchRectangleMesh({
   )
 }
 
+function SolidPartMesh({
+  plane,
+  rect,
+  depth,
+  filletRadius,
+  isPreview,
+  solidSelected,
+  selectedEdgeId,
+  edgeHighlighted,
+  onSelectSolid,
+  onSelectEdge,
+}: {
+  plane: CadPlane
+  rect: CadRectangle
+  depth: number
+  filletRadius: number | null
+  isPreview: boolean
+  solidSelected: boolean
+  selectedEdgeId: CadEdgeId | null
+  edgeHighlighted: boolean
+  onSelectSolid: () => void
+  onSelectEdge: (edgeId: CadEdgeId) => void
+}) {
+  const [hoveredEdge, setHoveredEdge] = useState<CadEdgeId | null>(null)
+  const dims = solidBoxDimensions(plane, rect, depth)
+  const pos = sketchRectCenterWorld(plane, rect, depth / 2)
+  const edges = useMemo(() => solidTopEdges(plane, rect, depth), [plane, rect, depth])
+
+  const roundedGeom = useMemo(() => {
+    if (!filletRadius || filletRadius <= 0) return null
+    return new RoundedBoxGeometry(dims[0], dims[1], dims[2], 4, filletRadius)
+  }, [dims, filletRadius])
+
+  useEffect(() => () => roundedGeom?.dispose(), [roundedGeom])
+
+  return (
+    <group>
+      <mesh
+        position={pos}
+        geometry={roundedGeom ?? undefined}
+        onClick={(e) => {
+          e.stopPropagation()
+          if (!isPreview) onSelectSolid()
+        }}
+      >
+        {!roundedGeom && <boxGeometry args={dims} />}
+        <meshStandardMaterial
+          color={solidSelected ? '#56764b' : isPreview ? '#cedcc5' : '#9ab48f'}
+          transparent={isPreview}
+          opacity={isPreview ? 0.65 : 1}
+          roughness={0.42}
+          metalness={0.08}
+        />
+        {!roundedGeom && <Edges color={solidSelected ? '#1d2b18' : '#252923'} />}
+      </mesh>
+
+      {/* Selectable 3D top edges on the solid */}
+      {!isPreview &&
+        edges.map((edge) => {
+          const isEdgeSelected = selectedEdgeId === edge.id
+          const isHovered = hoveredEdge === edge.id
+          return (
+            <mesh
+              key={edge.id}
+              position={edge.position}
+              onPointerOver={(e) => {
+                e.stopPropagation()
+                setHoveredEdge(edge.id)
+              }}
+              onPointerOut={() => setHoveredEdge((prev) => (prev === edge.id ? null : prev))}
+              onClick={(e) => {
+                e.stopPropagation()
+                onSelectEdge(edge.id)
+              }}
+            >
+              <boxGeometry args={edge.size} />
+              <meshBasicMaterial
+                color={isEdgeSelected ? '#d97706' : isHovered || edgeHighlighted ? '#56764b' : '#252923'}
+                transparent
+                opacity={isEdgeSelected ? 0.95 : isHovered ? 0.75 : edgeHighlighted ? 0.4 : 0.01}
+              />
+            </mesh>
+          )
+        })}
+    </group>
+  )
+}
+
 function AxesIndicator() {
   return (
     <group>
@@ -163,16 +264,93 @@ function AxesIndicator() {
   )
 }
 
-function SceneContent({ state, onAction, highlightedTarget }: CadViewportProps) {
+function SceneTargetProjector({
+  state,
+  onSceneTargets,
+}: {
+  state: CadState
+  onSceneTargets?: (rects: Record<string, ScreenRect>) => void
+}) {
+  const { camera, gl } = useThree()
+  const prevSig = useRef('')
+  const sketch = getSketch(state)
+  const extrude = getExtrude(state)
+
+  useFrame(() => {
+    if (!onSceneTargets) return
+    const rect = gl.domElement.getBoundingClientRect()
+    if (rect.width === 0 || rect.height === 0) return
+
+    const project = (x: number, y: number, z: number, boxSize = 44): ScreenRect => {
+      const v = new THREE.Vector3(x, y, z).project(camera)
+      const sx = rect.left + ((v.x + 1) / 2) * rect.width
+      const sy = rect.top + ((-v.y + 1) / 2) * rect.height
+      return { left: sx - boxSize / 2, top: sy - boxSize / 2, width: boxSize, height: boxSize }
+    }
+
+    const targets: Record<string, ScreenRect> = {
+      [CAD_TARGET_IDS.viewportPlaneTop]: project(0, 0.05, 0, 72),
+      [CAD_TARGET_IDS.viewportPlaneFront]: project(0, 24, 0, 72),
+      [CAD_TARGET_IDS.viewportPlaneRight]: project(0, 24, 0, 72),
+    }
+
+    if (sketch) {
+      const [px, py, pz] = sketchRectCenterWorld(sketch.plane, sketch.rectangle, 0.15)
+      targets[CAD_TARGET_IDS.viewportProfile] = project(px, py, pz, 64)
+    }
+    if (sketch && extrude) {
+      const [sx, sy, sz] = sketchRectCenterWorld(sketch.plane, sketch.rectangle, extrude.depth / 2)
+      targets[CAD_TARGET_IDS.viewportSolid] = project(sx, sy, sz, 76)
+      const topEdges = solidTopEdges(sketch.plane, sketch.rectangle, extrude.depth)
+      const frontEdge = topEdges[0]
+      if (frontEdge) {
+        targets[CAD_TARGET_IDS.viewportEdge] = project(
+          frontEdge.position[0],
+          frontEdge.position[1],
+          frontEdge.position[2],
+          40,
+        )
+      }
+    }
+
+    const sig = Object.entries(targets)
+      .map(([k, r]) => `${k}:${Math.round(r.left / 2)},${Math.round(r.top / 2)}`)
+      .join('|')
+    if (sig !== prevSig.current) {
+      prevSig.current = sig
+      onSceneTargets(targets)
+    }
+  })
+
+  return null
+}
+
+function SceneContent({ state, onAction, highlightedTarget, onSceneTargets }: CadViewportProps) {
   const controlsRef = useRef<OrbitControlsImpl | null>(null)
   const lastResetCount = useRef(state.camera.resetCount)
+  const lastAlignedPlane = useRef<CadPlane | null>(null)
+  const prevCamRef = useRef<{ dist: number; target: THREE.Vector3 } | null>(null)
   const [dragStart, setDragStart] = useState<{ x: number; y: number } | null>(null)
   const [dragCurrent, setDragCurrent] = useState<{ x: number; y: number } | null>(null)
 
   const sketch = getSketch(state)
   const extrude = getExtrude(state)
+  const fillet = getFillet(state)
   const activePlane = state.activeSketch?.plane ?? null
   const isDrawingTool = state.mode === 'sketch' && activePlane !== null && state.activeTool === 'rectangle'
+
+  useEffect(() => {
+    if (state.mode === 'sketch' && activePlane && activePlane !== lastAlignedPlane.current && controlsRef.current) {
+      lastAlignedPlane.current = activePlane
+      const pos: [number, number, number] =
+        activePlane === 'top' ? [0, 125, 0.01] : activePlane === 'front' ? [0, 0, 125] : [125, 0, 0]
+      controlsRef.current.object.position.set(...pos)
+      controlsRef.current.target.set(0, 0, 0)
+      controlsRef.current.update()
+    } else if (state.mode !== 'sketch') {
+      lastAlignedPlane.current = null
+    }
+  }, [state.mode, activePlane])
 
   useEffect(() => {
     if (state.camera.resetCount !== lastResetCount.current && controlsRef.current) {
@@ -223,9 +401,11 @@ function SceneContent({ state, onAction, highlightedTarget }: CadViewportProps) 
     setDragCurrent(null)
   }
 
-  // Solid or draft extrude preview geometry
   const extrudeDepth = extrude?.depth ?? (state.mode === 'extrude' && state.extrudeDraft?.profileId ? state.extrudeDraft.depth : null)
-  const solidSelected = state.selection?.kind === 'solid'
+  const activeFilletRadius =
+    fillet?.radius ?? (state.mode === 'fillet' && state.filletDraft?.edgeId ? state.filletDraft.radius : null)
+  const selectedEdgeId =
+    state.filletDraft?.edgeId ?? (state.selection?.kind === 'edge' ? state.selection.id : null)
 
   return (
     <>
@@ -254,21 +434,14 @@ function SceneContent({ state, onAction, highlightedTarget }: CadViewportProps) 
         onSelectPlane={(plane) => onAction({ type: 'select_plane', target: PLANE_TARGETS[plane], plane })}
       />
 
-      {/* Active sketch rectangle */}
       {state.activeSketch?.plane && state.activeSketch.rectangle && (
-        <SketchRectangleMesh
-          plane={state.activeSketch.plane}
-          rect={state.activeSketch.rectangle}
-          selected={false}
-        />
+        <SketchRectangleMesh plane={state.activeSketch.plane} rect={state.activeSketch.rectangle} selected={false} />
       )}
 
-      {/* Live drag preview */}
       {activePlane && previewRect && (
         <SketchRectangleMesh plane={activePlane} rect={previewRect} selected={false} isPreview />
       )}
 
-      {/* Finished sketch profile */}
       {sketch && !extrude && (
         <SketchRectangleMesh
           plane={sketch.plane}
@@ -281,12 +454,17 @@ function SceneContent({ state, onAction, highlightedTarget }: CadViewportProps) 
         />
       )}
 
-      {/* Extruded 3D solid (or live extrude preview) */}
       {sketch && extrudeDepth !== null && (
-        <mesh
-          position={sketchRectCenterWorld(sketch.plane, sketch.rectangle, extrudeDepth / 2)}
-          onClick={(e) => {
-            e.stopPropagation()
+        <SolidPartMesh
+          plane={sketch.plane}
+          rect={sketch.rectangle}
+          depth={extrudeDepth}
+          filletRadius={activeFilletRadius}
+          isPreview={!extrude}
+          solidSelected={state.selection?.kind === 'solid'}
+          selectedEdgeId={selectedEdgeId}
+          edgeHighlighted={highlightedTarget === CAD_TARGET_IDS.viewportEdge}
+          onSelectSolid={() => {
             if (extrude) {
               onAction({
                 type: 'select_object',
@@ -295,20 +473,12 @@ function SceneContent({ state, onAction, highlightedTarget }: CadViewportProps) 
               })
             }
           }}
-        >
-          <boxGeometry args={solidBoxDimensions(sketch.plane, sketch.rectangle, extrudeDepth)} />
-          <meshStandardMaterial
-            color={solidSelected ? '#56764b' : extrude ? '#9bb590' : '#cedcc5'}
-            transparent={!extrude}
-            opacity={extrude ? 1 : 0.65}
-            roughness={0.45}
-            metalness={0.08}
-          />
-          <Edges color={solidSelected ? '#1d2b18' : '#252923'} />
-        </mesh>
+          onSelectEdge={(edgeId) =>
+            onAction({ type: 'select_edge', target: CAD_TARGET_IDS.viewportEdge, edgeId })
+          }
+        />
       )}
 
-      {/* Invisible pointer-capture plane when drawing a rectangle */}
       {isDrawingTool && activePlane && (
         <mesh
           position={[0, 0, 0]}
@@ -330,13 +500,35 @@ function SceneContent({ state, onAction, highlightedTarget }: CadViewportProps) 
         enabled={!isDrawingTool}
         minDistance={30}
         maxDistance={400}
-        onEnd={() => onAction({ type: 'camera', target: CAD_TARGET_IDS.viewport, mode: 'orbit' })}
+        onStart={() => {
+          if (!controlsRef.current) return
+          const ctrl = controlsRef.current
+          prevCamRef.current = {
+            dist: ctrl.object.position.distanceTo(ctrl.target),
+            target: ctrl.target.clone(),
+          }
+        }}
+        onEnd={() => {
+          const ctrl = controlsRef.current
+          const prev = prevCamRef.current
+          if (!ctrl || !prev) {
+            onAction({ type: 'camera', target: CAD_TARGET_IDS.viewport, mode: 'orbit' })
+            return
+          }
+          const nextDist = ctrl.object.position.distanceTo(ctrl.target)
+          const targetMoved = ctrl.target.distanceTo(prev.target) > 0.25
+          const distChanged = Math.abs(nextDist - prev.dist) > 0.5
+          const mode = targetMoved ? 'pan' : distChanged ? 'zoom' : 'orbit'
+          onAction({ type: 'camera', target: CAD_TARGET_IDS.viewport, mode })
+        }}
       />
+
+      <SceneTargetProjector state={state} onSceneTargets={onSceneTargets} />
     </>
   )
 }
 
-export function CadViewport({ state, onAction, highlightedTarget }: CadViewportProps) {
+export function CadViewport({ state, onAction, highlightedTarget, onSceneTargets }: CadViewportProps) {
   return (
     <div
       data-sherpa-target={CAD_TARGET_IDS.viewport}
@@ -353,10 +545,14 @@ export function CadViewport({ state, onAction, highlightedTarget }: CadViewportP
           }
         }}
       >
-        <SceneContent state={state} onAction={onAction} highlightedTarget={highlightedTarget} />
+        <SceneContent
+          state={state}
+          onAction={onAction}
+          highlightedTarget={highlightedTarget}
+          onSceneTargets={onSceneTargets}
+        />
       </Canvas>
 
-      {/* Compact viewport HUD */}
       <div className="pointer-events-none absolute left-3 bottom-3 flex flex-wrap gap-2 text-[11px] text-[#252923]/80 bg-white/85 backdrop-blur-xs px-2.5 py-1 rounded border border-black/10">
         <span>Drag: Orbit</span>
         <span>·</span>

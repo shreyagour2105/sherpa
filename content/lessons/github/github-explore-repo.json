@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "github-explore-repo",
+  "tool": "github-sim",
+  "title": "Explore a GitHub repository",
+  "description": "Navigate repository files, inspect source code, and move between Code and Issues tabs in a practice repo.",
+  "difficulty": "beginner",
+  "estimatedDuration": 3,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for the GitHub practice simulator."
+    }
+  ],
+  "steps": [
+    {
+      "id": "open-contributing",
+      "title": "Open CONTRIBUTING.md",
+      "target": "github.file.guide",
+      "narration": "Every well-organized repository includes a contributing guide. Click CONTRIBUTING.md in the file tree to read it.",
+      "ghostAction": { "type": "click", "target": "github.file.guide" },
+      "completion": { "op": "equals", "field": "repo.currentFile", "value": "CONTRIBUTING.md" },
+      "hint": "Click CONTRIBUTING.md in the left-hand repository file list.",
+      "commonMistake": "Clicking README.md instead of CONTRIBUTING.md.",
+      "emotion": "encouraging",
+      "path": "CONTRIBUTING.md"
+    },
+    {
+      "id": "open-source-file",
+      "title": "Inspect src/index.ts",
+      "target": "github.file.src",
+      "narration": "Now open src/index.ts to see where the TypeScript helper functions live.",
+      "ghostAction": { "type": "click", "target": "github.file.src" },
+      "completion": { "op": "equals", "field": "repo.currentFile", "value": "src/index.ts" },
+      "hint": "Click src/index.ts in the file explorer.",
+      "commonMistake": "Staying on CONTRIBUTING.md without opening the source file.",
+      "emotion": "neutral",
+      "path": "src/index.ts"
+    },
+    {
+      "id": "visit-issues-tab",
+      "title": "Switch to the Issues tab",
+      "target": "github.tab.issues",
+      "narration": "Repositories track bugs and feature requests under Issues. Click the Issues tab at the top.",
+      "ghostAction": { "type": "click", "target": "github.tab.issues" },
+      "completion": { "op": "equals", "field": "repo.activeTab", "value": "issues" },
+      "hint": "Click Issues in the repository navigation bar.",
+      "commonMistake": "Clicking Pull requests instead of Issues.",
+      "emotion": "curious"
+    },
+    {
+      "id": "return-to-code",
+      "title": "Return to the Code tab",
+      "target": "github.tab.code",
+      "narration": "Great! Switch back to the Code tab to return to the repository files.",
+      "ghostAction": { "type": "click", "target": "github.tab.code" },
+      "completion": { "op": "equals", "field": "repo.activeTab", "value": "code" },
+      "hint": "Click Code in the repository navigation bar.",
+      "commonMistake": "Staying on the Issues tab.",
+      "emotion": "celebrating"
+    }
+  ]
+}

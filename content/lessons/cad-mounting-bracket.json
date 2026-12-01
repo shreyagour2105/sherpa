@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "id": "cad-mounting-bracket",
+  "tool": "onshape-sim",
+  "title": "Design a mounting bracket",
+  "description": "Practical exercise: build an 80 × 50 × 12 mm mounting bracket base with 4 mm filleted edges independently.",
+  "difficulty": "intermediate",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Sherpa team — practical project",
+      "usage": "Independent practical modelling exercise using the Sherpa CAD simulator."
+    }
+  ],
+  "steps": [
+    {
+      "id": "bracket-sketch",
+      "title": "Create an 80 × 50 mm sketch on the Top plane",
+      "target": "cad.toolbar.sketch",
+      "narration": "Practical task: create a finished 80 × 50 mm rectangular sketch on the Top plane.",
+      "ghostAction": { "type": "click", "target": "cad.toolbar.sketch" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "profile.count", "value": 1 },
+          { "op": "equals", "field": "profile.plane", "value": "top" },
+          { "op": "inRange", "field": "profile.width", "min": 80, "max": 80 },
+          { "op": "inRange", "field": "profile.height", "min": 50, "max": 50 }
+        ]
+      },
+      "allowedTargets": [
+        "cad.tree.plane.top",
+        "cad.viewport.plane.top",
+        "cad.toolbar.rectangle",
+        "cad.viewport",
+        "cad.props.place-rectangle",
+        "cad.props.width",
+        "cad.props.height",
+        "cad.toolbar.finish-sketch",
+        "cad.tree.sketch.edit"
+      ],
+      "hint": "Sketch → Top plane → Rectangle → Width 80, Height 50 → Finish sketch.",
+      "commonMistake": "Forgetting to finish the sketch after setting 80 × 50 mm.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "bracket-extrude",
+      "title": "Extrude the bracket base by 12 mm",
+      "target": "cad.toolbar.extrude",
+      "narration": "Extrude your 80 × 50 mm profile to a thickness of 12 mm.",
+      "ghostAction": { "type": "click", "target": "cad.toolbar.extrude" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "solid.count", "value": 1 },
+          { "op": "inRange", "field": "solid.depth", "min": 12, "max": 12 }
+        ]
+      },
+      "allowedTargets": [
+        "cad.viewport.profile",
+        "cad.tree.sketch",
+        "cad.props.extrude-profile",
+        "cad.props.depth",
+        "cad.props.extrude-confirm"
+      ],
+      "hint": "Extrude → select Sketch 1 profile → Depth 12 mm → Confirm.",
+      "commonMistake": "Extruding at the default 10 mm instead of 12 mm.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "bracket-fillet",
+      "title": "Round the bracket with a 4 mm fillet",
+      "target": "cad.toolbar.fillet",
+      "narration": "Select a top edge of the bracket and apply a 4 mm fillet.",
+      "ghostAction": { "type": "click", "target": "cad.toolbar.fillet" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "fillet.count", "value": 1 },
+          { "op": "inRange", "field": "fillet.appliedRadius", "min": 4, "max": 4 }
+        ]
+      },
+      "allowedTargets": [
+        "cad.viewport.edge",
+        "cad.props.fillet-edge",
+        "cad.props.fillet-radius",
+        "cad.props.fillet-confirm"
+      ],
+      "hint": "Click Fillet, select an edge, set Radius to 4 mm, and click Confirm.",
+      "commonMistake": "Choosing a radius >= 6 mm (half of the 12 mm thickness).",
+      "emotion": "celebrating"
+    }
+  ]
+}

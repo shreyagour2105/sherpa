@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "octave-plotting",
+  "tool": "octave-sim",
+  "title": "2D plotting, axis labels, and titles",
+  "description": "Render interactive 2D line plots with plot(x, y) and annotate them cleanly with xlabel, ylabel, and title.",
+  "difficulty": "intermediate",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "GNU Octave Manual — Two-Dimensional Plots",
+      "url": "https://docs.octave.org/latest/Two_002dDimensional-Plots.html",
+      "usage": "Concepts paraphrased for 2D plotting and figure annotation."
+    }
+  ],
+  "steps": [
+    {
+      "id": "sample-domain",
+      "title": "Sample the x-axis domain",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "Create 40 points between 0 and 2*pi by running x = linspace(0, 2*pi, 40);.",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "x = linspace(0, 2*pi, 40);" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.hasVector", "value": true },
+          { "op": "equals", "field": "octave.matrixCols", "value": 40 }
+        ]
+      },
+      "hint": "Type x = linspace(0, 2*pi, 40); and run it.",
+      "commonMistake": "Forgetting the * between 2 and pi.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "render-plot",
+      "title": "Plot sin(x) against x",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "Call plot(x, sin(x)) to draw the sine wave in Figure 1. Hover over the curve to inspect coordinates.",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "plot(x, sin(x))" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "inRange", "field": "octave.plotCount", "min": 1, "max": 100 },
+          { "op": "equals", "field": "octave.plotPointCount", "value": 40 }
+        ]
+      },
+      "hint": "Type plot(x, sin(x)) and press Enter or click Run.",
+      "commonMistake": "Passing vectors of different lengths to plot(x, y).",
+      "emotion": "neutral"
+    },
+    {
+      "id": "label-plot",
+      "title": "Add axis labels and a title",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "Annotate Figure 1 by running xlabel('x (rad)'); ylabel('sin(x)'); title('Sine Wave');.",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "xlabel('x (rad)'); ylabel('sin(x)'); title('Sine Wave');" },
+      "completion": {
+        "op": "equals",
+        "field": "octave.plotHasLabels",
+        "value": true
+      },
+      "hint": "Run xlabel('x (rad)'); ylabel('sin(x)'); title('Sine Wave'); in the Command Window.",
+      "commonMistake": "Using double quotes instead of single quotes '...' for strings.",
+      "emotion": "celebrating"
+    }
+  ]
+}

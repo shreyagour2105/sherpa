@@ -1,0 +1,111 @@
+{
+  "version": "2026-12-01",
+  "entries": [
+    {
+      "id": "cad-why-dimension",
+      "simulators": ["onshape-sim"],
+      "keywordGroups": [["dimension", "measure", "size", "60", "40"], ["why", "need", "before", "purpose", "point"]],
+      "answer": "Dimensions turn a rough drawing into an exact one. The solid copies the sketch's size, so you set 60 by 40 millimetres while it's still a flat sketch and easy to change.",
+      "suggestedTarget": "cad.props.width"
+    },
+    {
+      "id": "cad-sketch-vs-solid",
+      "simulators": ["onshape-sim"],
+      "keywordGroups": [["sketch", "2d", "flat"], ["solid", "3d", "body", "difference", "block", "part", "start", "why", "first"]],
+      "answer": "A sketch defines the two-dimensional shape and dimensions of your part. Extrusion then turns that profile into a three-dimensional solid."
+    },
+    {
+      "id": "cad-reset-view",
+      "simulators": ["onshape-sim"],
+      "keywordGroups": [["default", "reset", "back", "starting", "original"], ["view", "camera", "orientation", "zoom", "lost"]],
+      "answer": "Click Reset view to restore the default camera orientation.",
+      "suggestedTarget": "cad.toolbar.reset-view"
+    },
+    {
+      "id": "cad-extrude-not-working",
+      "simulators": ["onshape-sim"],
+      "keywordGroups": [["extrude", "extrusion"], ["not", "won't", "cant", "can't", "doesn't", "fail", "grey", "disabled", "working", "nothing"]],
+      "answer": "Extrude needs a finished sketch profile and a depth above zero. Click Finish sketch first, then choose Extrude, select the profile and enter a depth such as 20 millimetres.",
+      "suggestedTarget": "cad.toolbar.finish-sketch"
+    },
+    {
+      "id": "cad-what-is-extrude",
+      "simulators": ["onshape-sim"],
+      "keywordGroups": [["what", "mean", "meaning"], ["extrude", "extrusion"]],
+      "answer": "Extruding pushes a closed 2D sketch straight out to give it thickness. A 60 by 40 millimetre rectangle extruded 20 millimetres becomes a 60 by 40 by 20 block."
+    },
+    {
+      "id": "cad-which-plane",
+      "simulators": ["onshape-sim"],
+      "keywordGroups": [["plane", "top", "front", "right"], ["which", "why", "difference", "choose"]],
+      "answer": "Top is the horizontal plane, so a sketch there lies flat like a plate on a table. Front and Right are vertical, so the same sketch would stand upright.",
+      "suggestedTarget": "cad.tree.plane.top"
+    },
+    {
+      "id": "cad-fillet",
+      "simulators": ["onshape-sim"],
+      "keywordGroups": [["fillet", "round edge", "rounded"]],
+      "answer": "A fillet rounds off a sharp edge with a curve of a chosen radius, making parts safer to handle and stronger at corners. Select an edge on the solid, choose Fillet, set the radius (such as 3 mm) and confirm."
+    },
+    {
+      "id": "git-why-branch",
+      "simulators": ["github-sim", "git-sim"],
+      "keywordGroups": [["branch"], ["why", "need", "purpose", "use"]],
+      "answer": "A branch is a separate line of work. You change things there without touching the main version, and merge them in only when they're ready and reviewed."
+    },
+    {
+      "id": "git-vs-github",
+      "simulators": ["github-sim", "git-sim", "onshape-sim"],
+      "keywordGroups": [["git"], ["github"], ["difference", "vs", "versus", "same", "different"]],
+      "answer": "Git is a version-control tool that tracks changes to files on your computer. GitHub is a website that hosts Git repositories online and adds collaboration features like pull requests."
+    },
+    {
+      "id": "gh-why-pr",
+      "simulators": ["github-sim"],
+      "keywordGroups": [["pull request", "pr"], ["why", "need", "purpose"]],
+      "answer": "A pull request proposes your branch changes to the base branch (usually main) so teammates can inspect the diff, leave review comments, and approve before merging."
+    },
+    {
+      "id": "gh-cant-merge",
+      "simulators": ["github-sim"],
+      "keywordGroups": [["merge"], ["can't", "cant", "cannot", "not", "why", "disabled", "blocked"]],
+      "answer": "A pull request can only be merged once it contains a committed change on the compare branch and is open. Commit your edit on the branch, open the pull request, then click Merge."
+    },
+    {
+      "id": "git-untracked",
+      "simulators": ["git-sim"],
+      "keywordGroups": [["untracked"], ["why", "what", "mean"]],
+      "answer": "An untracked file exists in your working directory, but Git has not been told to track it yet. Run git add <filename> to stage it for your next commit."
+    },
+    {
+      "id": "git-head",
+      "simulators": ["git-sim"],
+      "keywordGroups": [["head"], ["what", "mean", "pointer"]],
+      "answer": "HEAD is Git's pointer to the branch (or commit) you currently have checked out. When you switch branches or make a commit, HEAD moves with your active branch."
+    },
+    {
+      "id": "git-empty-commit",
+      "simulators": ["git-sim"],
+      "keywordGroups": [["commit"], ["empty", "nothing", "staged", "won't", "fail"]],
+      "answer": "git commit only records changes that have been placed in the staging area. Run git add <file> first, then run git commit -m \"your message\"."
+    },
+    {
+      "id": "octave-matrix-mult",
+      "simulators": ["octave-sim"],
+      "keywordGroups": [["matrix", "multiplication", "multiply"], ["fail", "error", "dimension", "element", "element-wise"]],
+      "answer": "Matrix multiplication (A * B) requires the number of columns in A to match the number of rows in B. For element-by-element multiplication of same-sized matrices, use .* instead of *."
+    },
+    {
+      "id": "octave-one-based",
+      "simulators": ["octave-sim"],
+      "keywordGroups": [["index", "indexing", "one-based"], ["why", "start", "zero", "one"]],
+      "answer": "MATLAB and GNU Octave use 1-based indexing to match standard mathematical notation: the first row and first column of a matrix A is A(1, 1)."
+    },
+    {
+      "id": "octave-plot",
+      "simulators": ["octave-sim"],
+      "keywordGroups": [["plot", "graph", "figure"], ["why", "wrong", "incorrect", "empty", "length"]],
+      "answer": "plot(x, y) needs x and y vectors of the exact same length. Generate x with linspace or a colon range, compute y from x, and call plot(x, y)."
+    }
+  ]
+}

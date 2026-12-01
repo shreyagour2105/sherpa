@@ -1,0 +1,238 @@
+{
+  "name": "Sherpa — Automated Lesson Generation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sherpa-lesson-generate",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "node-webhook-trigger",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 260],
+      "webhookId": "sherpa-lesson-generate",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CONFIGURE_IN_N8N_CREDENTIALS",
+          "name": "Sherpa Webhook Auth Header"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "node-manual-trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 460]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize manual vs webhook payload and enforce Sherpa's input & simulator rules.\nconst raw = $input.first().json;\nconst body = raw.body ?? raw;\n\nconst SUPPORTED_SIMULATORS = ['onshape-sim'];\nconst DIFFICULTIES = ['beginner', 'intermediate', 'advanced'];\n\nconst errors = [];\nconst courseTitle = String(body.courseTitle ?? '').trim();\nconst topic = String(body.topic ?? '').trim();\nconst tool = String(body.tool ?? '').trim();\nconst difficulty = DIFFICULTIES.includes(body.difficulty) ? body.difficulty : 'beginner';\nconst educationalText = String(body.educationalText ?? '').trim();\nconst source = body.source && typeof body.source === 'object' ? body.source : {};\n\nif (courseTitle.length < 3) errors.push('courseTitle must be at least 3 characters.');\nif (topic.length < 3 || topic.length > 300) errors.push('topic must be between 3 and 300 characters.');\nif (!SUPPORTED_SIMULATORS.includes(tool)) {\n  errors.push(`Simulator \"${tool}\" is not implemented. Supported: ${SUPPORTED_SIMULATORS.join(', ')}.`);\n}\nif (educationalText.length < 20) errors.push('educationalText must be at least 20 characters.');\nif (!String(source.title ?? '').trim()) errors.push('source.title is required for attribution.');\nif (!String(source.usage ?? '').trim()) errors.push('source.usage is required for attribution.');\nif (source.url && !/^https:\\/\\//.test(String(source.url))) {\n  errors.push('source.url must use https:// when provided.');\n}\n\n// Divide educational text into clean learning-objective chunks\nconst objectives = educationalText\n  .split(/\\n\\s*\\n+/)\n  .map((p) => p.trim())\n  .filter(Boolean)\n  .slice(0, 8);\n\nreturn [{\n  json: {\n    valid: errors.length === 0,\n    errors,\n    courseTitle,\n    topic,\n    tool,\n    difficulty,\n    educationalText: educationalText.slice(0, 12000),\n    objectives,\n    source: {\n      title: String(source.title ?? '').trim(),\n      ...(source.url ? { url: String(source.url).trim() } : {}),\n      ...(source.author ? { author: String(source.author).trim() } : {}),\n      ...(source.licence ? { licence: String(source.licence).trim() } : {}),\n      usage: String(source.usage ?? '').trim(),\n    },\n  },\n}];\n"
+      },
+      "id": "node-validate-input",
+      "name": "Validate & Clean Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 360]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.valid }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "node-is-input-valid",
+      "name": "Is Input Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [700, 360]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: 'rejected_invalid_input', errors: $json.errors } }}",
+        "options": {
+          "responseCode": 422
+        }
+      },
+      "id": "node-respond-invalid",
+      "name": "Respond Validation Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [940, 520]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.SHERPA_API_BASE_URL || 'http://localhost:8787') + '/api/lessons/generate' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { tool: $json.tool, topic: $json.topic, difficulty: $json.difficulty } }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "node-call-bedrock",
+      "name": "Call Sherpa Bedrock Endpoint",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [940, 260],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Validate generated lesson against Sherpa's LessonSchema & CAD_CAPABILITIES\nconst input = $('Validate & Clean Input').first().json;\nconst res = $input.first().json;\n\nif (res.error) {\n  return [{ json: { ok: false, status: 'backend_error', error: res.error } }];\n}\n\nconst lesson = res.lesson;\nif (!lesson || lesson.schemaVersion !== 1 || !Array.isArray(lesson.steps) || lesson.steps.length === 0) {\n  return [{ json: { ok: false, status: 'invalid_lesson_schema', error: { message: 'Generated lesson missing required schemaVersion or steps.' } } }];\n}\n\nif (lesson.tool !== input.tool) {\n  return [{ json: { ok: false, status: 'incompatible_simulator', error: { message: `Lesson tool ${lesson.tool} does not match requested ${input.tool}.` } } }];\n}\n\nconst CAD_TARGETS = new Set([\n  'cad.toolbar.sketch', 'cad.toolbar.rectangle', 'cad.toolbar.finish-sketch', 'cad.toolbar.cancel-sketch',\n  'cad.toolbar.extrude', 'cad.toolbar.fillet', 'cad.toolbar.reset-view',\n  'cad.tree.plane.top', 'cad.tree.plane.front', 'cad.tree.plane.right', 'cad.tree.sketch', 'cad.tree.sketch.edit', 'cad.tree.extrude', 'cad.tree.fillet',\n  'cad.viewport', 'cad.viewport.plane.top', 'cad.viewport.plane.front', 'cad.viewport.plane.right', 'cad.viewport.profile', 'cad.viewport.solid', 'cad.viewport.edge',\n  'cad.props.width', 'cad.props.height', 'cad.props.place-rectangle', 'cad.props.depth', 'cad.props.extrude-profile', 'cad.props.extrude-confirm', 'cad.props.extrude-cancel',\n  'cad.props.fillet-edge', 'cad.props.fillet-radius', 'cad.props.fillet-confirm', 'cad.props.fillet-cancel'\n]);\n\nconst compatIssues = [];\nlesson.steps.forEach((step, idx) => {\n  if (!CAD_TARGETS.has(step.target)) compatIssues.push(`steps[${idx}].target \"${step.target}\" is not registered.`);\n  if (!step.ghostAction || !CAD_TARGETS.has(step.ghostAction.target)) compatIssues.push(`steps[${idx}].ghostAction.target is not registered.`);\n  if (typeof step.completion === 'string') compatIssues.push(`steps[${idx}].completion must be a declarative object, not a string.`);\n});\n\nif (compatIssues.length > 0) {\n  return [{ json: { ok: false, status: 'incompatible_lesson', error: { message: 'Lesson failed capability check.', details: compatIssues } } }];\n}\n\n// Ensure verified source attribution is preserved and require human educational review\nconst enrichedLesson = {\n  ...lesson,\n  sources: Array.isArray(lesson.sources) && lesson.sources.length > 0 ? lesson.sources : [input.source],\n};\n\nreturn [{\n  json: {\n    ok: true,\n    source: res.source ?? 'fallback',\n    model: res.model ?? null,\n    lesson: enrichedLesson,\n    reviewStatus: 'pending_educational_review',\n    publishable: false,\n  },\n}];\n"
+      },
+      "id": "node-validate-lesson",
+      "name": "Validate Generated Lesson",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1180, 220]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.ok }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "node-is-lesson-valid",
+      "name": "Is Lesson Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1400, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Emit one item per step for ElevenLabs TTS narration generation\nconst payload = $input.first().json;\nconst lesson = payload.lesson;\nreturn lesson.steps.map((step, index) => ({\n  json: {\n    lessonId: lesson.id,\n    stepIndex: index,\n    stepId: step.id,\n    narration: step.narration,\n  },\n}));\n"
+      },
+      "id": "node-split-steps",
+      "name": "Expand Steps for Narration",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1620, 140]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.SHERPA_API_BASE_URL || 'http://localhost:8787') + '/api/voice/tts' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { text: $json.narration, voice: 'ecto' } }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "id": "node-call-tts",
+      "name": "Generate Narration (ElevenLabs TTS)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1840, 140],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Assemble final review package without auto-publishing\nconst validated = $('Validate Generated Lesson').first().json;\nconst stepResults = $input.all().map((item, idx) => {\n  const step = validated.lesson.steps[idx];\n  const hasBinary = Boolean(item.binary && Object.keys(item.binary).length > 0);\n  return {\n    stepId: step?.id ?? `step-${idx}`,\n    audioStatus: hasBinary ? 'generated' : 'unavailable_fallback',\n    suggestedAudioPath: `/audio/${validated.lesson.id}/${step?.id ?? idx}.mp3`,\n  };\n});\n\nreturn [{\n  json: {\n    status: 'pending_educational_review',\n    publishable: false,\n    lessonId: validated.lesson.id,\n    tool: validated.lesson.tool,\n    source: validated.source,\n    model: validated.model,\n    narrationCount: stepResults.filter((s) => s.audioStatus === 'generated').length,\n    narrationMetadata: stepResults,\n    lesson: validated.lesson,\n  },\n}];\n"
+      },
+      "id": "node-assemble-package",
+      "name": "Assemble Review Package",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2060, 140]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "node-respond-success",
+      "name": "Respond Review Package",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [2280, 140]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: 'failed', reason: $json.status ?? 'upstream_unavailable', error: $json.error ?? { message: 'Sherpa backend unavailable or returned an error.' } } }}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "id": "node-respond-error",
+      "name": "Respond Backend Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1620, 380]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [[{ "node": "Validate & Clean Input", "type": "main", "index": 0 }]]
+    },
+    "Manual Trigger": {
+      "main": [[{ "node": "Validate & Clean Input", "type": "main", "index": 0 }]]
+    },
+    "Validate & Clean Input": {
+      "main": [[{ "node": "Is Input Valid?", "type": "main", "index": 0 }]]
+    },
+    "Is Input Valid?": {
+      "main": [
+        [{ "node": "Call Sherpa Bedrock Endpoint", "type": "main", "index": 0 }],
+        [{ "node": "Respond Validation Error", "type": "main", "index": 0 }]
+      ]
+    },
+    "Call Sherpa Bedrock Endpoint": {
+      "main": [
+        [{ "node": "Validate Generated Lesson", "type": "main", "index": 0 }],
+        [{ "node": "Respond Backend Error", "type": "main", "index": 0 }]
+      ]
+    },
+    "Validate Generated Lesson": {
+      "main": [[{ "node": "Is Lesson Valid?", "type": "main", "index": 0 }]]
+    },
+    "Is Lesson Valid?": {
+      "main": [
+        [{ "node": "Expand Steps for Narration", "type": "main", "index": 0 }],
+        [{ "node": "Respond Backend Error", "type": "main", "index": 0 }]
+      ]
+    },
+    "Expand Steps for Narration": {
+      "main": [[{ "node": "Generate Narration (ElevenLabs TTS)", "type": "main", "index": 0 }]]
+    },
+    "Generate Narration (ElevenLabs TTS)": {
+      "main": [[{ "node": "Assemble Review Package", "type": "main", "index": 0 }]]
+    },
+    "Assemble Review Package": {
+      "main": [[{ "node": "Respond Review Package", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

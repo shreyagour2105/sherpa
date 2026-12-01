@@ -1,5 +1,6 @@
 import { CAD_TARGET_IDS, type CadAction, type CadState } from '@sherpa/shared'
-import { getExtrude, getSketch } from './cadReducer'
+import { Box, Check, Pencil, RefreshCw, RotateCcw, Spline, Square, X } from 'lucide-react'
+import { getExtrude, getFillet, getSketch } from './cadReducer'
 
 interface CadToolbarProps {
   state: CadState
@@ -11,13 +12,15 @@ interface CadToolbarProps {
 export function CadToolbar({ state, onAction, onResetAll, highlightedTarget }: CadToolbarProps) {
   const sketch = getSketch(state)
   const extrude = getExtrude(state)
+  const fillet = getFillet(state)
   const inSketch = state.mode === 'sketch'
   const inExtrude = state.mode === 'extrude'
+  const inFillet = state.mode === 'fillet'
 
   const btnClass = (targetId: string, active = false) => {
     const isHighlighted = highlightedTarget === targetId
     return [
-      'px-3 py-1.5 text-xs font-medium rounded border transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed',
+      'inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded border transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed',
       active
         ? 'bg-[#56764b] text-white border-[#56764b]'
         : 'bg-white text-[#252923] border-black/15 hover:bg-[#f4f2ec]',
@@ -26,16 +29,17 @@ export function CadToolbar({ state, onAction, onResetAll, highlightedTarget }: C
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-white border-b border-black/10 rounded-t-lg">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-white border-b border-black/10">
+      <div className="flex flex-wrap items-center gap-1.5">
         <button
           type="button"
           data-sherpa-target={CAD_TARGET_IDS.toolbarSketch}
           className={btnClass(CAD_TARGET_IDS.toolbarSketch, inSketch)}
-          disabled={inExtrude || (!inSketch && sketch !== null)}
+          disabled={inExtrude || inFillet || (!inSketch && sketch !== null)}
           onClick={() => onAction({ type: 'select_tool', target: CAD_TARGET_IDS.toolbarSketch, tool: 'sketch' })}
         >
-          Sketch
+          <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Sketch</span>
         </button>
 
         {inSketch && (
@@ -49,7 +53,8 @@ export function CadToolbar({ state, onAction, onResetAll, highlightedTarget }: C
                 onAction({ type: 'select_tool', target: CAD_TARGET_IDS.toolbarRectangle, tool: 'rectangle' })
               }
             >
-              Rectangle
+              <Square className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Rectangle</span>
             </button>
             <button
               type="button"
@@ -58,7 +63,8 @@ export function CadToolbar({ state, onAction, onResetAll, highlightedTarget }: C
               disabled={!state.activeSketch?.rectangle}
               onClick={() => onAction({ type: 'finish_sketch', target: CAD_TARGET_IDS.toolbarFinishSketch })}
             >
-              Finish sketch
+              <Check className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Finish sketch</span>
             </button>
             <button
               type="button"
@@ -66,37 +72,54 @@ export function CadToolbar({ state, onAction, onResetAll, highlightedTarget }: C
               className={btnClass(CAD_TARGET_IDS.toolbarCancelSketch)}
               onClick={() => onAction({ type: 'cancel_sketch', target: CAD_TARGET_IDS.toolbarCancelSketch })}
             >
-              Cancel sketch
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Cancel</span>
             </button>
           </>
         )}
+
+        <div className="h-4 w-px bg-black/10 mx-0.5" aria-hidden="true" />
 
         <button
           type="button"
           data-sherpa-target={CAD_TARGET_IDS.toolbarExtrude}
           className={btnClass(CAD_TARGET_IDS.toolbarExtrude, inExtrude)}
-          disabled={inSketch || !sketch || extrude !== null}
+          disabled={inSketch || inFillet || !sketch || extrude !== null}
           onClick={() => onAction({ type: 'select_tool', target: CAD_TARGET_IDS.toolbarExtrude, tool: 'extrude' })}
         >
-          Extrude
+          <Box className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Extrude</span>
+        </button>
+
+        <button
+          type="button"
+          data-sherpa-target={CAD_TARGET_IDS.toolbarFillet}
+          className={btnClass(CAD_TARGET_IDS.toolbarFillet, inFillet)}
+          disabled={inSketch || inExtrude || !extrude || fillet !== null}
+          onClick={() => onAction({ type: 'select_tool', target: CAD_TARGET_IDS.toolbarFillet, tool: 'fillet' })}
+        >
+          <Spline className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Fillet</span>
         </button>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5">
         <button
           type="button"
           data-sherpa-target={CAD_TARGET_IDS.toolbarResetView}
           className={btnClass(CAD_TARGET_IDS.toolbarResetView)}
           onClick={() => onAction({ type: 'reset_view', target: CAD_TARGET_IDS.toolbarResetView })}
         >
-          Reset view
+          <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Reset view</span>
         </button>
         <button
           type="button"
-          className="px-3 py-1.5 text-xs font-medium rounded border border-black/15 bg-white text-[#252923] hover:bg-[#f4f2ec] cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded border border-black/15 bg-white text-[#252923] hover:bg-[#f4f2ec] cursor-pointer"
           onClick={onResetAll}
         >
-          Reset part
+          <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Reset part</span>
         </button>
       </div>
     </div>

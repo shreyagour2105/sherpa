@@ -1,0 +1,212 @@
+[
+  {
+    "id": "Q01",
+    "topic": "Binary Number Basics",
+    "difficulty": "Easy",
+    "question": "What is the decimal value of the unsigned 4-bit binary number 1011?",
+    "options": {
+      "A": "9",
+      "B": "11",
+      "C": "13",
+      "D": "15"
+    },
+    "correct_option": "B",
+    "explanation": "Positional binary weights for 4 bits are 8, 4, 2, 1. Summing the active positions gives (1 * 8) + (0 * 4) + (1 * 2) + (1 * 1) = 11."
+  },
+  {
+    "id": "Q02",
+    "topic": "Binary Number Basics",
+    "difficulty": "Medium",
+    "question": "Which hexadecimal value corresponds to the 8-bit binary string 11100101?",
+    "options": {
+      "A": "0xE5",
+      "B": "0xD5",
+      "C": "0xE4",
+      "D": "0xF5"
+    },
+    "correct_option": "A",
+    "explanation": "Upper nibble 1110 equals 14 (E in hex), and lower nibble 0101 equals 5. Combining both nibbles gives 0xE5."
+  },
+  {
+    "id": "Q03",
+    "topic": "AND, OR and NOT Gates",
+    "difficulty": "Easy",
+    "question": "Under what condition will a 2-input AND gate output a HIGH (1) logic signal?",
+    "options": {
+      "A": "When at least one input is HIGH",
+      "B": "When both inputs are HIGH",
+      "C": "When the two inputs have different logic levels",
+      "D": "When both inputs are LOW"
+    },
+    "correct_option": "B",
+    "explanation": "An AND gate performs logical multiplication (Y = A · B) and outputs a HIGH state only when all inputs are simultaneously HIGH."
+  },
+  {
+    "id": "Q04",
+    "topic": "AND, OR and NOT Gates",
+    "difficulty": "Medium",
+    "question": "A circuit consists of a 2-input OR gate feeding directly into a NOT gate. If input A = 1 and input B = 0, what is the final output of the circuit?",
+    "options": {
+      "A": "1",
+      "B": "0",
+      "C": "High Impedance",
+      "D": "Undefined"
+    },
+    "correct_option": "B",
+    "explanation": "The OR gate evaluates 1 + 0 = 1. Passing this signal through a NOT gate inverts it to 0."
+  },
+  {
+    "id": "Q05",
+    "topic": "NAND, NOR, XOR and XNOR Gates",
+    "difficulty": "Medium",
+    "question": "Why are NAND and NOR gates classified as 'Universal Logic Gates' in digital electronics?",
+    "options": {
+      "A": "They consume significantly less power than basic AND and OR gates.",
+      "B": "Any arbitrary Boolean function or combinational logic circuit can be built using only NAND or only NOR gates.",
+      "C": "They operate at higher clock frequencies than inverter circuits.",
+      "D": "They do not require power supply lines in integrated circuit packages."
+    },
+    "correct_option": "B",
+    "explanation": "Gate universality means that NOT, AND, and OR functions can be built entirely using only NAND or only NOR gates."
+  },
+  {
+    "id": "Q06",
+    "topic": "NAND, NOR, XOR and XNOR Gates",
+    "difficulty": "Easy",
+    "question": "What is the output state of a 2-input XOR (Exclusive-OR) gate when both inputs are HIGH (A = 1, B = 1)?",
+    "options": {
+      "A": "1",
+      "B": "0",
+      "C": "Floating",
+      "D": "Alternating"
+    },
+    "correct_option": "B",
+    "explanation": "XOR outputs 1 only when inputs differ. When A = 1 and B = 1, the inputs are identical, producing an output of 0."
+  },
+  {
+    "id": "Q07",
+    "topic": "Truth Tables",
+    "difficulty": "Easy",
+    "question": "How many distinct rows are required in a complete truth table for a logic circuit with 4 binary inputs?",
+    "options": {
+      "A": "8",
+      "B": "12",
+      "C": "16",
+      "D": "32"
+    },
+    "correct_option": "C",
+    "explanation": "The number of rows in a truth table with N binary inputs is 2^N. For N = 4, 2^4 = 16 rows."
+  },
+  {
+    "id": "Q08",
+    "topic": "Truth Tables",
+    "difficulty": "Hard",
+    "question": "In a Sum-of-Products (SOP) expression extracted from a truth table, which minterm term corresponds to a row where input A = 1, B = 0, and C = 1?",
+    "options": {
+      "A": "A · B · C",
+      "B": "A' · B · C'",
+      "C": "A · B' · C",
+      "D": "A + B' + C"
+    },
+    "correct_option": "C",
+    "explanation": "In SOP minterms, inputs with value 1 are un-inverted and inputs with value 0 are inverted, giving A · B' · C."
+  },
+  {
+    "id": "Q09",
+    "topic": "Boolean Algebra",
+    "difficulty": "Medium",
+    "question": "Which simplified expression results from applying the Boolean Absorption Law to Y = A + (A · B)?",
+    "options": {
+      "A": "A · B",
+      "B": "B",
+      "C": "A",
+      "D": "A + B"
+    },
+    "correct_option": "C",
+    "explanation": "By factoring out A, we get A · (1 + B). Since 1 + B = 1, the expression simplifies directly to A."
+  },
+  {
+    "id": "Q10",
+    "topic": "Boolean Algebra",
+    "difficulty": "Hard",
+    "question": "Simplify the Boolean expression Y = (A + B) · (A + B') into its minimal literal form.",
+    "options": {
+      "A": "A",
+      "B": "B",
+      "C": "A · B",
+      "D": "A + B"
+    },
+    "correct_option": "A",
+    "explanation": "Expanding gives A·A + A·B' + A·B + B·B'. Since B·B' = 0 and A·B' + A·B = A(B'+B) = A(1) = A, the expression simplifies to A."
+  },
+  {
+    "id": "Q11",
+    "topic": "De Morgan's Laws",
+    "difficulty": "Medium",
+    "question": "According to De Morgan's First Law, what is the algebraically equivalent expression for (A · B)'?",
+    "options": {
+      "A": "A' · B'",
+      "B": "A' + B'",
+      "C": "A + B",
+      "D": "(A + B)'"
+    },
+    "correct_option": "B",
+    "explanation": "De Morgan's First Law states that the complement of a product equals the sum of the complements: (A · B)' = A' + B'."
+  },
+  {
+    "id": "Q12",
+    "topic": "Karnaugh Maps",
+    "difficulty": "Medium",
+    "question": "Why are column and row headers in a Karnaugh Map ordered using Gray Code (00, 01, 11, 10) rather than standard binary order (00, 01, 10, 11)?",
+    "options": {
+      "A": "To reduce memory overhead when rendering digital circuits in software.",
+      "B": "To ensure that adjacent grid cells differ by exactly one binary bit, allowing adjacent variable terms to cancel out.",
+      "C": "To eliminate the need for don't care conditions in logic minimization.",
+      "D": "To convert Sum-of-Products expressions directly into Product-of-Sums expressions."
+    },
+    "correct_option": "B",
+    "explanation": "Gray code ensures adjacent cells differ by only one bit, enabling algebraic cancellation when grouping adjacent 1s."
+  },
+  {
+    "id": "Q13",
+    "topic": "Karnaugh Maps",
+    "difficulty": "Hard",
+    "question": "Which of the following group sizes of adjacent 1s is INVALID when grouping cells in a Karnaugh Map?",
+    "options": {
+      "A": "2",
+      "B": "4",
+      "C": "6",
+      "D": "8"
+    },
+    "correct_option": "C",
+    "explanation": "Group sizes in a K-Map must strictly be powers of 2 (1, 2, 4, 8, 16). Grouping 6 cells is invalid."
+  },
+  {
+    "id": "Q14",
+    "topic": "Half-Adders and Full-Adders",
+    "difficulty": "Easy",
+    "question": "Which combination of logic gates forms the internal architecture of a single-bit Half-Adder?",
+    "options": {
+      "A": "One OR gate for Sum and one AND gate for Carry Out",
+      "B": "One XOR gate for Sum and one AND gate for Carry Out",
+      "C": "One NAND gate for Sum and one NOR gate for Carry Out",
+      "D": "One XNOR gate for Sum and one NOT gate for Carry Out"
+    },
+    "correct_option": "B",
+    "explanation": "A Half-Adder uses an XOR gate for the Sum output (S = A ⊕ B) and an AND gate for the Carry Out output (Cout = A · B)."
+  },
+  {
+    "id": "Q15",
+    "topic": "Half-Adders and Full-Adders",
+    "difficulty": "Hard",
+    "question": "What is the key functional advantage of a Full-Adder over a Half-Adder when constructing multi-bit binary adders?",
+    "options": {
+      "A": "A Full-Adder calculates sum outputs without generating any carry out signals.",
+      "B": "A Full-Adder accepts an incoming Carry In (Cin) bit from a lower-order bit stage, allowing multiple adders to be cascaded.",
+      "C": "A Full-Adder requires fewer physical logic gates than a Half-Adder circuit.",
+      "D": "A Full-Adder can perform binary multiplication directly without clock pulses."
+    },
+    "correct_option": "B",
+    "explanation": "A Full-Adder accepts a Carry In signal (Cin) from a preceding stage, enabling multi-bit cascading in Ripple Carry Adders."
+  }
+]

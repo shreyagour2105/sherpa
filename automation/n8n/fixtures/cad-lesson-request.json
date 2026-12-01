@@ -1,0 +1,14 @@
+{
+  "courseTitle": "3D CAD Fundamentals",
+  "topic": "Sketch a 60x40 mm rectangle on the Top plane and extrude it 20 mm",
+  "tool": "onshape-sim",
+  "difficulty": "beginner",
+  "educationalText": "Parametric 3D CAD begins by selecting a flat reference plane such as the Top plane and opening a 2D sketch.\n\nNext, draw a closed rectangular profile and apply exact dimensions in millimetres (60 mm width by 40 mm height) before finishing the sketch.\n\nFinally, extrude the closed profile 20 mm along the plane normal to create a 3D solid block.",
+  "source": {
+    "title": "Sherpa CAD Curriculum Notes",
+    "author": "Sherpa Team",
+    "url": "https://github.com/uvcederulo-json/sherpa",
+    "licence": "MIT",
+    "usage": "Original educational notes authored for Sherpa CAD practice."
+  }
+}

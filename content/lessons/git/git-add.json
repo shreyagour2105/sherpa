@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "git-add",
+  "tool": "git-sim",
+  "title": "Staging Changes with git add",
+  "description": "Practice selective staging with git add <file> and staging all changes with git add . before committing.",
+  "difficulty": "beginner",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "Git Reference Manual — git-add",
+      "url": "https://git-scm.com/docs/git-add",
+      "author": "Git Community",
+      "licence": "GPL-2.0",
+      "usage": "Concepts verified for accuracy; all Sherpa lesson text is original.",
+      "retrievedAt": "2026-12-01"
+    }
+  ],
+  "steps": [
+    {
+      "id": "init-repo",
+      "title": "Initialize repository",
+      "target": "git.terminal.input",
+      "narration": "Initialize the repository with `git init`.",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git init" },
+      "completion": { "op": "equals", "field": "git.initialized", "value": true },
+      "hint": "Type `git init` and press Enter.",
+      "commonMistake": "Running `git add` before `git init`.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "create-two-files",
+      "title": "Create two files",
+      "target": "git.editor.new",
+      "narration": "Save `README.md`, then click New file to create a second file (like `notes.txt`) so we have two files in the working tree.",
+      "ghostAction": { "type": "click", "target": "git.editor.new" },
+      "completion": { "op": "inRange", "field": "git.workingFileCount", "min": 2, "max": 100 },
+      "allowedTargets": ["git.editor.input", "git.editor.save"],
+      "hint": "Click Save for `README.md`, then click New file and create a second file.",
+      "commonMistake": "Overwriting the same file instead of clicking New file for the second one.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "stage-one-file",
+      "title": "Stage a single file",
+      "target": "git.terminal.input",
+      "narration": "Stage only `README.md` using `git add README.md`. Notice the other file stays untracked.",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git add README.md" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "git.stagedCount", "value": 1 },
+          { "op": "inRange", "field": "git.untrackedCount", "min": 1, "max": 100 }
+        ]
+      },
+      "hint": "Type `git add README.md` and press Enter.",
+      "commonMistake": "Using `git add .` too early when you only want to stage one file.",
+      "emotion": "curious"
+    },
+    {
+      "id": "stage-all-files",
+      "title": "Stage all remaining files",
+      "target": "git.terminal.input",
+      "narration": "Now stage the rest of your working tree at once using `git add .`.",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git add ." },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "inRange", "field": "git.stagedCount", "min": 2, "max": 100 },
+          { "op": "equals", "field": "git.untrackedCount", "value": 0 }
+        ]
+      },
+      "hint": "Type `git add .` and press Enter.",
+      "commonMistake": "Forgetting the dot `.` at the end of `git add .`.",
+      "emotion": "celebrating"
+    }
+  ]
+}

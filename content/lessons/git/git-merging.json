@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "git-merging",
+  "tool": "git-sim",
+  "title": "Merging Branches",
+  "description": "Combine work from a feature branch back into main using git switch and git merge.",
+  "difficulty": "intermediate",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Git Reference Manual — git-merge",
+      "url": "https://git-scm.com/docs/git-merge",
+      "author": "Git Community",
+      "licence": "GPL-2.0",
+      "usage": "Concepts verified for accuracy; all Sherpa lesson text is original.",
+      "retrievedAt": "2026-12-01"
+    }
+  ],
+  "steps": [
+    {
+      "id": "init-and-branch",
+      "title": "Create a feature branch with a commit",
+      "target": "git.terminal.input",
+      "narration": "Initialize the repo (`git init`), commit `README.md` on `main`, then create `feature` (`git switch -c feature`), edit `README.md`, save, stage, and commit.",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git switch -c feature" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "inRange", "field": "git.commitCount", "min": 2, "max": 100 },
+          { "op": "inRange", "field": "git.branchCount", "min": 2, "max": 50 },
+          { "op": "notEquals", "field": "git.currentBranch", "value": "main" }
+        ]
+      },
+      "allowedTargets": ["git.editor.input", "git.editor.save", "git.editor.new"],
+      "hint": "Make an initial commit on `main`, run `git switch -c feature`, save a change, `git add .`, and `git commit -m \"Feature work\"`.",
+      "commonMistake": "Making both commits on `main` without switching to `feature` first.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "switch-back-to-main",
+      "title": "Switch back to main",
+      "target": "git.terminal.input",
+      "narration": "Before merging `feature` into `main`, switch back to the receiving branch: `git switch main`.",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git switch main" },
+      "completion": { "op": "equals", "field": "git.currentBranch", "value": "main" },
+      "hint": "Type `git switch main` and press Enter.",
+      "commonMistake": "Running `git merge main` while still on `feature` instead of switching to `main` first.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "merge-feature",
+      "title": "Merge feature into main",
+      "target": "git.terminal.input",
+      "narration": "Now run `git merge feature` to bring the feature branch commits into `main`.",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git merge feature" },
+      "completion": { "op": "inRange", "field": "git.mergedCount", "min": 1, "max": 100 },
+      "hint": "Type `git merge feature` and press Enter.",
+      "commonMistake": "Misspelling the branch name in `git merge`.",
+      "cliExplanation": "`git merge <branch>` integrates `<branch>` into the currently checked-out branch.",
+      "emotion": "celebrating"
+    }
+  ]
+}

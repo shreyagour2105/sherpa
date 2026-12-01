@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "id": "de-and-gate",
+  "tool": "digital-electronics-sim",
+  "title": "AND Gate",
+  "description": "Understand how an AND gate works: it outputs 1 (HIGH) only when both inputs A and B are 1.",
+  "difficulty": "beginner",
+  "estimatedDuration": 3,
+  "sources": [
+    {
+      "title": "Digital Electronics — Sherpa Learning Guide (Lesson 1)",
+      "usage": "Adapted directly from the team's Digital Electronics educational guide."
+    }
+  ],
+  "steps": [
+    {
+      "id": "select-and-gate",
+      "title": "Select the AND gate",
+      "target": "de.gate.and",
+      "narration": "An AND gate produces output 1 only when both inputs are 1. Click AND in the gate bar to confirm the AND gate is active.",
+      "ghostAction": { "type": "click", "target": "de.gate.and" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "gate.type", "value": "AND" },
+          { "op": "actionPerformed", "action": "select_gate", "target": "de.gate.and" }
+        ]
+      },
+      "hint": "Click the AND button in the top toolbar.",
+      "commonMistake": "Clicking a different gate before selecting AND.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "test-single-high",
+      "title": "Turn Switch A ON (1)",
+      "target": "de.switch.a",
+      "narration": "Let's test what happens when only one input is HIGH. Click Switch A to turn it to 1 while Switch B stays 0, and watch the output light.",
+      "ghostAction": { "type": "click", "target": "de.switch.a" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "gate.type", "value": "AND" },
+          { "op": "equals", "field": "input.a", "value": 1 },
+          { "op": "equals", "field": "input.b", "value": 0 },
+          { "op": "equals", "field": "output.value", "value": 0 }
+        ]
+      },
+      "allowedTargets": ["de.switch.b"],
+      "mistakes": [
+        {
+          "when": {
+            "op": "all",
+            "conditions": [
+              { "op": "equals", "field": "input.a", "value": 0 },
+              { "op": "equals", "field": "input.b", "value": 1 }
+            ]
+          },
+          "feedback": "Notice that with only B = 1, the output is still 0. Now set Switch A to 1 and Switch B to 0 for this step."
+        }
+      ],
+      "hint": "Click Switch A once so A = 1 and B = 0. Notice the output stays 0.",
+      "commonMistake": "Assuming one HIGH input is enough to turn an AND gate ON.",
+      "emotion": "curious"
+    },
+    {
+      "id": "test-both-high",
+      "title": "Turn Switch B ON (1) as well",
+      "target": "de.switch.b",
+      "narration": "Only one HIGH input wasn't enough. Now click Switch B so both A and B are 1 at the same time.",
+      "ghostAction": { "type": "click", "target": "de.switch.b" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "gate.type", "value": "AND" },
+          { "op": "equals", "field": "input.a", "value": 1 },
+          { "op": "equals", "field": "input.b", "value": 1 },
+          { "op": "equals", "field": "output.value", "value": 1 }
+        ]
+      },
+      "allowedTargets": ["de.switch.a"],
+      "mistakes": [
+        {
+          "when": {
+            "op": "all",
+            "conditions": [
+              { "op": "equals", "field": "input.a", "value": 0 },
+              { "op": "equals", "field": "input.b", "value": 1 }
+            ]
+          },
+          "feedback": "You turned Switch A back off. Keep both A and B at 1 so the AND gate outputs 1."
+        }
+      ],
+      "hint": "Both inputs must be HIGH. Click Switch B so A = 1 and B = 1.",
+      "commonMistake": "Turning Switch A off before turning Switch B on.",
+      "emotion": "celebrating"
+    }
+  ]
+}

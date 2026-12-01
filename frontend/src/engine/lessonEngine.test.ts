@@ -22,21 +22,21 @@ function getHeroLesson() {
 }
 
 describe('lessonEngine', () => {
-  it('advances through all 3 CAD steps and persists progress', () => {
+  it('advances through all 9 CAD hero steps and persists progress', () => {
     const lesson = getHeroLesson()
+    expect(lesson.steps).toHaveLength(9)
     let engine = resetLessonEngine(createLessonEngine(lesson, cadAdapter), cadAdapter)
 
-    expect(currentStep(engine).id).toBe('start-sketch-top')
-
-    // Step 1: Sketch + Top plane
+    // Step 1: Activate Sketch
+    expect(currentStep(engine).id).toBe('activate-sketch')
     engine = dispatchLessonAction(engine, cadAdapter, { type: 'select_tool', target: ids.toolbarSketch, tool: 'sketch' })
-    expect(engine.stepIndex).toBe(0)
-    engine = dispatchLessonAction(engine, cadAdapter, { type: 'select_plane', target: ids.viewportPlaneTop, plane: 'top' })
-    expect(engine.stepIndex).toBe(1)
-    expect(currentStep(engine).id).toBe('draw-rectangle')
-    expect(engine.completedStepIds).toEqual(['start-sketch-top'])
+    expect(currentStep(engine).id).toBe('select-sketch-plane')
 
-    // Step 2: Rectangle + 60x40 + Finish
+    // Step 2: Select Top plane
+    engine = dispatchLessonAction(engine, cadAdapter, { type: 'select_plane', target: ids.viewportPlaneTop, plane: 'top' })
+    expect(currentStep(engine).id).toBe('draw-rectangle')
+
+    // Step 3: Draw rectangle
     engine = dispatchLessonAction(engine, cadAdapter, { type: 'select_tool', target: ids.toolbarRectangle, tool: 'rectangle' })
     engine = dispatchLessonAction(engine, cadAdapter, {
       type: 'draw_rectangle',
@@ -46,6 +46,9 @@ describe('lessonEngine', () => {
       x2: 20,
       y2: 20,
     })
+    expect(currentStep(engine).id).toBe('apply-dimensions')
+
+    // Step 4: Dimension 60 x 40 mm
     engine = dispatchLessonAction(engine, cadAdapter, {
       type: 'set_dimension',
       target: ids.propsWidth,
@@ -58,26 +61,43 @@ describe('lessonEngine', () => {
       dimension: 'height',
       value: 40,
     })
-    engine = dispatchLessonAction(engine, cadAdapter, { type: 'finish_sketch', target: ids.toolbarFinishSketch })
-    expect(engine.stepIndex).toBe(2)
-    expect(currentStep(engine).id).toBe('extrude-block')
+    expect(currentStep(engine).id).toBe('finish-sketch')
 
-    // Step 3: Extrude + select profile + 20mm + Confirm
+    // Step 5: Finish sketch
+    engine = dispatchLessonAction(engine, cadAdapter, { type: 'finish_sketch', target: ids.toolbarFinishSketch })
+    expect(currentStep(engine).id).toBe('extrude-solid')
+
+    // Step 6: Extrude 20 mm
     engine = dispatchLessonAction(engine, cadAdapter, { type: 'select_tool', target: ids.toolbarExtrude, tool: 'extrude' })
     engine = dispatchLessonAction(engine, cadAdapter, { type: 'select_profile', target: ids.viewportProfile })
     engine = dispatchLessonAction(engine, cadAdapter, { type: 'set_extrude_depth', target: ids.propsDepth, value: 20 })
     engine = dispatchLessonAction(engine, cadAdapter, { type: 'confirm_extrude', target: ids.propsExtrudeConfirm })
+    expect(currentStep(engine).id).toBe('select-edge')
+
+    // Step 7: Select an edge
+    engine = dispatchLessonAction(engine, cadAdapter, { type: 'select_edge', target: ids.viewportEdge, edgeId: 'edge-top-front' })
+    expect(currentStep(engine).id).toBe('apply-fillet')
+
+    // Step 8: Apply 3 mm fillet
+    engine = dispatchLessonAction(engine, cadAdapter, { type: 'select_tool', target: ids.toolbarFillet, tool: 'fillet' })
+    engine = dispatchLessonAction(engine, cadAdapter, { type: 'set_fillet_radius', target: ids.propsFilletRadius, value: 3 })
+    engine = dispatchLessonAction(engine, cadAdapter, { type: 'confirm_fillet', target: ids.propsFilletConfirm })
+    expect(currentStep(engine).id).toBe('inspect-part')
+
+    // Step 9: Inspect finished part (orbit)
+    engine = dispatchLessonAction(engine, cadAdapter, { type: 'camera', target: ids.viewport, mode: 'orbit' })
 
     expect(engine.status).toBe('completed')
-    expect(engine.completedStepIds).toEqual(['start-sketch-top', 'draw-rectangle', 'extrude-block'])
+    expect(engine.completedStepIds).toHaveLength(9)
 
     const saved = loadLessonProgress(lesson.id)
     expect(saved?.status).toBe('completed')
-    expect(saved?.completedStepIds).toHaveLength(3)
+    expect(saved?.completedStepIds).toHaveLength(9)
 
     const ctx = buildTutorContext(engine, cadAdapter)
     expect(ctx.lessonStatus).toBe('completed')
     expect(ctx.simulatorState['solid.depth']).toBe(20)
+    expect(ctx.simulatorState['fillet.appliedRadius']).toBe(3)
   })
 
   it('detects mistakes, rejects off-target controls, and reveals hint after 2 attempts', () => {
@@ -89,11 +109,15 @@ describe('lessonEngine', () => {
     expect(engine.incorrectAttempts).toBe(1)
     expect(engine.hintVisible).toBe(false)
 
-    // Start sketch, then pick wrong plane (front) -> triggers mistake rule & reveals hint
+    // Advance to step 2 (select-sketch-plane), then pick wrong plane (front)
     engine = dispatchLessonAction(engine, cadAdapter, { type: 'select_tool', target: ids.toolbarSketch, tool: 'sketch' })
+    expect(currentStep(engine).id).toBe('select-sketch-plane')
     engine = dispatchLessonAction(engine, cadAdapter, { type: 'select_plane', target: ids.viewportPlaneFront, plane: 'front' })
-    expect(engine.stepIndex).toBe(0)
+    expect(engine.stepIndex).toBe(1)
     expect(engine.mistakeFeedback).toContain('vertical')
+
+    // Another wrong plane (right) -> reveals hint
+    engine = dispatchLessonAction(engine, cadAdapter, { type: 'select_plane', target: ids.viewportPlaneRight, plane: 'right' })
     expect(engine.hintVisible).toBe(true)
   })
 
@@ -107,17 +131,16 @@ describe('lessonEngine', () => {
     expect(engine.stepIndex).toBe(0)
     expect(engine.simState).toBe(beforeSim)
 
-    // Complete step 1
+    // Complete steps 1 & 2
     engine = dispatchLessonAction(engine, cadAdapter, { type: 'select_tool', target: ids.toolbarSketch, tool: 'sketch' })
     engine = dispatchLessonAction(engine, cadAdapter, { type: 'select_plane', target: ids.viewportPlaneTop, plane: 'top' })
-    expect(engine.stepIndex).toBe(1)
+    expect(currentStep(engine).id).toBe('draw-rectangle')
 
-    // Make partial progress in step 2, then restart step 2
     engine = dispatchLessonAction(engine, cadAdapter, { type: 'select_tool', target: ids.toolbarRectangle, tool: 'rectangle' })
     expect(engine.simState.activeTool).toBe('rectangle')
 
     engine = restartCurrentStep(engine)
-    expect(engine.stepIndex).toBe(1)
+    expect(currentStep(engine).id).toBe('draw-rectangle')
     expect(engine.simState.activeSketch?.plane).toBe('top')
     expect(engine.simState.activeTool).toBe('sketch')
   })

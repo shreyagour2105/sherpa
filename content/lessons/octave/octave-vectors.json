@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "octave-vectors",
+  "tool": "octave-sim",
+  "title": "Row vectors, column vectors, and colon ranges",
+  "description": "Build 1D row and column vectors using brackets, semicolons, colon ranges, and linspace.",
+  "difficulty": "beginner",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "GNU Octave Manual — Ranges and Matrices",
+      "url": "https://docs.octave.org/latest/Matrices.html",
+      "usage": "Concepts paraphrased for vector construction and colon ranges."
+    }
+  ],
+  "steps": [
+    {
+      "id": "row-vector",
+      "title": "Create a row vector",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "Spaces or commas inside square brackets create a row vector. Run v = [1 2 3 4 5] to create a 1x5 row vector.",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "v = [1 2 3 4 5]" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.hasVector", "value": true },
+          { "op": "equals", "field": "octave.matrixRows", "value": 1 },
+          { "op": "equals", "field": "octave.matrixCols", "value": 5 }
+        ]
+      },
+      "hint": "Type v = [1 2 3 4 5] and press Enter or click Run.",
+      "commonMistake": "Using semicolons between numbers, which makes a column vector instead of a row vector.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "column-vector",
+      "title": "Create a column vector",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "Semicolons inside brackets start a new row. Run w = [10; 20; 30] to build a 3x1 column vector.",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "w = [10; 20; 30]" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.matrixRows", "value": 3 },
+          { "op": "equals", "field": "octave.matrixCols", "value": 1 }
+        ]
+      },
+      "hint": "Type w = [10; 20; 30] and run it.",
+      "commonMistake": "Using commas instead of semicolons.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "colon-range",
+      "title": "Generate a colon range",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "The colon operator start:step:stop generates evenly spaced sequences. Run t = 0:0.5:2 to create [0, 0.5, 1, 1.5, 2].",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "t = 0:0.5:2" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.lastResultType", "value": "vector" },
+          { "op": "equals", "field": "octave.matrixCols", "value": 5 }
+        ]
+      },
+      "hint": "Type t = 0:0.5:2 and run the command.",
+      "commonMistake": "Putting the stop value before the step size.",
+      "emotion": "curious"
+    },
+    {
+      "id": "linspace-vector",
+      "title": "Use linspace for exact point counts",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "When you know how many points you want, use linspace(start, stop, n). Run u = linspace(0, 10, 6).",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "u = linspace(0, 10, 6)" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.lastResultType", "value": "vector" },
+          { "op": "equals", "field": "octave.matrixCols", "value": 6 }
+        ]
+      },
+      "hint": "Type u = linspace(0, 10, 6) and run it.",
+      "commonMistake": "Passing the step size instead of the total number of points as the third argument.",
+      "emotion": "celebrating"
+    }
+  ]
+}

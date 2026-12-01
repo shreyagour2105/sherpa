@@ -135,4 +135,42 @@ describe('cadReducer', () => {
       expect(allowed.has(key)).toBe(true)
     }
   })
+
+  it('supports edge selection, fillet radius validation, and fillet feature creation', () => {
+    let state = createInitialCadState()
+    state = applyCadAction(state, { type: 'select_tool', target: ids.toolbarSketch, tool: 'sketch' })
+    state = applyCadAction(state, { type: 'select_plane', target: ids.treePlaneTop, plane: 'top' })
+    state = applyCadAction(state, { type: 'select_tool', target: ids.toolbarRectangle, tool: 'rectangle' })
+    state = applyCadAction(state, { type: 'draw_rectangle', target: ids.viewport, x1: 0, y1: 0, x2: 60, y2: 40 })
+    state = applyCadAction(state, { type: 'finish_sketch', target: ids.toolbarFinishSketch })
+    state = applyCadAction(state, { type: 'select_tool', target: ids.toolbarExtrude, tool: 'extrude' })
+    state = applyCadAction(state, { type: 'select_profile', target: ids.viewportProfile })
+    state = applyCadAction(state, { type: 'set_extrude_depth', target: ids.propsDepth, value: 20 })
+    state = applyCadAction(state, { type: 'confirm_extrude', target: ids.propsExtrudeConfirm })
+
+    // Select an edge
+    state = applyCadAction(state, { type: 'select_edge', target: ids.viewportEdge, edgeId: 'edge-top-front' })
+    expect(state.lastAction?.ok).toBe(true)
+    expect(state.selection).toEqual({ kind: 'edge', id: 'edge-top-front' })
+
+    // Open fillet tool (carries selected edge)
+    state = applyCadAction(state, { type: 'select_tool', target: ids.toolbarFillet, tool: 'fillet' })
+    expect(state.mode).toBe('fillet')
+    expect(state.filletDraft?.edgeId).toBe('edge-top-front')
+
+    // Reject invalid / impossible radii (0, -2, >= half of shortest 20mm edge = 10mm)
+    for (const bad of [0, -2, 10, 25, Number.NaN]) {
+      const res = applyCadAction(state, { type: 'set_fillet_radius', target: ids.propsFilletRadius, value: bad })
+      expect(res.lastAction?.ok).toBe(false)
+    }
+
+    // Apply valid 3 mm radius and confirm
+    state = applyCadAction(state, { type: 'set_fillet_radius', target: ids.propsFilletRadius, value: 3 })
+    state = applyCadAction(state, { type: 'confirm_fillet', target: ids.propsFilletConfirm })
+    expect(state.lastAction?.ok).toBe(true)
+    expect(state.mode).toBe('part')
+    expect(state.features).toHaveLength(3)
+    expect(cadFields(state)['fillet.count']).toBe(1)
+    expect(cadFields(state)['fillet.appliedRadius']).toBe(3)
+  })
 })

@@ -1,6 +1,6 @@
 import { CAD_TARGET_IDS, type CadAction, type CadState } from '@sherpa/shared'
 import { useState } from 'react'
-import { getExtrude, getSketch } from './cadReducer'
+import { getExtrude, getFillet, getSketch } from './cadReducer'
 
 interface CadPropertiesPanelProps {
   state: CadState
@@ -13,6 +13,9 @@ function DimensionInput({
   label,
   targetId,
   value,
+  step = '1',
+  min = '1',
+  max = '500',
   highlighted,
   onCommit,
 }: {
@@ -20,6 +23,9 @@ function DimensionInput({
   label: string
   targetId: string
   value: number
+  step?: string
+  min?: string
+  max?: string
   highlighted: boolean
   onCommit: (next: number) => void
 }) {
@@ -38,9 +44,9 @@ function DimensionInput({
         <input
           id={id}
           type="number"
-          step="1"
-          min="1"
-          max="500"
+          step={step}
+          min={min}
+          max={max}
           data-sherpa-target={targetId}
           value={focused ? draft : String(value)}
           onFocus={() => {
@@ -55,7 +61,9 @@ function DimensionInput({
             }
           }}
           onBlur={() => {
-            commit()
+            if (Number.parseFloat(draft) !== value) {
+              commit()
+            }
             setFocused(false)
           }}
           className={`w-full px-2.5 py-1.5 text-xs rounded border bg-white text-[#252923] ${
@@ -78,6 +86,7 @@ function DimensionInput({
 export function CadPropertiesPanel({ state, onAction, highlightedTarget }: CadPropertiesPanelProps) {
   const sketch = getSketch(state)
   const extrude = getExtrude(state)
+  const fillet = getFillet(state)
   const rect = state.activeSketch?.rectangle ?? null
 
   return (
@@ -198,15 +207,84 @@ export function CadPropertiesPanel({ state, onAction, highlightedTarget }: CadPr
         </div>
       )}
 
+      {state.mode === 'fillet' && state.filletDraft && (
+        <div className="space-y-3">
+          <div className="space-y-1">
+            <span className="text-xs font-medium text-[#252923]">Target edge</span>
+            <button
+              type="button"
+              data-sherpa-target={CAD_TARGET_IDS.propsFilletEdge}
+              onClick={() =>
+                onAction({
+                  type: 'select_edge',
+                  target: CAD_TARGET_IDS.propsFilletEdge,
+                  edgeId: state.filletDraft?.edgeId ?? 'edge-top-front',
+                })
+              }
+              className={`w-full text-left px-2.5 py-1.5 text-xs rounded border cursor-pointer ${
+                state.filletDraft.edgeId
+                  ? 'bg-[#cedcc5]/55 border-[#56764b] text-[#252923] font-medium'
+                  : 'bg-[#f4f2ec] border-black/15 text-neutral-600'
+              }`}
+            >
+              {state.filletDraft.edgeId ? `Selected: ${state.filletDraft.edgeId}` : 'Click a top edge in 3D'}
+            </button>
+          </div>
+
+          <DimensionInput
+            id="cad-fillet-radius-input"
+            label="Radius (mm)"
+            targetId={CAD_TARGET_IDS.propsFilletRadius}
+            value={state.filletDraft.radius}
+            step="0.5"
+            min="0.5"
+            max="50"
+            highlighted={highlightedTarget === CAD_TARGET_IDS.propsFilletRadius}
+            onCommit={(value) =>
+              onAction({ type: 'set_fillet_radius', target: CAD_TARGET_IDS.propsFilletRadius, value })
+            }
+          />
+
+          <p className="text-[11px] text-neutral-500">
+            Practice approximation: rounds all block edges uniformly at the chosen radius.
+          </p>
+
+          <div className="flex gap-2 pt-1">
+            <button
+              type="button"
+              data-sherpa-target={CAD_TARGET_IDS.propsFilletConfirm}
+              onClick={() => onAction({ type: 'confirm_fillet', target: CAD_TARGET_IDS.propsFilletConfirm })}
+              className={`flex-1 px-3 py-1.5 text-xs font-medium rounded bg-[#56764b] text-white hover:bg-[#47623d] cursor-pointer ${
+                highlightedTarget === CAD_TARGET_IDS.propsFilletConfirm ? 'ring-2 ring-[#56764b] ring-offset-1' : ''
+              }`}
+            >
+              Confirm
+            </button>
+            <button
+              type="button"
+              data-sherpa-target={CAD_TARGET_IDS.propsFilletCancel}
+              onClick={() => onAction({ type: 'cancel_fillet', target: CAD_TARGET_IDS.propsFilletCancel })}
+              className="px-3 py-1.5 text-xs font-medium rounded border border-black/15 bg-white hover:bg-[#f4f2ec] cursor-pointer"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
       {state.mode === 'part' && (
         <div className="space-y-2 text-xs text-neutral-600">
           {extrude && sketch ? (
             <div className="space-y-1">
-              <p className="font-medium text-[#252923]">Solid part ready</p>
+              <p className="font-medium text-[#252923]">{fillet ? 'Filleted part ready' : 'Solid part ready'}</p>
               <p>
                 Block: {sketch.rectangle.width} × {sketch.rectangle.height} × {extrude.depth} mm
               </p>
               <p>Plane: {sketch.plane.toUpperCase()}</p>
+              {fillet && <p>Fillet: R{fillet.radius} mm</p>}
+              {state.selection?.kind === 'edge' && (
+                <p className="text-[#56764b] font-medium">Selected edge: {state.selection.id}</p>
+              )}
             </div>
           ) : sketch ? (
             <div className="space-y-1">

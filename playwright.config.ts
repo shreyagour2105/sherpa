@@ -22,10 +22,20 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    command: 'npm run dev -w frontend -- --port 5173 --strictPort',
-    url: 'http://localhost:5173',
-    reuseExistingServer: !process.env.CI,
-    timeout: 30_000,
-  },
+  // The app talks to the API, so e2e runs both. The backend needs no keys: AI and voice
+  // then use reviewed offline content, which is what CI should exercise.
+  webServer: [
+    {
+      command: 'npm run dev -w backend',
+      url: 'http://localhost:8787/api/health',
+      reuseExistingServer: !process.env.CI,
+      timeout: 30_000,
+    },
+    {
+      command: 'npm run dev -w frontend -- --port 5173 --strictPort',
+      url: 'http://localhost:5173',
+      reuseExistingServer: !process.env.CI,
+      timeout: 30_000,
+    },
+  ],
 })

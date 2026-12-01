@@ -1,4 +1,4 @@
-import type { CadPlane, CadRectangle } from '@sherpa/shared'
+import type { CadEdgeId, CadPlane, CadRectangle } from '@sherpa/shared'
 
 /**
  * Pure 2D-sketch <-> 3D-world coordinate mapping for the three reference planes.
@@ -57,4 +57,46 @@ export function solidBoxDimensions(plane: CadPlane, rect: CadRectangle, depth: n
     case 'right':
       return [depth, rect.height, rect.width]
   }
+}
+
+export interface SelectableEdgeSpec {
+  id: CadEdgeId
+  position: [number, number, number]
+  size: [number, number, number]
+}
+
+/**
+ * Returns world-space hit-box / highlight bar specs for the four edges of the
+ * extruded cap face so learners can click any edge directly in 3D.
+ */
+export function solidTopEdges(plane: CadPlane, rect: CadRectangle, depth: number): SelectableEdgeSpec[] {
+  const [cx, cy, cz] = sketchRectCenterWorld(plane, rect, depth / 2)
+  const [w, h, d] = solidBoxDimensions(plane, rect, depth)
+  const t = 2.8 // clickable bar thickness in mm
+
+  if (plane === 'top') {
+    const topY = cy + h / 2
+    return [
+      { id: 'edge-top-front', position: [cx, topY, cz + d / 2], size: [w, t, t] },
+      { id: 'edge-top-back', position: [cx, topY, cz - d / 2], size: [w, t, t] },
+      { id: 'edge-top-left', position: [cx - w / 2, topY, cz], size: [t, t, d] },
+      { id: 'edge-top-right', position: [cx + w / 2, topY, cz], size: [t, t, d] },
+    ]
+  }
+  if (plane === 'front') {
+    const frontZ = cz + d / 2
+    return [
+      { id: 'edge-top-front', position: [cx, cy + h / 2, frontZ], size: [w, t, t] },
+      { id: 'edge-top-back', position: [cx, cy - h / 2, frontZ], size: [w, t, t] },
+      { id: 'edge-top-left', position: [cx - w / 2, cy, frontZ], size: [t, h, t] },
+      { id: 'edge-top-right', position: [cx + w / 2, cy, frontZ], size: [t, h, t] },
+    ]
+  }
+  const rightX = cx + w / 2
+  return [
+    { id: 'edge-top-front', position: [rightX, cy + h / 2, cz], size: [t, t, d] },
+    { id: 'edge-top-back', position: [rightX, cy - h / 2, cz], size: [t, t, d] },
+    { id: 'edge-top-left', position: [rightX, cy, cz - d / 2], size: [t, h, t] },
+    { id: 'edge-top-right', position: [rightX, cy, cz + d / 2], size: [t, h, t] },
+  ]
 }
