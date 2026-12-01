@@ -91,11 +91,11 @@ npm run test:e2e     # Playwright + Axe Core browser suite
 
 ### Recent Commits
 
+- `b7bc77b brainwave: add conversation history, multi-course hints, TTS caching, and hourly budgets`
+- `d836f41 scribble: update generated README sections [skip ci]`
 - `58c50d2 unbreak: fix @sherpa/shared Dockerfile build, copy shared/src, and add .dockerignore`
 - `1825c94 build: serve React frontend and API from single Render Docker service`
 - `2c967b5 scribble: update generated README sections [skip ci]`
-- `5c632a5 unbreak: add Gemini 503/429 retries, secondary model fallback, diagnostics, and CAD offline FAQs`
-- `dac6bc0 scribble: update generated README sections [skip ci]`
 
 ### wHACKiest Commit Prefixes
 
