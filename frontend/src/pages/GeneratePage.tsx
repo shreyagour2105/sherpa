@@ -5,11 +5,11 @@ import { SiteFooter, SiteHeader } from '../components/SiteHeader'
 import { storeGeneratedLesson } from '../features/lessons/lessonRegistry'
 import { ApiClientError, generateLesson } from '../services/api'
 
-const TOOLS: { id: SimulatorId; label: string }[] = [
-  { id: 'onshape-sim', label: '3D CAD practice simulator' },
-  { id: 'github-sim', label: 'GitHub-style simulator' },
-  { id: 'git-sim', label: 'Git terminal simulator' },
-]
+// Every simulator registered in the shared registry can host a generated lesson (CAD first).
+const TOOLS: { id: SimulatorId; label: string }[] = (Object.keys(SIMULATOR_REGISTRY) as SimulatorId[]).map((id) => ({
+  id,
+  label: SIMULATOR_REGISTRY[id]?.label ?? id,
+}))
 
 type Phase =
   | { kind: 'idle' }
