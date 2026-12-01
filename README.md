@@ -91,11 +91,11 @@ npm run test:e2e     # Playwright + Axe Core browser suite
 
 ### Recent Commits
 
-- `b7bc77b brainwave: add conversation history, multi-course hints, TTS caching, and hourly budgets`
-- `d836f41 scribble: update generated README sections [skip ci]`
-- `58c50d2 unbreak: fix @sherpa/shared Dockerfile build, copy shared/src, and add .dockerignore`
-- `1825c94 build: serve React frontend and API from single Render Docker service`
-- `2c967b5 scribble: update generated README sections [skip ci]`
+- `6eb4d8c scribble: add docs/HANDOFF-ECTO.md with integration plan and verification status`
+- `c84b330 checkpoint: add regression tests for Ecto intelligence, provider resilience, and voice lifecycle`
+- `2a40ee5 whack: complete ElevenLabs voice state machine, media events, speech normalization, and controls`
+- `808c6f5 tune: add provider resilience, circuit breakers, Retry-After, concurrency limits, and hourly budgets`
+- `c8acc8e brainwave: wire bounded conversation history, assessment guard, and provider origin in tutor routes`
 
 ### wHACKiest Commit Prefixes
 
