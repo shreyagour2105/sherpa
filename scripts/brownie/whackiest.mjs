@@ -12,7 +12,7 @@ export const WHACKIEST_PREFIXES = [
   'scribble',
   'tune',
   'checkpoint',
-] as const
+]
 
 const PREFIX_RE = new RegExp(`^(${WHACKIEST_PREFIXES.join('|')}):\\s+.{4,}`, 'i')
 
@@ -20,7 +20,7 @@ const PREFIX_RE = new RegExp(`^(${WHACKIEST_PREFIXES.join('|')}):\\s+.{4,}`, 'i'
  * Classifies a staged diff (file paths + diff text) into one of the 9 wHACKiest prefixes
  * and returns a meaningful commit message suggestion.
  */
-export function classifyDiff(files: string[], diffText: string) {
+export function classifyDiff(files, diffText) {
   const joined = `${files.join('\n')}\n${diffText}`.toLowerCase()
 
   let prefix = 'whack'
@@ -53,12 +53,12 @@ export function classifyDiff(files: string[], diffText: string) {
   return { prefix, summary, message }
 }
 
-export function isValidWhackiestMessage(message: string): boolean {
+export function isValidWhackiestMessage(message) {
   const firstLine = message.split(/\r?\n/)[0]?.trim() ?? ''
   return PREFIX_RE.test(firstLine)
 }
 
-export function getStagedFiles(): string[] {
+export function getStagedFiles() {
   const out = execFileSync('git', ['diff', '--cached', '--name-only'], { encoding: 'utf8' })
   return out
     .split(/\r?\n/)
@@ -66,7 +66,7 @@ export function getStagedFiles(): string[] {
     .filter(Boolean)
 }
 
-export function getStagedDiff(): string {
+export function getStagedDiff() {
   return execFileSync('git', ['diff', '--cached', '--unified=2'], {
     encoding: 'utf8',
     maxBuffer: 2 * 1024 * 1024,
