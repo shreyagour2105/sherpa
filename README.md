@@ -91,11 +91,11 @@ npm run test:e2e     # Playwright + Axe Core browser suite
 
 ### Recent Commits
 
+- `a83e173 unbreak: normalize Gemini model prefix and raise maxOutputTokens floor`
+- `43c93f0 scribble: update generated README sections [skip ci]`
 - `1ef014b unbreak: normalize Gemini provider config, expand Reset view FAQ, and log fallback reason`
 - `15abecc scribble: update generated README sections [skip ci]`
 - `c48676e unbreak: surface tutor validation details and add multi-simulator regression tests`
-- `7c15e9b scribble: update generated README sections [skip ci]`
-- `fa8d333 experiment: add root README and update LandingPage course showcase test`
 
 ### wHACKiest Commit Prefixes
 
