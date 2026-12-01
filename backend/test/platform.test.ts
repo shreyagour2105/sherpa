@@ -32,9 +32,9 @@ describe('foundation', () => {
   it('serves reviewed lessons read-only', async () => {
     const { app } = await makeApp()
     const list = await request(app).get('/api/lessons')
-    expect(list.body.lessons).toHaveLength(35)
+    expect(list.body.lessons).toHaveLength(43)
     expect(new Set(list.body.lessons.map((l: { tool: string }) => l.tool))).toEqual(
-      new Set(['onshape-sim', 'github-sim', 'git-sim', 'octave-sim']),
+      new Set(['onshape-sim', 'digital-electronics-sim', 'github-sim', 'git-sim', 'octave-sim']),
     )
     expect((await request(app).get('/api/lessons/nope')).status).toBe(404)
   })

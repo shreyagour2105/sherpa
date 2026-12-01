@@ -19,6 +19,7 @@ import {
   currentStep,
   dispatchLessonAction,
   resetLessonEngine,
+  restartCurrentStep,
   showStepHint,
   triggerGhostReplay,
   type LessonEngineState,
@@ -317,6 +318,10 @@ export function LessonPlayer({ lesson, generated }: LessonPlayerProps) {
               hintLoading={hintLoading}
               onReplay={() => setEngine((prev) => triggerGhostReplay(prev))}
               onHint={() => void requestHint('requested')}
+              onRestartStep={() => {
+                setEngine((prev) => restartCurrentStep(prev))
+                setHint(null)
+              }}
               stepEmotion={step.emotion}
             />
           ) : (

@@ -3,9 +3,10 @@ import { REVIEWED_LESSON_IDS } from '../lessons/lessonRegistry'
 import { COURSES } from './courses'
 
 describe('course registry', () => {
-  it('has the 12 courses from the brief, with unique ids', () => {
+  it('has the 13 courses (12 original + Digital Electronics), with unique ids', () => {
     expect(COURSES.map((c) => c.title)).toEqual([
       '3D CAD Fundamentals',
+      'Digital Electronics',
       'GitHub Essentials',
       'Git Fundamentals',
       'MATLAB and GNU Octave',
@@ -18,21 +19,23 @@ describe('course registry', () => {
       'Cybersecurity Fundamentals',
       'Blender',
     ])
-    expect(new Set(COURSES.map((c) => c.id)).size).toBe(12)
+    expect(new Set(COURSES.map((c) => c.id)).size).toBe(13)
   })
 
-  it('marks the 4 implemented courses interactive, backed by reviewed lessons', () => {
+  it('marks the 5 implemented courses interactive, backed by reviewed lessons', () => {
     const available = COURSES.filter((c) => c.status === 'available')
     expect(available.map((c) => c.id)).toEqual([
       'cad-fundamentals',
+      'digital-electronics',
       'github-collaboration',
       'git-fundamentals',
       'numerical-computing',
     ])
     expect(available[0].lessonIds).toHaveLength(7)
-    expect(available[1].lessonIds).toHaveLength(8)
-    expect(available[2].lessonIds).toHaveLength(10)
+    expect(available[1].lessonIds).toHaveLength(5)
+    expect(available[2].lessonIds).toHaveLength(8)
     expect(available[3].lessonIds).toHaveLength(10)
+    expect(available[4].lessonIds).toHaveLength(10)
     for (const c of available) {
       for (const id of c.lessonIds) expect(REVIEWED_LESSON_IDS).toContain(id)
     }

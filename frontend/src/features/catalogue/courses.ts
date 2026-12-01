@@ -147,6 +147,7 @@ const INPUTS: CourseInput[] = [
       'cad-fillets-edges',
       'cad-mounting-bracket',
     ],
+  },
   {
     id: 'digital-electronics',
     title: 'Digital Electronics',
