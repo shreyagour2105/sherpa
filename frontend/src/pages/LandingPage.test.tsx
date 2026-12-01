@@ -6,10 +6,16 @@ import { LandingPage } from './LandingPage'
 afterEach(cleanup)
 
 describe('LandingPage', () => {
-  it('leads with one headline and links to the working CAD lesson', () => {
+  it('has one headline, a CTA into the working CAD lesson and the required sections', () => {
     render(<LandingPage />, { wrapper: MemoryRouter })
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Stop watching tutorials. Let Ecto show you.')
-    expect(screen.getByRole('link', { name: 'Build your first 3D part' })).toHaveAttribute('href', '/lessons/cad-sketch-extrude')
-    expect(screen.getByRole('link', { name: 'Browse all 12 courses' })).toHaveAttribute('href', '/courses')
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.getByRole('link', { name: 'Start the 3D CAD course' })).toHaveAttribute('href', '/learn/cad-orientation')
+    for (const name of ['Meet Ecto', 'How guided learning works', 'Start with 3D CAD', 'Turn a lecture into a lesson', 'Technical education anyone can start']) {
+      expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument()
+    }
+    const nav = screen.getByRole('navigation', { name: 'Main' })
+    expect(nav).toHaveTextContent('Explore courses')
+    expect(nav).toHaveTextContent('About')
+    expect(nav).toHaveTextContent('Start learning')
   })
 })
