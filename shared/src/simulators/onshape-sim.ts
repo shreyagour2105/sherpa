@@ -11,15 +11,20 @@ export const CAD_PLANES = ['top', 'front', 'right'] as const
 export const CadPlaneSchema = z.enum(CAD_PLANES)
 export type CadPlane = z.infer<typeof CadPlaneSchema>
 
-export const CAD_MODES = ['part', 'sketch', 'extrude'] as const
-export const CAD_TOOLS = ['select', 'sketch', 'rectangle', 'extrude'] as const
+export const CAD_MODES = ['part', 'sketch', 'extrude', 'fillet'] as const
+export const CAD_TOOLS = ['select', 'sketch', 'rectangle', 'extrude', 'fillet'] as const
 export const CadToolSchema = z.enum(CAD_TOOLS)
 export type CadTool = z.infer<typeof CadToolSchema>
+
+export const CAD_EDGE_IDS = ['edge-top-front', 'edge-top-back', 'edge-top-left', 'edge-top-right'] as const
+export const CadEdgeIdSchema = z.enum(CAD_EDGE_IDS)
+export type CadEdgeId = z.infer<typeof CadEdgeIdSchema>
 
 /** Millimetre limits enforced by the simulator. */
 export const CAD_LIMITS = {
   dimension: { min: 1, max: 500 },
   extrudeDepth: { min: 1, max: 500 },
+  filletRadius: { min: 0.5, max: 50 },
   /** Drawing area half-extent on any sketch plane. */
   sketchExtent: 250,
 } as const
@@ -38,9 +43,17 @@ export const CadSketchFeatureSchema = z
 export const CadExtrudeFeatureSchema = z
   .object({ id: z.string().max(32), type: z.literal('extrude'), name: z.string().max(40), profileId: z.string().max(32), depth: mm.positive() })
   .strict()
-export const CadFeatureSchema = z.discriminatedUnion('type', [CadSketchFeatureSchema, CadExtrudeFeatureSchema])
+export const CadFilletFeatureSchema = z
+  .object({ id: z.string().max(32), type: z.literal('fillet'), name: z.string().max(40), edgeId: CadEdgeIdSchema, radius: mm.positive() })
+  .strict()
+export const CadFeatureSchema = z.discriminatedUnion('type', [
+  CadSketchFeatureSchema,
+  CadExtrudeFeatureSchema,
+  CadFilletFeatureSchema,
+])
 export type CadSketchFeature = z.infer<typeof CadSketchFeatureSchema>
 export type CadExtrudeFeature = z.infer<typeof CadExtrudeFeatureSchema>
+export type CadFilletFeature = z.infer<typeof CadFilletFeatureSchema>
 export type CadFeature = z.infer<typeof CadFeatureSchema>
 
 export const CadSelectionSchema = z.union([
@@ -48,6 +61,7 @@ export const CadSelectionSchema = z.union([
   z.object({ kind: z.literal('plane'), id: CadPlaneSchema }).strict(),
   z.object({ kind: z.literal('profile'), id: z.string().max(32) }).strict(),
   z.object({ kind: z.literal('solid'), id: z.string().max(32) }).strict(),
+  z.object({ kind: z.literal('edge'), id: CadEdgeIdSchema }).strict(),
 ])
 export type CadSelection = z.infer<typeof CadSelectionSchema>
 
@@ -74,6 +88,8 @@ export const CadStateSchema = z
       .nullable(),
     /** Extrude dialog draft (mode === 'extrude'). */
     extrudeDraft: z.object({ profileId: z.string().max(32).nullable(), depth: mm.positive() }).strict().nullable(),
+    /** Fillet dialog draft (mode === 'fillet'). */
+    filletDraft: z.object({ edgeId: CadEdgeIdSchema.nullable(), radius: mm.positive() }).strict().nullable(),
     features: z.array(CadFeatureSchema).max(8),
     selection: CadSelectionSchema,
     camera: z
@@ -96,6 +112,7 @@ export const CAD_TARGET_IDS = {
   toolbarFinishSketch: 'cad.toolbar.finish-sketch',
   toolbarCancelSketch: 'cad.toolbar.cancel-sketch',
   toolbarExtrude: 'cad.toolbar.extrude',
+  toolbarFillet: 'cad.toolbar.fillet',
   toolbarResetView: 'cad.toolbar.reset-view',
   treePlaneTop: 'cad.tree.plane.top',
   treePlaneFront: 'cad.tree.plane.front',
@@ -103,12 +120,14 @@ export const CAD_TARGET_IDS = {
   treeSketch: 'cad.tree.sketch',
   treeSketchEdit: 'cad.tree.sketch.edit',
   treeExtrude: 'cad.tree.extrude',
+  treeFillet: 'cad.tree.fillet',
   viewport: 'cad.viewport',
   viewportPlaneTop: 'cad.viewport.plane.top',
   viewportPlaneFront: 'cad.viewport.plane.front',
   viewportPlaneRight: 'cad.viewport.plane.right',
   viewportProfile: 'cad.viewport.profile',
   viewportSolid: 'cad.viewport.solid',
+  viewportEdge: 'cad.viewport.edge',
   propsWidth: 'cad.props.width',
   propsHeight: 'cad.props.height',
   propsPlaceRectangle: 'cad.props.place-rectangle',
@@ -116,6 +135,10 @@ export const CAD_TARGET_IDS = {
   propsExtrudeProfile: 'cad.props.extrude-profile',
   propsExtrudeConfirm: 'cad.props.extrude-confirm',
   propsExtrudeCancel: 'cad.props.extrude-cancel',
+  propsFilletEdge: 'cad.props.fillet-edge',
+  propsFilletRadius: 'cad.props.fillet-radius',
+  propsFilletConfirm: 'cad.props.fillet-confirm',
+  propsFilletCancel: 'cad.props.fillet-cancel',
 } as const
 export type CadTargetId = (typeof CAD_TARGET_IDS)[keyof typeof CAD_TARGET_IDS]
 
@@ -135,6 +158,7 @@ const cadTargets: TargetSpec[] = [
   t(ids.toolbarFinishSketch, 'Finish sketch', 'dom', ['click', 'point']),
   t(ids.toolbarCancelSketch, 'Cancel sketch', 'dom', ['click', 'point']),
   t(ids.toolbarExtrude, 'Extrude tool', 'dom', ['click', 'point']),
+  t(ids.toolbarFillet, 'Fillet tool', 'dom', ['click', 'point']),
   t(ids.toolbarResetView, 'Reset view', 'dom', ['click', 'point']),
   t(ids.treePlaneTop, 'Top plane (feature tree)', 'dom', ['click', 'point']),
   t(ids.treePlaneFront, 'Front plane (feature tree)', 'dom', ['click', 'point']),
@@ -142,12 +166,14 @@ const cadTargets: TargetSpec[] = [
   t(ids.treeSketch, 'Sketch 1 (feature tree)', 'dom', ['click', 'point']),
   t(ids.treeSketchEdit, 'Edit Sketch 1', 'dom', ['click', 'point']),
   t(ids.treeExtrude, 'Extrude 1 (feature tree)', 'dom', ['click', 'point']),
+  t(ids.treeFillet, 'Fillet 1 (feature tree)', 'dom', ['click', 'point']),
   t(ids.viewport, '3D viewport', 'dom', ['point', 'drag', 'click']),
   t(ids.viewportPlaneTop, 'Top plane', 'scene', ['click', 'point']),
   t(ids.viewportPlaneFront, 'Front plane', 'scene', ['click', 'point']),
   t(ids.viewportPlaneRight, 'Right plane', 'scene', ['click', 'point']),
   t(ids.viewportProfile, 'Sketch profile', 'scene', ['click', 'point']),
   t(ids.viewportSolid, 'Solid body', 'scene', ['click', 'point']),
+  t(ids.viewportEdge, 'Solid edge', 'scene', ['click', 'point']),
   t(ids.propsWidth, 'Width dimension', 'dom', ['type', 'point']),
   t(ids.propsHeight, 'Height dimension', 'dom', ['type', 'point']),
   t(ids.propsPlaceRectangle, 'Place rectangle at origin', 'dom', ['click', 'point']),
@@ -155,6 +181,10 @@ const cadTargets: TargetSpec[] = [
   t(ids.propsExtrudeProfile, 'Extrude profile field', 'dom', ['click', 'point']),
   t(ids.propsExtrudeConfirm, 'Confirm extrude', 'dom', ['click', 'point']),
   t(ids.propsExtrudeCancel, 'Cancel extrude', 'dom', ['click', 'point']),
+  t(ids.propsFilletEdge, 'Fillet edge field', 'dom', ['click', 'point']),
+  t(ids.propsFilletRadius, 'Fillet radius', 'dom', ['type', 'point']),
+  t(ids.propsFilletConfirm, 'Confirm fillet', 'dom', ['click', 'point']),
+  t(ids.propsFilletCancel, 'Cancel fillet', 'dom', ['click', 'point']),
 ]
 
 export const CAD_ACTION_TYPES = [
@@ -169,6 +199,10 @@ export const CAD_ACTION_TYPES = [
   'set_extrude_depth',
   'confirm_extrude',
   'cancel_extrude',
+  'select_edge',
+  'set_fillet_radius',
+  'confirm_fillet',
+  'cancel_fillet',
   'select_object',
   'camera',
   'reset_view',
@@ -187,6 +221,10 @@ export const CadActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('set_extrude_depth'), target, value: z.number() }).strict(),
   z.object({ type: z.literal('confirm_extrude'), target }).strict(),
   z.object({ type: z.literal('cancel_extrude'), target }).strict(),
+  z.object({ type: z.literal('select_edge'), target, edgeId: CadEdgeIdSchema }).strict(),
+  z.object({ type: z.literal('set_fillet_radius'), target, value: z.number() }).strict(),
+  z.object({ type: z.literal('confirm_fillet'), target }).strict(),
+  z.object({ type: z.literal('cancel_fillet'), target }).strict(),
   z.object({ type: z.literal('select_object'), target, selection: CadSelectionSchema }).strict(),
   z.object({ type: z.literal('camera'), target, mode: z.enum(['orbit', 'zoom', 'pan']) }).strict(),
   z.object({ type: z.literal('reset_view'), target }).strict(),
@@ -222,7 +260,12 @@ export const CAD_CAPABILITIES: SimulatorCapabilities = {
     'solid.depth': dim('Extrude depth of the solid in mm'),
     'solid.width': dim('Width of the solid in mm'),
     'solid.height': dim('Height of the solid in mm'),
-    'selection.kind': { type: 'enum', values: ['none', 'plane', 'profile', 'solid'], description: 'Selected object kind' },
+    'fillet.active': { type: 'boolean', description: 'Fillet dialog is open' },
+    'fillet.edgeSelected': { type: 'boolean', description: 'An edge is selected in the fillet dialog' },
+    'fillet.radius': dim('Draft fillet radius in mm'),
+    'fillet.count': { type: 'number', min: 0, max: 8, description: 'Fillet features in the part' },
+    'fillet.appliedRadius': dim('Applied fillet radius in mm'),
+    'selection.kind': { type: 'enum', values: ['none', 'plane', 'profile', 'solid', 'edge'], description: 'Selected object kind' },
     'selection.id': { type: 'string', maxLength: 32, nullable: true, description: 'Selected object id' },
     'camera.orbitCount': { type: 'number', min: 0, max: 1e6, description: 'Orbit gestures performed' },
     'camera.zoomCount': { type: 'number', min: 0, max: 1e6, description: 'Zoom gestures performed' },

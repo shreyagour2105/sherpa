@@ -2,23 +2,34 @@
   "schemaVersion": 1,
   "id": "cad-sketch-extrude",
   "tool": "onshape-sim",
-  "title": "Sketch a rectangle and extrude a block",
-  "description": "Create your first solid: start a sketch on the Top plane, draw a 60 × 40 mm rectangle, and extrude it 20 mm into a block.",
+  "title": "Model and fillet a 3D CAD block",
+  "description": "Complete the full beginner parametric CAD workflow: start a sketch on the Top plane, draw and dimension a 60 × 40 mm rectangle, extrude it 20 mm, round an edge with a 3 mm fillet, and inspect the finished part.",
   "difficulty": "beginner",
-  "estimatedDuration": 3,
+  "estimatedDuration": 5,
   "sources": [
     {
       "title": "Sherpa team — original lesson",
-      "usage": "Written by the Sherpa team for this practice simulator. The sketch → dimension → extrude sequence is the standard parametric CAD workflow; no third-party text or assets were copied."
+      "usage": "Written by the Sherpa team for this practice simulator. The sketch → dimension → extrude → fillet sequence follows standard parametric CAD workflows; no third-party text or assets were copied."
     }
   ],
   "steps": [
     {
-      "id": "start-sketch-top",
-      "title": "Start a sketch on the Top plane",
+      "id": "activate-sketch",
+      "title": "Activate Sketch",
       "target": "cad.toolbar.sketch",
-      "narration": "Every solid part starts as a flat 2D sketch on a reference plane. Click Sketch in the toolbar, then choose the Top plane — the horizontal one — to draw on.",
+      "narration": "Every parametric part begins with a 2D sketch. Click Sketch in the toolbar to enter sketch mode.",
       "ghostAction": { "type": "click", "target": "cad.toolbar.sketch" },
+      "completion": { "op": "equals", "field": "mode", "value": "sketch" },
+      "hint": "Click the Sketch button on the left side of the top toolbar.",
+      "commonMistake": "Trying to draw or extrude before opening a sketch.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "select-sketch-plane",
+      "title": "Select the Top plane",
+      "target": "cad.viewport.plane.top",
+      "narration": "Choose a flat reference plane to draw on. Click the horizontal Top plane in the 3D viewport or in the Feature Tree.",
+      "ghostAction": { "type": "click", "target": "cad.viewport.plane.top" },
       "completion": {
         "op": "all",
         "conditions": [
@@ -30,7 +41,6 @@
         "cad.tree.plane.top",
         "cad.tree.plane.front",
         "cad.tree.plane.right",
-        "cad.viewport.plane.top",
         "cad.viewport.plane.front",
         "cad.viewport.plane.right",
         "cad.toolbar.cancel-sketch"
@@ -38,70 +48,72 @@
       "mistakes": [
         {
           "when": { "op": "oneOf", "field": "sketch.plane", "values": ["front", "right"] },
-          "feedback": "That plane is vertical, so the block would stand upright. Click the Top plane instead — you can change planes until you start drawing."
+          "feedback": "That plane is vertical, so the block would stand upright. Click the Top plane instead."
         }
       ],
-      "hint": "Click Sketch, then click Top — either the horizontal square in the viewport or “Top plane” in the feature tree on the left.",
-      "commonMistake": "Choosing the Front or Right plane. Both are vertical, so the rectangle would stand up instead of lying flat on the ground.",
+      "hint": "Click Top — either the green horizontal square in the 3D scene or “Top plane” in the Feature Tree.",
+      "commonMistake": "Picking the Front or Right plane, which are vertical.",
       "emotion": "encouraging"
     },
     {
       "id": "draw-rectangle",
-      "title": "Draw a 60 × 40 mm rectangle",
+      "title": "Draw a rectangle",
       "target": "cad.toolbar.rectangle",
-      "narration": "Pick the Rectangle tool and drag across the plane to draw it. Exact size comes from dimensions: set the width to 60 mm and the height to 40 mm, then click Finish sketch.",
+      "narration": "Select the Rectangle tool, then click and drag diagonally across the Top plane to sketch a rough rectangle.",
       "ghostAction": { "type": "click", "target": "cad.toolbar.rectangle" },
       "completion": {
         "op": "all",
         "conditions": [
-          { "op": "equals", "field": "profile.count", "value": 1 },
-          { "op": "equals", "field": "profile.plane", "value": "top" },
-          { "op": "inRange", "field": "profile.width", "min": 60, "max": 60 },
-          { "op": "inRange", "field": "profile.height", "min": 40, "max": 40 }
+          { "op": "equals", "field": "mode", "value": "sketch" },
+          { "op": "equals", "field": "sketch.hasRectangle", "value": true }
         ]
       },
-      "allowedTargets": [
-        "cad.viewport",
-        "cad.props.place-rectangle",
-        "cad.props.width",
-        "cad.props.height",
-        "cad.toolbar.finish-sketch",
-        "cad.toolbar.cancel-sketch",
-        "cad.toolbar.sketch",
-        "cad.tree.plane.top",
-        "cad.viewport.plane.top",
-        "cad.tree.sketch.edit"
-      ],
-      "mistakes": [
-        {
-          "when": {
-            "op": "all",
-            "conditions": [
-              { "op": "equals", "field": "profile.count", "value": 1 },
-              {
-                "op": "not",
-                "condition": {
-                  "op": "all",
-                  "conditions": [
-                    { "op": "inRange", "field": "profile.width", "min": 60, "max": 60 },
-                    { "op": "inRange", "field": "profile.height", "min": 40, "max": 40 }
-                  ]
-                }
-              }
-            ]
-          },
-          "feedback": "The sketch was finished at a different size. Click Edit next to Sketch 1, set width 60 mm and height 40 mm, then finish again."
-        }
-      ],
-      "hint": "After drawing, type 60 in Width and 40 in Height in the Properties panel, press Enter after each, then click Finish sketch.",
-      "commonMistake": "Finishing the sketch straight after dragging. Hand-drawn sizes are approximate — dimensions make them exact.",
+      "allowedTargets": ["cad.viewport", "cad.props.place-rectangle", "cad.toolbar.cancel-sketch"],
+      "hint": "Click Rectangle in the toolbar, then drag on the 3D plane (or click Place 40 × 30 mm rectangle in Properties).",
+      "commonMistake": "Dragging in the viewport before selecting the Rectangle tool, which orbits the camera instead of drawing.",
       "emotion": "curious"
     },
     {
-      "id": "extrude-block",
-      "title": "Extrude the profile 20 mm",
+      "id": "apply-dimensions",
+      "title": "Dimension to 60 × 40 mm",
+      "target": "cad.props.width",
+      "narration": "In CAD, exact size comes from dimensions. Set Width to 60 mm and Height to 40 mm in the Properties panel.",
+      "ghostAction": { "type": "type", "target": "cad.props.width", "value": "60" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "mode", "value": "sketch" },
+          { "op": "inRange", "field": "sketch.width", "min": 60, "max": 60 },
+          { "op": "inRange", "field": "sketch.height", "min": 40, "max": 40 }
+        ]
+      },
+      "allowedTargets": ["cad.props.height"],
+      "hint": "Type 60 in Width and press Enter, then type 40 in Height and press Enter.",
+      "commonMistake": "Leaving the rough dragged size without typing exact dimensions.",
+      "emotion": "curious"
+    },
+    {
+      "id": "finish-sketch",
+      "title": "Finish sketch",
+      "target": "cad.toolbar.finish-sketch",
+      "narration": "Your 60 × 40 mm profile is ready. Click Finish sketch to close the 2D sketch and return to 3D part mode.",
+      "ghostAction": { "type": "click", "target": "cad.toolbar.finish-sketch" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "mode", "value": "part" },
+          { "op": "equals", "field": "profile.count", "value": 1 }
+        ]
+      },
+      "hint": "Click Finish sketch in the top toolbar.",
+      "commonMistake": "Trying to click Extrude while still inside sketch editing mode.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "extrude-solid",
+      "title": "Extrude 20 mm into a 3D solid",
       "target": "cad.toolbar.extrude",
-      "narration": "Extrude pushes a flat profile into a solid. Click Extrude, select the rectangle profile, set the depth to 20 mm, and confirm.",
+      "narration": "Click Extrude, select your finished sketch profile, set Depth to 20 mm, and click Confirm to generate a 3D solid.",
       "ghostAction": { "type": "click", "target": "cad.toolbar.extrude" },
       "completion": {
         "op": "all",
@@ -128,21 +140,83 @@
               { "op": "not", "condition": { "op": "inRange", "field": "extrude.depth", "min": 20, "max": 20 } }
             ]
           },
-          "feedback": "The depth isn't 20 mm yet. Type 20 in Depth and press Enter before confirming."
-        },
+          "feedback": "Set Depth to 20 mm and press Enter before confirming."
+        }
+      ],
+      "hint": "Click Extrude, click the profile field (or the shaded rectangle), enter 20 in Depth, and click Confirm.",
+      "commonMistake": "Clicking Confirm before selecting the sketch profile.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "select-edge",
+      "title": "Select a solid edge",
+      "target": "cad.viewport.edge",
+      "narration": "Next, let's round off sharp corners. Click any top edge of your 3D block in the viewport to select it.",
+      "ghostAction": { "type": "click", "target": "cad.viewport.edge" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "mode", "value": "part" },
+          { "op": "equals", "field": "selection.kind", "value": "edge" }
+        ]
+      },
+      "hint": "Hover over the top perimeter of the green block in the 3D scene until an edge highlights, then click it.",
+      "commonMistake": "Clicking the middle face of the block instead of one of its top edges.",
+      "emotion": "curious"
+    },
+    {
+      "id": "apply-fillet",
+      "title": "Apply a 3 mm fillet",
+      "target": "cad.toolbar.fillet",
+      "narration": "Click Fillet in the toolbar, set Radius to 3 mm, and click Confirm to round the block.",
+      "ghostAction": { "type": "click", "target": "cad.toolbar.fillet" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "fillet.count", "value": 1 },
+          { "op": "inRange", "field": "fillet.appliedRadius", "min": 3, "max": 3 }
+        ]
+      },
+      "allowedTargets": [
+        "cad.viewport.edge",
+        "cad.props.fillet-edge",
+        "cad.props.fillet-radius",
+        "cad.props.fillet-confirm",
+        "cad.props.fillet-cancel"
+      ],
+      "mistakes": [
         {
           "when": {
             "op": "all",
             "conditions": [
-              { "op": "equals", "field": "solid.count", "value": 1 },
-              { "op": "not", "condition": { "op": "inRange", "field": "solid.depth", "min": 20, "max": 20 } }
+              { "op": "equals", "field": "fillet.active", "value": true },
+              { "op": "actionPerformed", "action": "set_fillet_radius" },
+              { "op": "not", "condition": { "op": "inRange", "field": "fillet.radius", "min": 3, "max": 3 } }
             ]
           },
-          "feedback": "The block was extruded to a different depth. Use Restart step, then enter 20 mm before confirming."
+          "feedback": "Set Radius to 3 mm and press Enter before confirming."
         }
       ],
-      "hint": "Click Extrude, click the shaded rectangle (or Sketch 1 in the tree), type 20 in Depth, press Enter, then click Confirm.",
-      "commonMistake": "Confirming before selecting the profile — Extrude needs to know which closed shape to push.",
+      "hint": "Click Fillet, type 3 in Radius, press Enter, and click Confirm.",
+      "commonMistake": "Entering a radius larger than half the shortest block edge, or forgetting to press Enter before Confirm.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "inspect-part",
+      "title": "Inspect the finished part",
+      "target": "cad.viewport",
+      "narration": "Drag in the 3D viewport to orbit around your filleted block and inspect the rounded edges from different angles.",
+      "ghostAction": { "type": "drag", "target": "cad.viewport" },
+      "completion": {
+        "op": "any",
+        "conditions": [
+          { "op": "actionPerformed", "action": "camera", "target": "cad.viewport" },
+          { "op": "actionPerformed", "action": "reset_view", "target": "cad.toolbar.reset-view" }
+        ]
+      },
+      "allowedTargets": ["cad.toolbar.reset-view", "cad.viewport.solid", "cad.tree.extrude", "cad.tree.fillet"],
+      "hint": "Click and drag anywhere in the 3D viewport to orbit around your finished part.",
+      "commonMistake": "Clicking a toolbar button instead of orbiting in the 3D viewport.",
       "emotion": "celebrating"
     }
   ]

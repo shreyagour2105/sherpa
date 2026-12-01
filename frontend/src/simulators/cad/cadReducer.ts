@@ -2,6 +2,7 @@ import {
   CAD_LIMITS,
   type CadAction,
   type CadExtrudeFeature,
+  type CadFilletFeature,
   type CadPlane,
   type CadRectangle,
   type CadSketchFeature,
@@ -17,7 +18,9 @@ import {
 
 export const SKETCH_ID = 'sketch-1'
 export const EXTRUDE_ID = 'extrude-1'
+export const FILLET_ID = 'fillet-1'
 export const DEFAULT_EXTRUDE_DEPTH = 10
+export const DEFAULT_FILLET_RADIUS = 2
 const PLANE_NAMES: Record<CadPlane, string> = { top: 'Top', front: 'Front', right: 'Right' }
 
 export function createInitialCadState(): CadState {
@@ -27,6 +30,7 @@ export function createInitialCadState(): CadState {
     activeTool: 'select',
     activeSketch: null,
     extrudeDraft: null,
+    filletDraft: null,
     features: [],
     selection: null,
     camera: { orbitCount: 0, zoomCount: 0, panCount: 0, resetCount: 0 },
@@ -39,6 +43,8 @@ export const getSketch = (s: CadState) =>
   s.features.find((f): f is CadSketchFeature => f.type === 'sketch') ?? null
 export const getExtrude = (s: CadState) =>
   s.features.find((f): f is CadExtrudeFeature => f.type === 'extrude') ?? null
+export const getFillet = (s: CadState) =>
+  s.features.find((f): f is CadFilletFeature => f.type === 'fillet') ?? null
 
 const round = (value: number, step: number) => Math.round(value / step) * step
 
@@ -46,6 +52,12 @@ function validateLength(value: number, label: string, limits: { min: number; max
   if (!Number.isFinite(value)) return `${label} must be a number.`
   if (value < limits.min || value > limits.max) return `${label} must be between ${limits.min} and ${limits.max} mm.`
   return null
+}
+
+function maxFilletForPart(sketch: CadSketchFeature | null, extrude: CadExtrudeFeature | null): number {
+  if (!sketch || !extrude) return CAD_LIMITS.filletRadius.max
+  const shortest = Math.min(sketch.rectangle.width, sketch.rectangle.height, extrude.depth)
+  return Math.min(CAD_LIMITS.filletRadius.max, Math.max(0.5, round(shortest / 2 - 0.1, 0.1)))
 }
 
 export function applyCadAction(state: CadState, action: CadAction): CadState {
@@ -63,12 +75,15 @@ export function applyCadAction(state: CadState, action: CadAction): CadState {
 
   const sketch = getSketch(state)
   const extrude = getExtrude(state)
+  const fillet = getFillet(state)
 
   switch (action.type) {
     case 'select_tool': {
       switch (action.tool) {
         case 'sketch':
-          if (state.mode === 'extrude') return reject('Finish or cancel the extrude before starting a sketch.')
+          if (state.mode === 'extrude' || state.mode === 'fillet') {
+            return reject('Finish or cancel the current feature before starting a sketch.')
+          }
           if (state.mode === 'sketch') return accept({ activeTool: state.activeSketch?.plane ? 'select' : 'sketch' })
           if (sketch) return reject('This practice part supports one sketch. Use Edit on Sketch 1 to change it.')
           return accept({
@@ -83,6 +98,7 @@ export function applyCadAction(state: CadState, action: CadAction): CadState {
           return accept({ activeTool: 'rectangle' })
         case 'extrude':
           if (state.mode === 'sketch') return reject('Finish the sketch before extruding.')
+          if (state.mode === 'fillet') return reject('Confirm or cancel the fillet first.')
           if (state.mode === 'extrude') return accept({})
           if (!sketch) return reject('Create and finish a sketch before extruding.')
           if (extrude) return reject('This practice part supports one extrude.')
@@ -95,8 +111,22 @@ export function applyCadAction(state: CadState, action: CadAction): CadState {
             },
             selection: null,
           })
-        case 'select':
+        case 'fillet':
+          if (state.mode === 'sketch') return reject('Finish the sketch before adding a fillet.')
           if (state.mode === 'extrude') return reject('Confirm or cancel the extrude first.')
+          if (state.mode === 'fillet') return accept({})
+          if (!extrude) return reject('Extrude a 3D solid before adding a fillet.')
+          if (fillet) return reject('This practice part supports one fillet.')
+          return accept({
+            mode: 'fillet',
+            activeTool: 'fillet',
+            filletDraft: {
+              edgeId: state.selection?.kind === 'edge' ? state.selection.id : null,
+              radius: Math.min(DEFAULT_FILLET_RADIUS, maxFilletForPart(sketch, extrude)),
+            },
+          })
+        case 'select':
+          if (state.mode === 'extrude' || state.mode === 'fillet') return reject('Confirm or cancel the active feature first.')
           return accept({ activeTool: 'select' })
       }
       return reject('Unsupported tool.')
@@ -112,7 +142,7 @@ export function applyCadAction(state: CadState, action: CadAction): CadState {
           `Sketching on the ${PLANE_NAMES[action.plane]} plane.`,
         )
       }
-      if (state.mode === 'extrude') return reject('Extrude needs a sketch profile, not a plane.')
+      if (state.mode === 'extrude' || state.mode === 'fillet') return reject('Finish or cancel the active feature first.')
       return accept({ selection: { kind: 'plane', id: action.plane } })
     }
 
@@ -214,6 +244,45 @@ export function applyCadAction(state: CadState, action: CadAction): CadState {
       return accept({ mode: 'part', activeTool: 'select', extrudeDraft: null }, 'Extrude cancelled.')
     }
 
+    case 'select_edge': {
+      if (!extrude) return reject('Extrude a 3D solid before selecting an edge.')
+      if (state.mode === 'fillet' && state.filletDraft) {
+        return accept({ filletDraft: { ...state.filletDraft, edgeId: action.edgeId }, selection: { kind: 'edge', id: action.edgeId } }, 'Edge selected for fillet.')
+      }
+      if (state.mode === 'part') {
+        return accept({ selection: { kind: 'edge', id: action.edgeId } }, 'Edge selected.')
+      }
+      return reject('Finish the current operation before selecting an edge.')
+    }
+
+    case 'set_fillet_radius': {
+      if (state.mode !== 'fillet' || !state.filletDraft) return reject('Open the Fillet tool first.')
+      const maxRadius = maxFilletForPart(sketch, extrude)
+      const error = validateLength(action.value, 'Radius', { min: CAD_LIMITS.filletRadius.min, max: maxRadius })
+      if (error) return reject(error)
+      const radius = round(action.value, 0.1)
+      return accept({ filletDraft: { ...state.filletDraft, radius } }, `Fillet radius set to ${radius} mm.`)
+    }
+
+    case 'confirm_fillet': {
+      const draft = state.filletDraft
+      if (state.mode !== 'fillet' || !draft) return reject('Open the Fillet tool first.')
+      if (!extrude) return reject('Extrude a 3D solid before adding a fillet.')
+      if (!draft.edgeId) return reject('Select an edge on the 3D solid to fillet.')
+      const maxRadius = maxFilletForPart(sketch, extrude)
+      if (draft.radius > maxRadius) return reject(`Radius must be at most ${maxRadius} mm for this block.`)
+      const feature: CadFilletFeature = { id: FILLET_ID, type: 'fillet', name: 'Fillet 1', edgeId: draft.edgeId, radius: draft.radius }
+      return accept(
+        { mode: 'part', activeTool: 'select', filletDraft: null, selection: null, features: [...state.features, feature] },
+        `Fillet ${draft.radius} mm applied.`,
+      )
+    }
+
+    case 'cancel_fillet': {
+      if (state.mode !== 'fillet') return reject('There is no fillet to cancel.')
+      return accept({ mode: 'part', activeTool: 'select', filletDraft: null }, 'Fillet cancelled.')
+    }
+
     case 'select_object': {
       const sel = action.selection
       if (state.mode !== 'part') {
@@ -221,6 +290,7 @@ export function applyCadAction(state: CadState, action: CadAction): CadState {
       }
       if (sel?.kind === 'solid' && sel.id !== extrude?.id) return reject('That solid does not exist.')
       if (sel?.kind === 'profile' && sel.id !== sketch?.id) return reject('That profile does not exist.')
+      if (sel?.kind === 'edge' && !extrude) return reject('That edge does not exist.')
       return accept({ selection: sel })
     }
 
@@ -238,6 +308,7 @@ export function applyCadAction(state: CadState, action: CadAction): CadState {
 export function cadFields(state: CadState): Record<string, string | number | boolean | null> {
   const sketch = getSketch(state)
   const extrude = getExtrude(state)
+  const fillet = getFillet(state)
   const rect = state.activeSketch?.rectangle ?? null
   return {
     mode: state.mode,
@@ -258,6 +329,11 @@ export function cadFields(state: CadState): Record<string, string | number | boo
     'solid.depth': extrude?.depth ?? null,
     'solid.width': extrude && sketch ? sketch.rectangle.width : null,
     'solid.height': extrude && sketch ? sketch.rectangle.height : null,
+    'fillet.active': state.mode === 'fillet',
+    'fillet.edgeSelected': state.filletDraft?.edgeId != null,
+    'fillet.radius': state.filletDraft?.radius ?? null,
+    'fillet.count': fillet ? 1 : 0,
+    'fillet.appliedRadius': fillet?.radius ?? null,
     'selection.kind': state.selection?.kind ?? 'none',
     'selection.id': state.selection?.id ?? null,
     'camera.orbitCount': state.camera.orbitCount,

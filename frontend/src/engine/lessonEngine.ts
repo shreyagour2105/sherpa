@@ -110,9 +110,7 @@ export function dispatchLessonAction<TState, TAction extends { type: string; tar
     }
   }
 
-  const nextActions = isNeutral
-    ? engine.recordedActions
-    : [...engine.recordedActions, { type: action.type, target: action.target }]
+  const nextActions = [...engine.recordedActions, { type: action.type, target: action.target }]
 
   const matchedMistake = step.mistakes?.find((rule) => evaluatePredicate(rule.when, fields, nextActions))
   if (matchedMistake) {

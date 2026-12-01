@@ -93,7 +93,7 @@ export function CadLessonWorkspace() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-sm font-semibold text-[#56764b]">
-                Lesson complete — you built a 60 × 40 × 20 mm solid block.
+                Lesson complete — you built a 60 × 40 × 20 mm solid block with a 3 mm fillet.
               </p>
               <p className="text-xs text-neutral-600">
                 Orbit and inspect your part below, or reset the lesson to practice again.

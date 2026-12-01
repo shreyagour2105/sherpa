@@ -81,7 +81,7 @@ describe('validateLessonCompatibility', () => {
 
   it('flags unknown targets, unsupported ghost actions, fields, values and actions', () => {
     const lesson: Lesson = clone(base)
-    lesson.steps[0].target = 'cad.toolbar.fillet'
+    lesson.steps[0].target = 'cad.toolbar.loft'
     lesson.steps[0].ghostAction = { type: 'drag', target: 'cad.toolbar.sketch' }
     lesson.steps[1].completion = {
       op: 'all',
@@ -95,7 +95,7 @@ describe('validateLessonCompatibility', () => {
     const messages = validateLessonCompatibility(lesson, CAD_CAPABILITIES).map((i) => i.message)
     expect(messages).toEqual(
       expect.arrayContaining([
-        'Unknown target "cad.toolbar.fillet"',
+        'Unknown target "cad.toolbar.loft"',
         'Target "cad.toolbar.sketch" does not support "drag" demonstrations',
         'Unknown field "secret.field"',
         'Value "assembly" is not valid for field "mode"',

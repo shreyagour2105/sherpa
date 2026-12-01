@@ -1,5 +1,5 @@
 import { CAD_TARGET_IDS, type CadAction, type CadState } from '@sherpa/shared'
-import { getExtrude, getSketch } from './cadReducer'
+import { getExtrude, getFillet, getSketch } from './cadReducer'
 
 interface CadToolbarProps {
   state: CadState
@@ -11,8 +11,10 @@ interface CadToolbarProps {
 export function CadToolbar({ state, onAction, onResetAll, highlightedTarget }: CadToolbarProps) {
   const sketch = getSketch(state)
   const extrude = getExtrude(state)
+  const fillet = getFillet(state)
   const inSketch = state.mode === 'sketch'
   const inExtrude = state.mode === 'extrude'
+  const inFillet = state.mode === 'fillet'
 
   const btnClass = (targetId: string, active = false) => {
     const isHighlighted = highlightedTarget === targetId
@@ -32,7 +34,7 @@ export function CadToolbar({ state, onAction, onResetAll, highlightedTarget }: C
           type="button"
           data-sherpa-target={CAD_TARGET_IDS.toolbarSketch}
           className={btnClass(CAD_TARGET_IDS.toolbarSketch, inSketch)}
-          disabled={inExtrude || (!inSketch && sketch !== null)}
+          disabled={inExtrude || inFillet || (!inSketch && sketch !== null)}
           onClick={() => onAction({ type: 'select_tool', target: CAD_TARGET_IDS.toolbarSketch, tool: 'sketch' })}
         >
           Sketch
@@ -75,10 +77,20 @@ export function CadToolbar({ state, onAction, onResetAll, highlightedTarget }: C
           type="button"
           data-sherpa-target={CAD_TARGET_IDS.toolbarExtrude}
           className={btnClass(CAD_TARGET_IDS.toolbarExtrude, inExtrude)}
-          disabled={inSketch || !sketch || extrude !== null}
+          disabled={inSketch || inFillet || !sketch || extrude !== null}
           onClick={() => onAction({ type: 'select_tool', target: CAD_TARGET_IDS.toolbarExtrude, tool: 'extrude' })}
         >
           Extrude
+        </button>
+
+        <button
+          type="button"
+          data-sherpa-target={CAD_TARGET_IDS.toolbarFillet}
+          className={btnClass(CAD_TARGET_IDS.toolbarFillet, inFillet)}
+          disabled={inSketch || inExtrude || !extrude || fillet !== null}
+          onClick={() => onAction({ type: 'select_tool', target: CAD_TARGET_IDS.toolbarFillet, tool: 'fillet' })}
+        >
+          Fillet
         </button>
       </div>
 
