@@ -22,3 +22,7 @@ Sizes: navbar 32–36 px tall · mobile header 28 px (mark) · sidebar collapsed
 Keep clear space around the logo equal to the flag's height.
 
 Colours: navy `#0B1630` · blue `#1B3570`/`#4F7BD0` · gold `#E9BC45`/`#F2C94C` · light `#F6F2E8`.
+
+## App colours that match the logo
+Light surfaces `#F6F2E8` · text and sidebar navy `#0B1630` · primary button gold `#F2C94C` with navy text ·
+secondary text `#3E4A63` · borders `#D9DDE6`. (Shown in the "App-ready logo · inside the app" mockup.)
