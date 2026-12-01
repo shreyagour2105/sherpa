@@ -222,7 +222,7 @@ describe('reviewed offline answers are relevant or absent', () => {
 
 describe('challenge labs and final projects', () => {
   const lab = (question: string, assessmentMode: 'lab' | 'project' = 'lab') =>
-    ({ question, context: ctx({ ...CONTEXTS['git-sim'], assessmentMode }) }) as unknown
+    ({ question, context: ctx({ ...CONTEXTS['git-sim'], assessmentMode }) }) as object
 
   it('never calls the model and refuses to solve, in both modes', async () => {
     for (const mode of ['lab', 'project'] as const) {
