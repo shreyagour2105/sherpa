@@ -12,6 +12,10 @@ import { LandingPage } from './pages/LandingPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { LabPage, LearnPage } from './pages/LearnPage'
 import { PracticePage } from './pages/PracticePage'
+import { AuthProvider } from './features/auth/AuthContext'
+import { AccountPage } from './pages/AccountPage'
+import { AuthCallbackPage } from './pages/AuthCallbackPage'
+import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 
 /** Old links (/lessons/:id) keep working. */
@@ -39,26 +43,31 @@ function PreviewBanner() {
 
 export function App() {
   return (
-    <Router>
-      {PREVIEW && <PreviewBanner />}
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/courses" element={<CataloguePage />} />
-        <Route path="/courses/:courseId" element={<CourseDetailPage />} />
-        <Route path="/learn/:lessonId" element={<LearnPage />} />
-        <Route path="/lab/:lessonId" element={<LabPage />} />
-        <Route path="/practice/:courseId" element={<PracticePage />} />
-        <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/paths" element={<PathsPage />} />
-        <Route path="/my-learning" element={<MyLearningPage />} />
-        <Route path="/badges" element={<BadgesPage />} />
-        <Route path="/settings" element={<SettingsPage />} />
-        <Route path="/lessons/:lessonId" element={<LegacyLessonRedirect />} />
-        <Route path="/generate" element={<GeneratePage />} />
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </Router>
+    <AuthProvider>
+      <Router>
+        {PREVIEW && <PreviewBanner />}
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/auth/callback" element={<AuthCallbackPage />} />
+          <Route path="/account" element={<AccountPage />} />
+          <Route path="/courses" element={<CataloguePage />} />
+          <Route path="/courses/:courseId" element={<CourseDetailPage />} />
+          <Route path="/learn/:lessonId" element={<LearnPage />} />
+          <Route path="/lab/:lessonId" element={<LabPage />} />
+          <Route path="/practice/:courseId" element={<PracticePage />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/paths" element={<PathsPage />} />
+          <Route path="/my-learning" element={<MyLearningPage />} />
+          <Route path="/badges" element={<BadgesPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/lessons/:lessonId" element={<LegacyLessonRedirect />} />
+          <Route path="/generate" element={<GeneratePage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Router>
+    </AuthProvider>
   )
 }
 
