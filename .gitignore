@@ -33,3 +33,6 @@ npm-debug.log*
 .DS_Store
 *.swp
 *.local
+
+# Static offline preview build
+frontend/dist-preview/

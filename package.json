@@ -2,7 +2,7 @@
   "name": "sherpa",
   "private": true,
   "version": "0.1.0",
-  "description": "Sherpa — free, interactive technical education with Ecto, an AI guide.",
+  "description": "Sherpa \u2014 free, interactive technical education with Ecto, an AI guide.",
   "type": "module",
   "workspaces": [
     "shared",
@@ -21,7 +21,8 @@
     "test": "npm run test --workspaces --if-present",
     "test:e2e": "playwright test",
     "build": "npm run build -w frontend && npm run build -w backend",
-    "check": "npm run lint && npm run typecheck && npm run test && npm run build"
+    "check": "npm run lint && npm run typecheck && npm run test && npm run build",
+    "build:preview": "VITE_PREVIEW=1 npm run build -w frontend -- --base ./ --outDir dist-preview"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
