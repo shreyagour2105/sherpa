@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "github-markdown-docs",
+  "tool": "github-sim",
+  "title": "Read, edit, and preview Markdown docs",
+  "description": "Practice opening Markdown documentation, toggling the live preview, and making clean text edits.",
+  "difficulty": "beginner",
+  "estimatedDuration": 3,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for the GitHub practice simulator."
+    }
+  ],
+  "steps": [
+    {
+      "id": "open-guide",
+      "title": "Open CONTRIBUTING.md",
+      "target": "github.file.guide",
+      "narration": "Let's review the contributor documentation. Click CONTRIBUTING.md in the file explorer.",
+      "ghostAction": { "type": "click", "target": "github.file.guide" },
+      "completion": { "op": "equals", "field": "repo.currentFile", "value": "CONTRIBUTING.md" },
+      "hint": "Select CONTRIBUTING.md from the file list on the left.",
+      "commonMistake": "Editing README.md before opening CONTRIBUTING.md.",
+      "emotion": "encouraging",
+      "path": "CONTRIBUTING.md"
+    },
+    {
+      "id": "preview-guide",
+      "title": "Preview formatted Markdown",
+      "target": "github.editor.preview",
+      "narration": "Click Preview to see how headings and numbered lists render as formatted Markdown.",
+      "ghostAction": { "type": "click", "target": "github.editor.preview" },
+      "completion": { "op": "equals", "field": "repo.previewOpen", "value": true },
+      "hint": "Click the Preview button in the file header.",
+      "commonMistake": "Clicking Edit file instead of Preview.",
+      "emotion": "curious"
+    },
+    {
+      "id": "edit-guide-text",
+      "title": "Update the guide text",
+      "target": "github.editor.textarea",
+      "allowedTargets": ["github.editor.toggle"],
+      "narration": "Click Edit file and add a helpful note to CONTRIBUTING.md in the editor.",
+      "ghostAction": { "type": "type", "target": "github.editor.textarea", "value": "## Need help?\nOpen an issue anytime." },
+      "completion": { "op": "equals", "field": "repo.editedFile", "value": true },
+      "hint": "Click Edit file, then type a new line in the editor textarea.",
+      "commonMistake": "Clicking Edit file without changing any text.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "preview-updated-guide",
+      "title": "Preview your updated Markdown",
+      "target": "github.editor.preview",
+      "narration": "Click Preview again to verify your Markdown formatting looks clean.",
+      "ghostAction": { "type": "click", "target": "github.editor.preview" },
+      "completion": { "op": "equals", "field": "repo.previewOpen", "value": true },
+      "hint": "Click the Preview button in the file header.",
+      "commonMistake": "Leaving the editor in raw text mode without checking the preview.",
+      "emotion": "celebrating"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { SiteFooter, SiteHeader } from '../components/SiteHeader'
 import { findLesson } from '../features/lessons/lessonRegistry'
-import { CadLessonPlayer } from '../features/workspace/CadLessonPlayer'
+import { LessonPlayer } from '../features/workspace/LessonPlayer'
 
 function NotPlayable({ title, body }: { title: string; body: string }) {
   return (
@@ -36,12 +36,9 @@ export function LearnPage() {
       />
     )
   }
-  if (found.lesson.tool !== 'onshape-sim') {
-    return <NotPlayable title={found.lesson.title} body="This lesson needs a simulator that isn’t ready yet, so it can’t be played." />
-  }
   // key: a fresh engine per lesson
   return (
-    <CadLessonPlayer
+    <LessonPlayer
       key={found.lesson.id}
       lesson={found.lesson}
       generated={found.kind === 'generated' ? { source: found.source, model: found.model } : undefined}

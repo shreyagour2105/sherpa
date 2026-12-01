@@ -6,6 +6,7 @@ const TOOLS: { simulator: SimulatorId; label: string }[] = [
   { simulator: 'onshape-sim', label: '3D CAD' },
   { simulator: 'github-sim', label: 'GitHub' },
   { simulator: 'git-sim', label: 'Git' },
+  { simulator: 'octave-sim', label: 'MATLAB / Octave' },
 ]
 
 /** Switches between interactive tools. Tools without a working simulator are shown as unavailable, never as links. */

@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "octave-linear-equations",
+  "tool": "octave-sim",
+  "title": "Solving linear systems with A \\ b",
+  "description": "Represent a system of linear equations in matrix form Ax = b and solve it directly with Octave's backslash operator.",
+  "difficulty": "intermediate",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "GNU Octave Manual — Linear Algebra",
+      "url": "https://docs.octave.org/latest/Basic-Matrix-Functions.html",
+      "usage": "Concepts paraphrased for solving Ax = b using backslash."
+    }
+  ],
+  "steps": [
+    {
+      "id": "define-coeff-matrix",
+      "title": "Define the coefficient matrix A",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "For 2x + y = 5 and x + 3y = 10, start by defining A = [2 1; 1 3];.",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "A = [2 1; 1 3];" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.hasMatrix", "value": true },
+          { "op": "equals", "field": "octave.matrixRows", "value": 2 },
+          { "op": "equals", "field": "octave.matrixCols", "value": 2 }
+        ]
+      },
+      "hint": "Type A = [2 1; 1 3]; and run the command.",
+      "commonMistake": "Entering row entries in the wrong order.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "define-rhs-vector",
+      "title": "Define the right-hand side column vector b",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "Next, create the 2x1 column vector b = [5; 10];.",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "b = [5; 10];" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.matrixRows", "value": 2 },
+          { "op": "equals", "field": "octave.matrixCols", "value": 1 }
+        ]
+      },
+      "hint": "Type b = [5; 10]; (with a semicolon between 5 and 10) and run it.",
+      "commonMistake": "Making b a 1x2 row vector [5 10] instead of a 2x1 column vector.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "solve-backslash",
+      "title": "Solve Ax = b with A \\ b",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "Use the backslash operator A \\ b to solve for x = [1; 3]. Run x = A \\ b.",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "x = A \\ b" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "inRange", "field": "octave.solvedLinearCount", "min": 1, "max": 100 },
+          { "op": "equals", "field": "octave.matrixRows", "value": 2 },
+          { "op": "equals", "field": "octave.matrixCols", "value": 1 }
+        ]
+      },
+      "hint": "Type x = A \\ b and press Enter or click Run.",
+      "commonMistake": "Using forward slash A / b instead of backslash A \\ b.",
+      "emotion": "celebrating"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "octave-signal-project",
+  "tool": "octave-sim",
+  "title": "Mini-project: Damped oscillation script",
+  "description": "Combine scripts, vectorized math, element-wise multiplication, and labeled plotting to model a damped cosine signal.",
+  "difficulty": "advanced",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Sherpa team — original numerical computing project",
+      "usage": "Written by the Sherpa team to combine script editing, vectorized math, and plotting."
+    }
+  ],
+  "steps": [
+    {
+      "id": "time-vector",
+      "title": "Create a 50-point time vector",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "First, create a 50-sample time vector from 0 to 1 second: t = linspace(0, 1, 50);.",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "t = linspace(0, 1, 50);" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.hasVector", "value": true },
+          { "op": "equals", "field": "octave.matrixCols", "value": 50 }
+        ]
+      },
+      "hint": "Type t = linspace(0, 1, 50); and run it.",
+      "commonMistake": "Using too few points, which makes the oscillation jagged.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "damped-signal",
+      "title": "Compute the damped cosine wave",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "Multiply an exponential decay envelope by a 3 Hz cosine using .*: y = exp(-2 * t) .* cos(2 * pi * 3 * t);.",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "y = exp(-2 * t) .* cos(2 * pi * 3 * t);" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.lastResultType", "value": "vector" },
+          { "op": "inRange", "field": "octave.mathFuncCount", "min": 2, "max": 100 }
+        ]
+      },
+      "hint": "Type y = exp(-2 * t) .* cos(2 * pi * 3 * t); and run it.",
+      "commonMistake": "Using * instead of .* between exp(-2*t) and cos(...).",
+      "emotion": "curious"
+    },
+    {
+      "id": "run-plot-script",
+      "title": "Plot and label via the Script Editor",
+      "target": "octave.script.input",
+      "allowedTargets": ["octave.script.input", "octave.script.run"],
+      "narration": "In the Script Editor, enter:\nplot(t, y)\nxlabel('Time (s)')\nylabel('Amplitude')\ntitle('Damped Oscillation')\nand click Run script.",
+      "ghostAction": { "type": "click", "target": "octave.script.run" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "inRange", "field": "octave.plotCount", "min": 1, "max": 100 },
+          { "op": "equals", "field": "octave.plotPointCount", "value": 50 },
+          { "op": "equals", "field": "octave.plotHasLabels", "value": true }
+        ]
+      },
+      "hint": "Paste the 4 lines into the Script Editor and click Run script.",
+      "commonMistake": "Forgetting to click Run script after editing the script textarea.",
+      "emotion": "celebrating"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "source": "fallback",
+  "model": "mock-fixture",
+  "lesson": {
+    "schemaVersion": 1,
+    "id": "cad-mock-generated",
+    "tool": "onshape-sim",
+    "title": "Sketch and extrude a rectangular block",
+    "description": "Practice sketching a 60 x 40 mm rectangle on the Top plane and extruding it 20 mm.",
+    "difficulty": "beginner",
+    "estimatedDuration": 4,
+    "sources": [
+      {
+        "title": "Sherpa CAD Curriculum Notes",
+        "author": "Sherpa Team",
+        "url": "https://github.com/uvcederulo-json/sherpa",
+        "licence": "MIT",
+        "usage": "Original educational notes authored for Sherpa CAD practice."
+      }
+    ],
+    "steps": [
+      {
+        "id": "start-sketch",
+        "title": "Start a sketch on Top plane",
+        "target": "cad.toolbar.sketch",
+        "narration": "Click Sketch in the toolbar and choose the Top plane.",
+        "ghostAction": { "type": "click", "target": "cad.toolbar.sketch" },
+        "completion": {
+          "op": "all",
+          "conditions": [
+            { "op": "equals", "field": "mode", "value": "sketch" },
+            { "op": "equals", "field": "sketch.plane", "value": "top" }
+          ]
+        },
+        "allowedTargets": ["cad.viewport.plane.top", "cad.tree.plane.top"],
+        "hint": "Click Sketch, then click Top plane.",
+        "commonMistake": "Selecting Front or Right instead of Top."
+      }
+    ]
+  }
+}

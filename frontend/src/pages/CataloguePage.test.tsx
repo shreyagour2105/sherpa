@@ -9,11 +9,11 @@ afterEach(cleanup)
 const list = () => screen.getByRole('list', { name: 'Course list' })
 
 describe('CataloguePage', () => {
-  it('shows 12 courses and one start link (CAD)', () => {
+  it('shows 12 courses and four start links for interactive courses', () => {
     render(<CataloguePage />, { wrapper: MemoryRouter })
     expect(within(list()).getAllByRole('listitem')).toHaveLength(12)
     const start = within(list()).getAllByRole('link', { name: 'Start learning' })
-    expect(start).toHaveLength(1)
+    expect(start).toHaveLength(4)
     expect(start[0]).toHaveAttribute('href', '/learn/cad-orientation')
     expect(within(list()).getByRole('link', { name: 'Blender' })).toHaveAttribute('href', '/courses/blender')
   })
@@ -34,8 +34,8 @@ describe('CataloguePage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Electronics' }))
     expect(within(list()).getAllByRole('listitem')).toHaveLength(2)
     await userEvent.click(screen.getByRole('button', { name: 'All categories' }))
-    await userEvent.click(screen.getByRole('button', { name: /^In development/ }))
-    expect(within(list()).getAllByRole('listitem')).toHaveLength(1)
-    expect(screen.getByRole('button', { name: /^In development/ })).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(screen.getByRole('button', { name: /^Interactive/ }))
+    expect(within(list()).getAllByRole('listitem')).toHaveLength(4)
+    expect(screen.getByRole('button', { name: /^Interactive/ })).toHaveAttribute('aria-pressed', 'true')
   })
 })

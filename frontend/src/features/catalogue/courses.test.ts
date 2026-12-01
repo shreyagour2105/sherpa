@@ -21,28 +21,29 @@ describe('course registry', () => {
     expect(new Set(COURSES.map((c) => c.id)).size).toBe(12)
   })
 
-  it('marks only CAD interactive, backed by reviewed lessons', () => {
+  it('marks the 4 implemented courses interactive, backed by reviewed lessons', () => {
     const available = COURSES.filter((c) => c.status === 'available')
-    expect(available.map((c) => c.id)).toEqual(['cad-fundamentals'])
-    expect(available[0].lessonIds).toEqual([
-      'cad-orientation',
-      'cad-camera-controls',
-      'cad-sketch-planes',
-      'cad-sketch-extrude',
-      'cad-extrusion-solids',
-      'cad-fillets-edges',
-      'cad-mounting-bracket',
+    expect(available.map((c) => c.id)).toEqual([
+      'cad-fundamentals',
+      'github-collaboration',
+      'git-fundamentals',
+      'numerical-computing',
     ])
-    for (const id of available[0].lessonIds) expect(REVIEWED_LESSON_IDS).toContain(id)
+    expect(available[0].lessonIds).toHaveLength(7)
+    expect(available[1].lessonIds).toHaveLength(8)
+    expect(available[2].lessonIds).toHaveLength(10)
+    expect(available[3].lessonIds).toHaveLength(10)
+    for (const c of available) {
+      for (const id of c.lessonIds) expect(REVIEWED_LESSON_IDS).toContain(id)
+    }
   })
 
-  it('keeps GitHub in development and everything else upcoming, with no playable lessons', () => {
-    expect(COURSES.find((c) => c.id === 'github-collaboration')!.status).toBe('in_development')
+  it('keeps the remaining 8 courses upcoming, with no playable lessons', () => {
     for (const c of COURSES.filter((c) => c.status !== 'available')) {
       expect(c.lessonIds).toEqual([])
       expect(c.modules.length).toBeGreaterThan(0)
     }
-    expect(COURSES.filter((c) => c.status === 'upcoming')).toHaveLength(10)
+    expect(COURSES.filter((c) => c.status === 'upcoming')).toHaveLength(8)
   })
 
   it('gives every course the syllabus fields and https-only resources', () => {

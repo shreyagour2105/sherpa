@@ -38,7 +38,7 @@
       "id": "cad-fillet",
       "simulators": ["onshape-sim"],
       "keywordGroups": [["fillet", "round edge", "rounded"]],
-      "answer": "A fillet rounds off a sharp edge with a curve of a chosen radius, making parts safer to handle and stronger at corners. This practice simulator doesn't include the Fillet tool yet."
+      "answer": "A fillet rounds off a sharp edge with a curve of a chosen radius, making parts safer to handle and stronger at corners. Select an edge on the solid, choose Fillet, set the radius (such as 3 mm) and confirm."
     },
     {
       "id": "git-why-branch",
@@ -53,10 +53,52 @@
       "answer": "Git is a version-control tool that tracks changes to files on your computer. GitHub is a website that hosts Git repositories online and adds collaboration features like pull requests."
     },
     {
+      "id": "gh-why-pr",
+      "simulators": ["github-sim"],
+      "keywordGroups": [["pull request", "pr"], ["why", "need", "purpose"]],
+      "answer": "A pull request proposes your branch changes to the base branch (usually main) so teammates can inspect the diff, leave review comments, and approve before merging."
+    },
+    {
       "id": "gh-cant-merge",
       "simulators": ["github-sim"],
       "keywordGroups": [["merge"], ["can't", "cant", "cannot", "not", "why", "disabled", "blocked"]],
-      "answer": "A pull request can only be merged once it contains a committed change. Commit your edit on the branch, open the pull request, then the merge button becomes available."
+      "answer": "A pull request can only be merged once it contains a committed change on the compare branch and is open. Commit your edit on the branch, open the pull request, then click Merge."
+    },
+    {
+      "id": "git-untracked",
+      "simulators": ["git-sim"],
+      "keywordGroups": [["untracked"], ["why", "what", "mean"]],
+      "answer": "An untracked file exists in your working directory, but Git has not been told to track it yet. Run git add <filename> to stage it for your next commit."
+    },
+    {
+      "id": "git-head",
+      "simulators": ["git-sim"],
+      "keywordGroups": [["head"], ["what", "mean", "pointer"]],
+      "answer": "HEAD is Git's pointer to the branch (or commit) you currently have checked out. When you switch branches or make a commit, HEAD moves with your active branch."
+    },
+    {
+      "id": "git-empty-commit",
+      "simulators": ["git-sim"],
+      "keywordGroups": [["commit"], ["empty", "nothing", "staged", "won't", "fail"]],
+      "answer": "git commit only records changes that have been placed in the staging area. Run git add <file> first, then run git commit -m \"your message\"."
+    },
+    {
+      "id": "octave-matrix-mult",
+      "simulators": ["octave-sim"],
+      "keywordGroups": [["matrix", "multiplication", "multiply"], ["fail", "error", "dimension", "element", "element-wise"]],
+      "answer": "Matrix multiplication (A * B) requires the number of columns in A to match the number of rows in B. For element-by-element multiplication of same-sized matrices, use .* instead of *."
+    },
+    {
+      "id": "octave-one-based",
+      "simulators": ["octave-sim"],
+      "keywordGroups": [["index", "indexing", "one-based"], ["why", "start", "zero", "one"]],
+      "answer": "MATLAB and GNU Octave use 1-based indexing to match standard mathematical notation: the first row and first column of a matrix A is A(1, 1)."
+    },
+    {
+      "id": "octave-plot",
+      "simulators": ["octave-sim"],
+      "keywordGroups": [["plot", "graph", "figure"], ["why", "wrong", "incorrect", "empty", "length"]],
+      "answer": "plot(x, y) needs x and y vectors of the exact same length. Generate x with linspace or a colon range, compute y from x, and call plot(x, y)."
     }
   ]
 }

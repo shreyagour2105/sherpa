@@ -35,7 +35,8 @@ const readJson = async (file: string): Promise<unknown> => JSON.parse(await read
 export async function loadContent(dir: string = DEFAULT_CONTENT_DIR): Promise<ContentStore> {
   const lessons = new Map<string, Lesson>()
   const lessonDir = path.join(dir, 'lessons')
-  for (const f of (await readdir(lessonDir)).filter((f) => f.endsWith('.json')).sort()) {
+  const files = (await readdir(lessonDir, { recursive: true })).filter((f) => f.endsWith('.json')).sort()
+  for (const f of files) {
     const result = parseAndCheckLesson(await readJson(path.join(lessonDir, f)))
     if (!result.ok) throw new Error(`${f}:\n${result.issues.map((i) => `  ${i.path}: ${i.message}`).join('\n')}`)
     if (lessons.has(result.lesson.id)) throw new Error(`Duplicate lesson id ${result.lesson.id}`)

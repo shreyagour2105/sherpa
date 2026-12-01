@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "git-status",
+  "tool": "git-sim",
+  "title": "Reading Git Status",
+  "description": "Learn how Git classifies files as untracked, staged, or modified using git status and the staging inspector.",
+  "difficulty": "beginner",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "Git Reference Manual — git-status",
+      "url": "https://git-scm.com/docs/git-status",
+      "author": "Git Community",
+      "licence": "GPL-2.0",
+      "usage": "Concepts verified for accuracy; all Sherpa lesson text is original.",
+      "retrievedAt": "2026-12-01"
+    }
+  ],
+  "steps": [
+    {
+      "id": "init-repo",
+      "title": "Initialize the repository",
+      "target": "git.terminal.input",
+      "narration": "Start by initializing a fresh Git repository with `git init`.",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git init" },
+      "completion": { "op": "equals", "field": "git.initialized", "value": true },
+      "hint": "Type `git init` and press Enter.",
+      "commonMistake": "Trying to check status before initializing the repository.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "save-readme",
+      "title": "Create an untracked file",
+      "target": "git.editor.save",
+      "narration": "Save `README.md` to your working tree. Because Git hasn't been told to track it yet, it starts as untracked.",
+      "ghostAction": { "type": "click", "target": "git.editor.save" },
+      "completion": { "op": "inRange", "field": "git.untrackedCount", "min": 1, "max": 100 },
+      "allowedTargets": ["git.editor.input", "git.editor.new"],
+      "hint": "Click Save in the working file editor.",
+      "commonMistake": "Confusing the working tree with the staging area.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "stage-readme",
+      "title": "Stage the file",
+      "target": "git.terminal.input",
+      "narration": "Run `git add README.md` (or `git add .`) to move the file into the staging area.",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git add README.md" },
+      "completion": { "op": "inRange", "field": "git.stagedCount", "min": 1, "max": 100 },
+      "hint": "Type `git add README.md` and press Enter.",
+      "commonMistake": "Forgetting the filename or `.` after `git add`.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "run-status",
+      "title": "Verify with git status",
+      "target": "git.terminal.input",
+      "narration": "Run `git status` now. You'll see `README.md` listed under 'Changes to be committed'.",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git status" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "git.statusChecked", "value": true },
+          { "op": "inRange", "field": "git.stagedCount", "min": 1, "max": 100 }
+        ]
+      },
+      "hint": "Type `git status` and press Enter.",
+      "commonMistake": "Assuming staged files are already committed — they still need `git commit`.",
+      "emotion": "celebrating"
+    }
+  ]
+}

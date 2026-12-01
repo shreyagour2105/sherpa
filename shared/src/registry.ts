@@ -2,10 +2,16 @@ import type { SimulatorCapabilities } from './capabilities'
 import { validateLessonCompatibility, type CompatibilityIssue } from './capabilities'
 import { LessonSchema, type Lesson, type SimulatorId } from './lesson'
 import { CAD_CAPABILITIES } from './simulators/onshape-sim'
+import { GITHUB_CAPABILITIES } from './simulators/github-sim'
+import { GIT_CAPABILITIES } from './simulators/git-sim'
+import { OCTAVE_CAPABILITIES } from './simulators/octave-sim'
 
-/** Capability registry. GitHub and Git simulators register here once implemented. */
+/** Capability registry for all implemented Sherpa simulators. */
 export const SIMULATOR_REGISTRY: Partial<Record<SimulatorId, SimulatorCapabilities>> = {
   'onshape-sim': CAD_CAPABILITIES,
+  'github-sim': GITHUB_CAPABILITIES,
+  'git-sim': GIT_CAPABILITIES,
+  'octave-sim': OCTAVE_CAPABILITIES,
 }
 
 export type LessonCheckResult =

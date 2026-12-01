@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "octave-command-window",
+  "tool": "octave-sim",
+  "title": "Command window basics and operator precedence",
+  "description": "Use the Octave command window as an interactive scientific calculator and observe how parentheses control evaluation order.",
+  "difficulty": "beginner",
+  "estimatedDuration": 3,
+  "sources": [
+    {
+      "title": "GNU Octave Manual — Simple Examples",
+      "url": "https://docs.octave.org/latest/Simple-Examples.html",
+      "usage": "Concepts paraphrased for introductory command-window arithmetic."
+    }
+  ],
+  "steps": [
+    {
+      "id": "basic-arithmetic",
+      "title": "Evaluate an arithmetic expression",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "Type 2 + 3 * 4 in the Command Window and press Enter or click Run. Multiplication runs before addition, so the result is 14.",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "2 + 3 * 4" },
+      "completion": { "op": "equals", "field": "octave.lastResultScalar", "value": 14 },
+      "hint": "Enter 2 + 3 * 4 in the command input and run it.",
+      "commonMistake": "Adding 2 + 3 first instead of letting * take precedence.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "parentheses-precedence",
+      "title": "Override precedence with parentheses",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "Now run (2 + 3) * 4 to group the addition first and get 20.",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "(2 + 3) * 4" },
+      "completion": { "op": "equals", "field": "octave.lastResultScalar", "value": 20 },
+      "hint": "Type (2 + 3) * 4 and press Enter or click Run.",
+      "commonMistake": "Forgetting the closing parenthesis or omitting the * operator.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "builtin-sqrt",
+      "title": "Call a built-in function",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "Octave includes built-in math functions and constants like pi. Compute sqrt(144) to get 12.",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "sqrt(144)" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.lastResultScalar", "value": 12 },
+          { "op": "inRange", "field": "octave.mathFuncCount", "min": 1, "max": 1000 }
+        ]
+      },
+      "hint": "Type sqrt(144) in the command window and run it.",
+      "commonMistake": "Writing sqrt 144 without parentheses.",
+      "emotion": "celebrating"
+    }
+  ]
+}

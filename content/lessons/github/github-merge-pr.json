@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "github-merge-pr",
+  "tool": "github-sim",
+  "title": "Approve, merge, and clean up branches",
+  "description": "Complete the pull request lifecycle by approving, merging into main, and deleting the merged branch.",
+  "difficulty": "intermediate",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for the GitHub practice simulator."
+    }
+  ],
+  "steps": [
+    {
+      "id": "open-pulls-for-merge",
+      "title": "Open Pull requests",
+      "target": "github.tab.pulls",
+      "narration": "Switch to the Pull requests tab to complete pull request #1.",
+      "ghostAction": { "type": "click", "target": "github.tab.pulls" },
+      "completion": { "op": "equals", "field": "repo.activeTab", "value": "pulls" },
+      "hint": "Click Pull requests in the top navigation bar.",
+      "commonMistake": "Trying to merge from the Code tab.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "approve-before-merge",
+      "title": "Approve the pull request",
+      "target": "github.pr.approve",
+      "narration": "Click Approve to sign off on the changes before merging.",
+      "ghostAction": { "type": "click", "target": "github.pr.approve" },
+      "completion": { "op": "equals", "field": "repo.prApproved", "value": true },
+      "hint": "Click the Approve button on the pull request.",
+      "commonMistake": "Merging without approving first.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "merge-into-main",
+      "title": "Merge pull request into main",
+      "target": "github.pr.merge",
+      "narration": "Click Merge pull request to integrate docs/improve-guide into main.",
+      "ghostAction": { "type": "click", "target": "github.pr.merge" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "repo.prMerged", "value": true },
+          { "op": "inRange", "field": "repo.mainCommitCount", "min": 2, "max": 1000 }
+        ]
+      },
+      "hint": "Click the green Merge pull request button.",
+      "commonMistake": "Leaving the pull request open without merging.",
+      "emotion": "curious",
+      "cliExplanation": "git checkout main && git merge docs/improve-guide"
+    },
+    {
+      "id": "delete-merged-branch",
+      "title": "Delete the merged branch",
+      "target": "github.pr.delete-branch",
+      "narration": "Clean up by clicking Delete branch now that its commits are safely on main.",
+      "ghostAction": { "type": "click", "target": "github.pr.delete-branch" },
+      "completion": { "op": "inRange", "field": "repo.deletedBranchCount", "min": 1, "max": 1000 },
+      "hint": "Click Delete branch in the merged pull request panel.",
+      "commonMistake": "Leaving old merged branches cluttering the repository.",
+      "emotion": "celebrating",
+      "cliExplanation": "git branch -d docs/improve-guide"
+    }
+  ]
+}

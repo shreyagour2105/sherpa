@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "git-branching",
+  "tool": "git-sim",
+  "title": "Branching and Switching",
+  "description": "Create isolated feature branches with git branch and git switch -c, then commit changes without affecting main.",
+  "difficulty": "intermediate",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Git Reference Manual — git-branch & git-switch",
+      "url": "https://git-scm.com/docs/git-branch",
+      "author": "Git Community",
+      "licence": "GPL-2.0",
+      "usage": "Concepts verified for accuracy; all Sherpa lesson text is original.",
+      "retrievedAt": "2026-12-01"
+    }
+  ],
+  "steps": [
+    {
+      "id": "setup-main-commit",
+      "title": "Make an initial commit on main",
+      "target": "git.terminal.input",
+      "narration": "Initialize the repo (`git init`), save `README.md`, stage (`git add .`), and commit (`git commit -m \"Initial commit\"`) so `main` points to a commit.",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git init" },
+      "completion": { "op": "inRange", "field": "git.commitCount", "min": 1, "max": 100 },
+      "allowedTargets": ["git.editor.input", "git.editor.save", "git.editor.new"],
+      "hint": "Run `git init`, save `README.md`, run `git add .`, then `git commit -m \"Initial commit\"`.",
+      "commonMistake": "Trying to run `git branch feature` before any commit exists on `main`.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "create-and-switch-branch",
+      "title": "Create and switch to a feature branch",
+      "target": "git.terminal.input",
+      "narration": "Create a new branch called `feature` and switch to it in one step with `git switch -c feature` (or `git checkout -b feature`).",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git switch -c feature" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "inRange", "field": "git.branchCount", "min": 2, "max": 50 },
+          { "op": "notEquals", "field": "git.currentBranch", "value": "main" }
+        ]
+      },
+      "hint": "Type `git switch -c feature` and press Enter.",
+      "commonMistake": "Running `git branch feature` without switching — `git branch` creates the branch, but leaves HEAD on `main`.",
+      "cliExplanation": "`git switch -c <name>` creates a new branch pointer and updates HEAD to point to it.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "commit-on-feature",
+      "title": "Commit on the feature branch",
+      "target": "git.terminal.input",
+      "narration": "Edit `README.md` (or add a file), click Save, then run `git add .` and `git commit -m \"Add feature\"`. Notice `main` stays behind while your new branch advances!",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git commit -m \"Add feature\"" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "inRange", "field": "git.commitCount", "min": 2, "max": 100 },
+          { "op": "notEquals", "field": "git.currentBranch", "value": "main" }
+        ]
+      },
+      "allowedTargets": ["git.editor.input", "git.editor.save", "git.editor.new"],
+      "hint": "Save a change in the editor, stage with `git add .`, and commit with `git commit -m \"Add feature\"`.",
+      "commonMistake": "Forgetting to save and stage a change before committing.",
+      "emotion": "celebrating"
+    }
+  ]
+}

@@ -4,7 +4,7 @@ import { parseAndCheckLesson, type Lesson } from '@sherpa/shared'
  * Reviewed lessons are static JSON in content/lessons (owned by Members 1 and 3).
  * Each one passes the same gate the backend uses before it can be played.
  */
-const modules = import.meta.glob<unknown>('../../../../content/lessons/*.json', { eager: true, import: 'default' })
+const modules = import.meta.glob<unknown>('../../../../content/lessons/**/*.json', { eager: true, import: 'default' })
 
 const reviewed = new Map<string, Lesson>()
 for (const raw of Object.values(modules)) {

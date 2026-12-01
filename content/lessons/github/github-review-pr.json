@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "github-review-pr",
+  "tool": "github-sim",
+  "title": "Review a pull request",
+  "description": "Inspect the Files changed diff, leave a constructive review comment, and approve a pull request.",
+  "difficulty": "intermediate",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for the GitHub practice simulator."
+    }
+  ],
+  "steps": [
+    {
+      "id": "open-pulls-for-review",
+      "title": "Open Pull requests",
+      "target": "github.tab.pulls",
+      "narration": "A teammate opened pull request #1. Click the Pull requests tab to inspect it.",
+      "ghostAction": { "type": "click", "target": "github.tab.pulls" },
+      "completion": { "op": "equals", "field": "repo.activeTab", "value": "pulls" },
+      "hint": "Click Pull requests in the top navigation bar.",
+      "commonMistake": "Looking for pull requests in the Code tab.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "view-pr-diff",
+      "title": "Inspect Files changed",
+      "target": "github.pr.files-tab",
+      "narration": "Click Files changed to review the exact lines added or removed before commenting.",
+      "ghostAction": { "type": "click", "target": "github.pr.files-tab" },
+      "completion": { "op": "equals", "field": "repo.prDiffViewed", "value": true },
+      "hint": "Click the Files changed button on the pull request header.",
+      "commonMistake": "Approving a pull request without checking the diff first.",
+      "emotion": "curious"
+    },
+    {
+      "id": "leave-review-comment",
+      "title": "Add a review comment",
+      "target": "github.pr.comment-submit",
+      "allowedTargets": ["github.pr.comment-input"],
+      "narration": "Write a helpful review note in the comment box and click Add review comment.",
+      "ghostAction": { "type": "click", "target": "github.pr.comment-submit" },
+      "completion": { "op": "inRange", "field": "repo.prCommentCount", "min": 1, "max": 1000 },
+      "hint": "Type a comment in the review comment box, then click Add review comment.",
+      "commonMistake": "Clicking Add review comment while the comment box is empty.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "approve-pull-request",
+      "title": "Approve the pull request",
+      "target": "github.pr.approve",
+      "narration": "Everything looks solid. Click Approve to signal that this pull request is ready to merge.",
+      "ghostAction": { "type": "click", "target": "github.pr.approve" },
+      "completion": { "op": "equals", "field": "repo.prApproved", "value": true },
+      "hint": "Click the Approve button below the review comments.",
+      "commonMistake": "Merging before recording your approval.",
+      "emotion": "celebrating"
+    }
+  ]
+}

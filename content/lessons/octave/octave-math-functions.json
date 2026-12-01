@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "octave-math-functions",
+  "tool": "octave-sim",
+  "title": "Vectorized math functions",
+  "description": "Apply trigonometric and algebraic functions like sin, cos, and .^ directly across entire vectors without writing loops.",
+  "difficulty": "intermediate",
+  "estimatedDuration": 3,
+  "sources": [
+    {
+      "title": "GNU Octave Manual — Trigonometry and Exponents",
+      "url": "https://docs.octave.org/latest/Trigonometry.html",
+      "usage": "Concepts paraphrased for vectorized math functions."
+    }
+  ],
+  "steps": [
+    {
+      "id": "create-angle-grid",
+      "title": "Build an angle vector",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "Create 5 evenly spaced angles from 0 to pi by running x = linspace(0, pi, 5);.",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "x = linspace(0, pi, 5);" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.hasVector", "value": true },
+          { "op": "equals", "field": "octave.matrixCols", "value": 5 }
+        ]
+      },
+      "hint": "Type x = linspace(0, pi, 5); and run it.",
+      "commonMistake": "Spelling pi with a capital P.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "apply-sin",
+      "title": "Evaluate sin(x) across the vector",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "Octave math functions operate element-by-element on vectors. Run y = sin(x).",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "y = sin(x)" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.lastResultType", "value": "vector" },
+          { "op": "inRange", "field": "octave.mathFuncCount", "min": 1, "max": 100 }
+        ]
+      },
+      "hint": "Type y = sin(x) and press Enter or click Run.",
+      "commonMistake": "Trying to index each element manually instead of passing x directly.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "pythagorean-identity",
+      "title": "Verify sin^2 + cos^2 = 1",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "Combine vectorized functions with element-wise power .^ by running z = sin(x) .^ 2 + cos(x) .^ 2.",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "z = sin(x) .^ 2 + cos(x) .^ 2" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.lastResultType", "value": "vector" },
+          { "op": "inRange", "field": "octave.mathFuncCount", "min": 3, "max": 100 }
+        ]
+      },
+      "hint": "Type z = sin(x) .^ 2 + cos(x) .^ 2 and run it.",
+      "commonMistake": "Using ^ instead of .^ on a vector.",
+      "emotion": "celebrating"
+    }
+  ]
+}

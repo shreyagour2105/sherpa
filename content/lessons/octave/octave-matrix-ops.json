@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "octave-matrix-ops",
+  "tool": "octave-sim",
+  "title": "Matrix vs. element-wise operations and transpose",
+  "description": "Distinguish linear-algebra matrix multiplication (*) from element-wise operations (.*, ./, .^) and compute matrix transposes (').",
+  "difficulty": "intermediate",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "GNU Octave Manual — Arithmetic Operators",
+      "url": "https://docs.octave.org/latest/Arithmetic-Ops.html",
+      "usage": "Concepts paraphrased for matrix vs. element-wise operators and transpose."
+    }
+  ],
+  "steps": [
+    {
+      "id": "define-matrices",
+      "title": "Define two 2x2 matrices",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "Define two 2x2 matrices on one line by running A = [1 2; 3 4]; B = [5 6; 7 8];.",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "A = [1 2; 3 4]; B = [5 6; 7 8];" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.hasMatrix", "value": true },
+          { "op": "inRange", "field": "octave.variableCount", "min": 2, "max": 100 }
+        ]
+      },
+      "hint": "Type A = [1 2; 3 4]; B = [5 6; 7 8]; and run it.",
+      "commonMistake": "Using mismatched dimensions between A and B.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "matrix-multiply",
+      "title": "Perform matrix multiplication (*)",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "Run C = A * B to compute the linear-algebra matrix product.",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "C = A * B" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.lastResultType", "value": "matrix" },
+          { "op": "inRange", "field": "octave.variableCount", "min": 3, "max": 100 }
+        ]
+      },
+      "hint": "Type C = A * B and press Enter or click Run.",
+      "commonMistake": "Using .* when you want dot-product matrix multiplication.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "elementwise-multiply",
+      "title": "Perform element-wise multiplication (.*)",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "Prefixing * with a dot (.*) multiplies corresponding entries one by one. Run D = A .* B.",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "D = A .* B" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.lastResultType", "value": "matrix" },
+          { "op": "inRange", "field": "octave.variableCount", "min": 4, "max": 100 }
+        ]
+      },
+      "hint": "Type D = A .* B and run it.",
+      "commonMistake": "Forgetting the dot before *.",
+      "emotion": "curious"
+    },
+    {
+      "id": "transpose-matrix",
+      "title": "Transpose a matrix with '",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "The apostrophe ' swaps rows and columns. Run At = A' to compute the transpose of A.",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "At = A'" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.lastResultType", "value": "matrix" },
+          { "op": "inRange", "field": "octave.variableCount", "min": 5, "max": 100 }
+        ]
+      },
+      "hint": "Type At = A' and press Enter or click Run.",
+      "commonMistake": "Placing the apostrophe before A instead of after A.",
+      "emotion": "celebrating"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "github-branches",
+  "tool": "github-sim",
+  "title": "Create and switch branches",
+  "description": "Isolate your work from main by creating a feature branch and switching between branches safely.",
+  "difficulty": "beginner",
+  "estimatedDuration": 3,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for the GitHub practice simulator."
+    }
+  ],
+  "steps": [
+    {
+      "id": "create-feature-branch",
+      "title": "Create a new branch",
+      "target": "github.branch.create",
+      "allowedTargets": ["github.branch.input"],
+      "narration": "Type a branch name like feat/moisture-tip in the branch input, then click Create branch.",
+      "ghostAction": { "type": "click", "target": "github.branch.create" },
+      "completion": { "op": "inRange", "field": "repo.branchCount", "min": 3, "max": 100 },
+      "hint": "Enter a branch name in the New branch name box and click Create branch.",
+      "commonMistake": "Clicking Create branch while the branch name input is empty.",
+      "emotion": "encouraging",
+      "cliExplanation": "git checkout -b feat/moisture-tip"
+    },
+    {
+      "id": "switch-to-main",
+      "title": "Switch back to main",
+      "target": "github.branch.selector",
+      "narration": "Use the branch selector dropdown to switch back to main.",
+      "ghostAction": { "type": "select", "target": "github.branch.selector", "value": "main" },
+      "completion": { "op": "equals", "field": "repo.currentBranch", "value": "main" },
+      "hint": "Open the branch dropdown on the left and choose main.",
+      "commonMistake": "Typing main into the new branch input instead of using the selector.",
+      "emotion": "neutral",
+      "cliExplanation": "git checkout main"
+    },
+    {
+      "id": "inspect-main-src",
+      "title": "Check src/index.ts on main",
+      "target": "github.file.src",
+      "narration": "Open src/index.ts to verify main still has the clean baseline code.",
+      "ghostAction": { "type": "click", "target": "github.file.src" },
+      "completion": { "op": "equals", "field": "repo.currentFile", "value": "src/index.ts" },
+      "hint": "Click src/index.ts in the repository file list.",
+      "commonMistake": "Staying on README.md.",
+      "emotion": "curious"
+    },
+    {
+      "id": "switch-back-to-feature",
+      "title": "Switch back to your feature branch",
+      "target": "github.branch.selector",
+      "narration": "Now switch away from main back to your feature branch using the branch selector.",
+      "ghostAction": { "type": "select", "target": "github.branch.selector", "value": "feat/moisture-tip" },
+      "completion": { "op": "notEquals", "field": "repo.currentBranch", "value": "main" },
+      "hint": "Select your feature branch from the branch dropdown.",
+      "commonMistake": "Leaving main selected.",
+      "emotion": "celebrating",
+      "cliExplanation": "git checkout feat/moisture-tip"
+    }
+  ]
+}

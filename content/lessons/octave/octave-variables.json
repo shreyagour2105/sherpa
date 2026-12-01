@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "octave-variables",
+  "tool": "octave-sim",
+  "title": "Variables, assignment, and semicolon suppression",
+  "description": "Store values in workspace variables, suppress noisy output with a trailing semicolon, and reuse variables in expressions.",
+  "difficulty": "beginner",
+  "estimatedDuration": 3,
+  "sources": [
+    {
+      "title": "GNU Octave Manual — Variables",
+      "url": "https://docs.octave.org/latest/Variables.html",
+      "usage": "Concepts paraphrased for variable assignment and output suppression."
+    }
+  ],
+  "steps": [
+    {
+      "id": "assign-first-var",
+      "title": "Assign a variable silently",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "Assign a = 5; with a trailing semicolon. The variable appears in Workspace without printing to the Command Window.",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "a = 5;" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.lastResultScalar", "value": 5 },
+          { "op": "inRange", "field": "octave.variableCount", "min": 1, "max": 100 }
+        ]
+      },
+      "hint": "Type a = 5; and run the command.",
+      "commonMistake": "Using == instead of = for assignment.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "assign-second-var",
+      "title": "Create a second variable",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "Now assign b = 12; so we have two variables in the Workspace.",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "b = 12;" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.lastResultScalar", "value": 12 },
+          { "op": "inRange", "field": "octave.variableCount", "min": 2, "max": 100 }
+        ]
+      },
+      "hint": "Type b = 12; and press Enter or click Run.",
+      "commonMistake": "Overwriting variable a instead of creating b.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "compute-sum-var",
+      "title": "Compute and display a new variable",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "Compute c = a + b without a semicolon so Octave prints 17 and stores c in the Workspace.",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "c = a + b" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.lastResultScalar", "value": 17 },
+          { "op": "inRange", "field": "octave.variableCount", "min": 3, "max": 100 }
+        ]
+      },
+      "hint": "Type c = a + b and run it.",
+      "commonMistake": "Using literal numbers instead of a + b.",
+      "emotion": "celebrating"
+    }
+  ]
+}
