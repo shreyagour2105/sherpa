@@ -83,7 +83,7 @@ const INPUTS: CourseInput[] = [
     prerequisites: ['None. A mouse or trackpad helps for orbiting the view.'],
     objectives: [
       'Orbit, pan, zoom and reset a 3D view',
-      'Choose the right reference plane for a sketch',
+      'Choose the right reference plane for how a part will face',
       'Draw a rectangle and give it exact dimensions',
       'Extrude a closed profile into a solid and apply a fillet',
     ],
@@ -147,6 +147,30 @@ const INPUTS: CourseInput[] = [
       'cad-fillets-edges',
       'cad-mounting-bracket',
     ],
+  {
+    id: 'digital-electronics',
+    title: 'Digital Electronics',
+    category: 'Electronics',
+    description:
+      'Explore logic gates (AND, OR, NOT, NAND, NOR, XOR, XNOR), verify truth tables and build a binary Half-Adder circuit.',
+    difficulty: 'Beginner',
+    prerequisites: ['None'],
+    objectives: [
+      'Explain basic logic gates (AND, OR, NOT)',
+      'Distinguish NAND, NOR, XOR and XNOR gates',
+      'Construct and interpret truth tables for binary inputs',
+      'Explain binary addition and build a Half-Adder circuit',
+    ],
+    modules: [
+      { title: 'AND Gate', summary: 'Output 1 only when both inputs are 1.' },
+      { title: 'OR and NOT Gates', summary: 'Either-input logic and single-input inversion.' },
+      { title: 'NAND, NOR and XOR Gates', summary: 'Inverted gates and exclusive-OR comparison.' },
+      { title: 'Understanding Truth Tables', summary: 'Test all 2^n input combinations systematically.' },
+      { title: 'Building a Half-Adder', summary: 'Compute Sum = A XOR B and Carry = A AND B.' },
+    ],
+    resources: [],
+    simulator: 'digital-electronics-sim',
+    plannedLessonIds: ['de-and-gate', 'de-or-not-gates', 'de-nand-nor-xor', 'de-truth-tables', 'de-half-adder'],
   },
   {
     id: 'github-collaboration',

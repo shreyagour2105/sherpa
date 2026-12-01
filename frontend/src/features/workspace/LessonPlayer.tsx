@@ -1,6 +1,7 @@
 import type {
   CadAction,
   CadState,
+  DeAction,
   GitAction,
   GitState,
   GithubAction,
@@ -26,6 +27,8 @@ import { loadLessonProgress } from '../../engine/progressStorage'
 import type { SimulatorAdapter } from '../../engine/simulatorAdapter'
 import { cadAdapter } from '../../simulators/cad/cadAdapter'
 import { CadSimulator } from '../../simulators/cad/CadSimulator'
+import { deAdapter, type DeState } from '../../simulators/digital-electronics/deAdapter'
+import { DigitalElectronicsSimulator } from '../../simulators/digital-electronics/DigitalElectronicsSimulator'
 import { gitAdapter } from '../../simulators/git/gitAdapter'
 import { GitWorkspace } from '../../simulators/git/GitWorkspace'
 import { githubAdapter } from '../../simulators/github/githubAdapter'
@@ -89,7 +92,7 @@ function resolveActiveTarget(stepId: string, defaultTarget: string, sim: AnySimS
   return defaultTarget
 }
 
-type AnySimAction = CadAction | GithubAction | GitAction | OctaveAction
+type AnySimAction = CadAction | GithubAction | GitAction | OctaveAction | DeAction
 
 function adapterForTool(tool: Lesson['tool']): SimulatorAdapter<AnySimState, AnySimAction> {
   switch (tool) {
@@ -101,6 +104,8 @@ function adapterForTool(tool: Lesson['tool']): SimulatorAdapter<AnySimState, Any
       return gitAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
     case 'octave-sim':
       return octaveAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
+    case 'digital-electronics-sim':
+      return deAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
   }
 }
 
@@ -285,6 +290,14 @@ export function LessonPlayer({ lesson, generated }: LessonPlayerProps) {
               <OctaveWorkspace
                 state={engine.simState as OctaveState}
                 onAction={(a: OctaveAction) => handleAction(a)}
+                onResetAll={() => setConfirmReset(true)}
+                highlightedTarget={highlighted}
+              />
+            )}
+            {lesson.tool === 'digital-electronics-sim' && (
+              <DigitalElectronicsSimulator
+                state={engine.simState as DeState}
+                onAction={(a: DeAction) => handleAction(a)}
                 onResetAll={() => setConfirmReset(true)}
                 highlightedTarget={highlighted}
               />

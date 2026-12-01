@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "id": "cad-edit-sketch",
+  "tool": "onshape-sim",
+  "title": "Change your mind: edit a sketch before extruding",
+  "description": "Designs change. Draft a quick profile, then edit the finished sketch to meet a new 90 × 30 mm spec instead of starting over, and extrude the corrected profile 15 mm.",
+  "difficulty": "beginner",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for this practice simulator. Editing a sketch's dimensions rather than redrawing it is the core idea of parametric CAD; no third-party text or assets were copied."
+    }
+  ],
+  "steps": [
+    {
+      "id": "draft-profile",
+      "title": "Sketch a quick draft on Top",
+      "target": "cad.toolbar.sketch",
+      "narration": "Start rough. Click Sketch and pick the Top plane, choose Rectangle, then click Place rectangle in the Properties panel for a 40 × 30 mm starter. Don't change the size yet — just click Finish sketch.",
+      "ghostAction": { "type": "click", "target": "cad.toolbar.sketch" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "profile.count", "value": 1 },
+          { "op": "equals", "field": "profile.plane", "value": "top" }
+        ]
+      },
+      "allowedTargets": [
+        "cad.tree.plane.top",
+        "cad.tree.plane.front",
+        "cad.tree.plane.right",
+        "cad.viewport.plane.top",
+        "cad.viewport.plane.front",
+        "cad.viewport.plane.right",
+        "cad.toolbar.rectangle",
+        "cad.viewport",
+        "cad.props.place-rectangle",
+        "cad.props.width",
+        "cad.props.height",
+        "cad.toolbar.finish-sketch",
+        "cad.toolbar.cancel-sketch"
+      ],
+      "mistakes": [
+        {
+          "when": { "op": "oneOf", "field": "sketch.plane", "values": ["front", "right"] },
+          "feedback": "This part lies flat, so it belongs on the Top plane. Click Top — you can still switch because you haven't drawn yet."
+        }
+      ],
+      "hint": "Sketch → Top plane → Rectangle → Place rectangle (in Properties) → Finish sketch.",
+      "commonMistake": "Spending time on exact sizes now. In this lesson the draft is meant to be wrong — you'll fix it in the next step.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "open-sketch-edit",
+      "title": "The spec changed: reopen Sketch 1",
+      "target": "cad.tree.sketch.edit",
+      "narration": "Your teammate says the part must be 90 mm wide. In parametric CAD you don't redraw — you edit. Click Edit next to Sketch 1 in the feature tree to reopen it with its rectangle intact.",
+      "ghostAction": { "type": "click", "target": "cad.tree.sketch.edit" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "mode", "value": "sketch" },
+          { "op": "equals", "field": "sketch.hasRectangle", "value": true },
+          { "op": "actionPerformed", "action": "edit_sketch", "target": "cad.tree.sketch.edit" }
+        ]
+      },
+      "allowedTargets": ["cad.tree.sketch"],
+      "hint": "In the feature tree on the left, find Sketch 1 and click the small Edit button beside it.",
+      "commonMistake": "Deleting and redrawing. Editing keeps the plane and the shape, and only changes what you ask it to.",
+      "emotion": "curious"
+    },
+    {
+      "id": "apply-new-width",
+      "title": "Set the width to 90 mm and finish",
+      "target": "cad.props.width",
+      "narration": "Type 90 in Width and press Enter. Leave the height at 30 mm. Watch the rectangle stretch, then click Finish sketch.",
+      "ghostAction": { "type": "type", "target": "cad.props.width", "value": "90" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "profile.count", "value": 1 },
+          { "op": "equals", "field": "profile.plane", "value": "top" },
+          { "op": "inRange", "field": "profile.width", "min": 90, "max": 90 },
+          { "op": "inRange", "field": "profile.height", "min": 30, "max": 30 }
+        ]
+      },
+      "allowedTargets": [
+        "cad.props.height",
+        "cad.toolbar.finish-sketch",
+        "cad.toolbar.cancel-sketch",
+        "cad.toolbar.rectangle",
+        "cad.viewport",
+        "cad.tree.sketch.edit"
+      ],
+      "mistakes": [
+        {
+          "when": {
+            "op": "all",
+            "conditions": [
+              { "op": "equals", "field": "profile.count", "value": 1 },
+              {
+                "op": "not",
+                "condition": {
+                  "op": "all",
+                  "conditions": [
+                    { "op": "inRange", "field": "profile.width", "min": 90, "max": 90 },
+                    { "op": "inRange", "field": "profile.height", "min": 30, "max": 30 }
+                  ]
+                }
+              }
+            ]
+          },
+          "feedback": "Sketch 1 isn't 90 × 30 mm yet. Click Edit again, set width 90 and height 30, then finish."
+        }
+      ],
+      "hint": "Width is the first field in Properties. Type 90, press Enter, check Height still says 30, then click Finish sketch.",
+      "commonMistake": "Cancelling the edit. Cancel restores the old 40 mm sketch — use Finish sketch to keep your change.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "extrude-corrected",
+      "title": "Extrude the corrected profile 15 mm",
+      "target": "cad.toolbar.extrude",
+      "narration": "Now commit: click Extrude, select the profile, set the depth to 15 mm and confirm. In this simulator a sketch is locked once it's extruded, which is why you fixed it first.",
+      "ghostAction": { "type": "click", "target": "cad.toolbar.extrude" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "solid.count", "value": 1 },
+          { "op": "inRange", "field": "solid.width", "min": 90, "max": 90 },
+          { "op": "inRange", "field": "solid.depth", "min": 15, "max": 15 }
+        ]
+      },
+      "allowedTargets": [
+        "cad.viewport.profile",
+        "cad.tree.sketch",
+        "cad.props.extrude-profile",
+        "cad.props.depth",
+        "cad.props.extrude-confirm",
+        "cad.props.extrude-cancel"
+      ],
+      "mistakes": [
+        {
+          "when": {
+            "op": "all",
+            "conditions": [
+              { "op": "equals", "field": "extrude.active", "value": true },
+              { "op": "actionPerformed", "action": "set_extrude_depth" },
+              { "op": "not", "condition": { "op": "inRange", "field": "extrude.depth", "min": 15, "max": 15 } }
+            ]
+          },
+          "feedback": "The depth isn't 15 mm yet. Type 15 in Depth and press Enter before confirming."
+        },
+        {
+          "when": {
+            "op": "all",
+            "conditions": [
+              { "op": "equals", "field": "solid.count", "value": 1 },
+              { "op": "not", "condition": { "op": "inRange", "field": "solid.depth", "min": 15, "max": 15 } }
+            ]
+          },
+          "feedback": "The solid was extruded to a different depth. Use Restart step, then enter 15 mm before confirming."
+        }
+      ],
+      "hint": "Click Extrude, click the shaded profile or Sketch 1, type 15 in Depth, press Enter, then Confirm.",
+      "commonMistake": "Extruding before checking the sketch. Fix sizes while it's still a sketch — that's the cheapest moment to change your mind.",
+      "emotion": "celebrating"
+    }
+  ]
+}

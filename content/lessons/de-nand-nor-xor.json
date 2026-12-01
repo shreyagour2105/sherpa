@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "id": "de-nand-nor-xor",
+  "tool": "digital-electronics-sim",
+  "title": "NAND, NOR and XOR Gates",
+  "description": "Explore NAND (opposite of AND), NOR (opposite of OR), and XOR (1 only when inputs differ).",
+  "difficulty": "beginner",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "Digital Electronics — Sherpa Learning Guide (Lesson 3)",
+      "usage": "Adapted directly from the team's Digital Electronics educational guide."
+    }
+  ],
+  "steps": [
+    {
+      "id": "select-nand-gate",
+      "title": "Select the NAND gate",
+      "target": "de.gate.nand",
+      "narration": "NAND is the opposite of AND: it outputs 1 unless both inputs are 1. Click NAND in the toolbar.",
+      "ghostAction": { "type": "click", "target": "de.gate.nand" },
+      "completion": { "op": "equals", "field": "gate.type", "value": "NAND" },
+      "hint": "Click the NAND button in the gate bar.",
+      "commonMistake": "Expecting NAND to output 0 when both inputs are 0.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "test-nand-both-high",
+      "title": "Find when NAND turns OFF (1, 1)",
+      "target": "de.switch.a",
+      "narration": "Set both Switch A and Switch B to 1 to see the only combination where a NAND gate outputs 0.",
+      "ghostAction": { "type": "click", "target": "de.switch.a" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "gate.type", "value": "NAND" },
+          { "op": "equals", "field": "input.a", "value": 1 },
+          { "op": "equals", "field": "input.b", "value": 1 },
+          { "op": "equals", "field": "output.value", "value": 0 }
+        ]
+      },
+      "allowedTargets": ["de.switch.b"],
+      "hint": "Make sure both Switch A and Switch B are set to 1 · ON.",
+      "commonMistake": "Stopping after turning on only one switch — NAND stays 1 until both are 1.",
+      "emotion": "curious"
+    },
+    {
+      "id": "select-nor-gate",
+      "title": "Compare with the NOR gate",
+      "target": "de.gate.nor",
+      "narration": "NOR is the opposite of OR: it outputs 1 only when both inputs are 0. Click NOR to compare its output.",
+      "ghostAction": { "type": "click", "target": "de.gate.nor" },
+      "completion": { "op": "equals", "field": "gate.type", "value": "NOR" },
+      "allowedTargets": ["de.switch.a", "de.switch.b"],
+      "hint": "Click the NOR button in the toolbar.",
+      "commonMistake": "Confusing NOR with NAND when both inputs are 1.",
+      "emotion": "curious"
+    },
+    {
+      "id": "select-xor-gate",
+      "title": "Select the XOR gate",
+      "target": "de.gate.xor",
+      "narration": "XOR (Exclusive OR) outputs 1 when the two inputs are different. Click XOR in the toolbar.",
+      "ghostAction": { "type": "click", "target": "de.gate.xor" },
+      "completion": { "op": "equals", "field": "gate.type", "value": "XOR" },
+      "hint": "Click the XOR button in the toolbar.",
+      "commonMistake": "Thinking XOR behaves identically to OR.",
+      "emotion": "curious"
+    },
+    {
+      "id": "test-xor-different",
+      "title": "Make the inputs different (1 and 0)",
+      "target": "de.switch.b",
+      "narration": "With both switches at 1, XOR outputs 0. Toggle one switch to 0 so A and B differ and XOR turns ON (1).",
+      "ghostAction": { "type": "click", "target": "de.switch.b" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "gate.type", "value": "XOR" },
+          { "op": "equals", "field": "output.value", "value": 1 }
+        ]
+      },
+      "allowedTargets": ["de.switch.a"],
+      "mistakes": [
+        {
+          "when": {
+            "op": "all",
+            "conditions": [
+              { "op": "equals", "field": "input.a", "value": 1 },
+              { "op": "equals", "field": "input.b", "value": 1 }
+            ]
+          },
+          "feedback": "XOR is not regular OR — when both inputs are 1, they match, so XOR outputs 0."
+        }
+      ],
+      "hint": "Set one switch to 1 and the other switch to 0 so the two inputs are different.",
+      "commonMistake": "Thinking XOR outputs 1 when both inputs are 1.",
+      "emotion": "celebrating"
+    }
+  ]
+}

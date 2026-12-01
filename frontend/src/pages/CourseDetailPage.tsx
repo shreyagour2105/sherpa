@@ -5,6 +5,8 @@ import { courseMinutes, courseProgress } from '../features/catalogue/courseProgr
 import { findCourse } from '../features/catalogue/courses'
 import { loadLessonProgress } from '../engine/progressStorage'
 import { findLesson } from '../features/lessons/lessonRegistry'
+import { QuizPanel } from '../features/quiz/QuizPanel'
+import { getQuizForCourse } from '../features/quiz/quizLoader'
 
 export function CourseDetailPage() {
   const { courseId } = useParams()
@@ -29,6 +31,7 @@ export function CourseDetailPage() {
   const playable = course.status === 'available'
   const progress = playable ? courseProgress(course) : null
   const minutes = courseMinutes(course)
+  const quizQuestions = getQuizForCourse(course.id)
 
   return (
     <div className="min-h-screen bg-[#F4F2EC] text-[#252923]">
@@ -167,6 +170,8 @@ export function CourseDetailPage() {
                 </ol>
               )}
             </section>
+
+            {quizQuestions.length > 0 && <QuizPanel questions={quizQuestions} />}
           </div>
 
           <aside className="space-y-6 lg:pt-10">

@@ -17,6 +17,8 @@ export interface GhostOverlayProps {
   bubble?: string | null
   /** Other controls this step needs; the bubble avoids covering them too. */
   avoidTargetIds?: readonly string[]
+  /** Overrides the cursor's small action label, e.g. "right-drag like this". */
+  actionLabel?: string | null
 }
 
 interface Point {
@@ -36,7 +38,7 @@ function pointIn(rect: TargetRect, p: NormalizedPoint): Point {
  * `aria-hidden`: the ghost shows where and how, but the learner still has to
  * perform the action, and the step only advances on a verified learner action.
  */
-export function GhostOverlay({ targetId, action, replayKey = 0, spotlight = true, bubble, avoidTargetIds = [] }: GhostOverlayProps) {
+export function GhostOverlay({ targetId, action, replayKey = 0, spotlight = true, bubble, avoidTargetIds = [], actionLabel }: GhostOverlayProps) {
   const rect = useTargetRect(targetId)
   const [lastPoint, setLastPoint] = useState<Point | null>(null)
   const [dismissedKey, setDismissedKey] = useState<string | null>(null)
@@ -62,6 +64,7 @@ export function GhostOverlay({ targetId, action, replayKey = 0, spotlight = true
           key={`${targetId}:${replayKey}`}
           rect={rect}
           action={demo}
+          label={actionLabel ?? null}
           from={lastPoint}
           onRest={setLastPoint}
         />
@@ -132,11 +135,12 @@ function Spotlight({ rect }: { rect: TargetRect }) {
 interface GhostCursorProps {
   rect: TargetRect
   action: GhostAction | null
+  label: string | null
   from: Point | null
   onRest: (p: Point) => void
 }
 
-function GhostCursor({ rect, action, from, onRest }: GhostCursorProps) {
+function GhostCursor({ rect, action, label, from, onRest }: GhostCursorProps) {
   const reduceMotion = useReducedMotion()
   const [done, setDone] = useState(false)
 
@@ -159,14 +163,14 @@ function GhostCursor({ rect, action, from, onRest }: GhostCursorProps) {
 
   const type = action?.type ?? 'point'
   const showPress = type === 'click' || type === 'select' || type === 'drag'
-  const bubble =
-    type === 'type' && action?.value
+  const bubble = label ??
+    (type === 'type' && action?.value
       ? `types “${action.value}”`
       : type === 'select' && action?.value
         ? `selects “${action.value}”`
         : type === 'drag'
           ? 'drag like this'
-          : null
+          : null)
 
   return (
     <motion.div
