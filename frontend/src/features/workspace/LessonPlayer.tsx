@@ -1,4 +1,4 @@
-import type { Lesson, LessonStep, SimulatorId, TutorContext } from '@sherpa/shared'
+import type { GhostAction, Lesson, LessonStep, SimulatorId, TutorContext } from '@sherpa/shared'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -64,6 +64,11 @@ export interface LessonPlayerProps<TState extends { revision: number }, TAction 
   inspectAction?: (step: LessonStep, action: TAction) => string | null | undefined
   /** Optional override for the ghost cursor's small label. */
   ghostLabel?: (step: LessonStep) => string | null
+  /**
+   * Optional: when the step's control isn't on screen yet (another tab or page),
+   * return the control that leads there so Ecto can point at it instead.
+   */
+  guideTarget?: (step: LessonStep, state: TState) => { target: string; action: GhostAction } | null
 }
 
 /** Simulator-agnostic lesson workspace: rail, captions, Ecto, ghost overlay, tutor, reset, completion. */
@@ -76,6 +81,7 @@ export function LessonPlayer<TState extends { revision: number }, TAction extend
   summarize,
   inspectAction,
   ghostLabel,
+  guideTarget,
 }: LessonPlayerProps<TState, TAction>) {
   const [engine, setEngine] = useState<LessonEngineState<TState>>(() => createLessonEngine(lesson, adapter))
   const [voiceOn, setVoiceOn] = useState(readVoicePref)
@@ -98,6 +104,9 @@ export function LessonPlayer<TState extends { revision: number }, TAction extend
   const inProgress = engine.status === 'in_progress'
   const visibleHint = hint && hint.key === stepKey ? hint : null
   const visibleNudge = nudge && nudge.key === stepKey ? nudge.text : null
+  const guide = inProgress ? (guideTarget?.(step, engine.simState) ?? null) : null
+  const pointTarget = guide?.target ?? step.target
+  const pointAction = guide?.action ?? step.ghostAction
   const feedback = inProgress ? (engine.mistakeFeedback ?? engine.lastValidationFailure ?? visibleNudge) : null
 
   const getContext = useCallback((): TutorContext => buildTutorContext(engineRef.current, adapter), [adapter])
@@ -233,7 +242,7 @@ export function LessonPlayer<TState extends { revision: number }, TAction extend
               state: engine.simState,
               onAction: handleAction,
               onResetAll: () => setConfirmReset(true),
-              highlightedTarget: inProgress ? step.target : null,
+              highlightedTarget: inProgress ? pointTarget : null,
             })}
           </main>
           {inProgress ? (
@@ -269,12 +278,12 @@ export function LessonPlayer<TState extends { revision: number }, TAction extend
       </div>
 
       <GhostOverlay
-        targetId={inProgress && tutorPhase === 'idle' ? step.target : null}
-        action={inProgress ? step.ghostAction : null}
+        targetId={inProgress && tutorPhase === 'idle' ? pointTarget : null}
+        action={inProgress ? pointAction : null}
         replayKey={engine.ghostDemoVersion}
         bubble={inProgress ? step.title : null}
         avoidTargetIds={inProgress ? (step.allowedTargets ?? []) : []}
-        actionLabel={inProgress ? (ghostLabel?.(step) ?? null) : null}
+        actionLabel={inProgress ? (guide ? 'open this first' : (ghostLabel?.(step) ?? null)) : null}
       />
 
       <TutorPanel

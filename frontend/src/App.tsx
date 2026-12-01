@@ -1,3 +1,4 @@
+import type React from 'react'
 import { BrowserRouter, MemoryRouter, Navigate, Route, Routes, useParams } from 'react-router-dom'
 import { AboutPage } from './pages/AboutPage'
 import { CataloguePage } from './pages/CataloguePage'
@@ -15,7 +16,10 @@ function LegacyLessonRedirect() {
 
 /** Static offline preview (VITE_PREVIEW=1): in-page routing, because the host frame has no URL routing. */
 const PREVIEW = import.meta.env.VITE_PREVIEW === '1'
-const Router = PREVIEW ? MemoryRouter : BrowserRouter
+const PREVIEW_START = import.meta.env.VITE_PREVIEW_START || '/'
+function Router({ children }: { children: React.ReactNode }) {
+  return PREVIEW ? <MemoryRouter initialEntries={[PREVIEW_START]}>{children}</MemoryRouter> : <BrowserRouter>{children}</BrowserRouter>
+}
 if (PREVIEW && typeof document !== 'undefined') document.documentElement.style.setProperty('--preview-banner', '28px')
 
 function PreviewBanner() {
