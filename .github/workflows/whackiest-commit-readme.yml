@@ -9,9 +9,16 @@ on:
       - 'content/**'
       - 'scripts/**'
       - 'package.json'
+    paths-ignore:
+      - 'README.md'
+      - 'docs/GENERATED_README.md'
+
+permissions:
+  contents: write
 
 jobs:
-  whackiest-check:
+  whackiest-check-and-readme:
+    if: "!contains(github.event.head_commit.message, '[skip ci]') && github.actor != 'github-actions[bot]'"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,5 +33,14 @@ jobs:
           TMP="$(mktemp)"
           printf '%s\n' "$MSG" > "$TMP"
           node scripts/brownie/whackiest.mjs --validate "$TMP"
-      - name: Verify personalized README snapshot
-        run: node scripts/brownie/generate-readme.mjs --check
+      - name: Regenerate personalized README preserving manual docs
+        run: node scripts/brownie/generate-readme.mjs --write
+      - name: Commit updated README if changed
+        run: |
+          if ! git diff --quiet README.md; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add README.md
+            git commit -m "scribble: update generated README sections [skip ci]"
+            git push
+          fi

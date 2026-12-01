@@ -15,16 +15,26 @@ export const WHACKIEST_PREFIXES = [
 ]
 
 const PREFIX_RE = new RegExp(`^(${WHACKIEST_PREFIXES.join('|')}):\\s+.{4,}`, 'i')
+const SECRET_FILE_RE = /(^|\/)(\.env(\..*)?|.*\.pem|.*\.key|credentials\.json)$/i
+const SECRET_DIFF_RE = /(AKIA[0-9A-Z]{16}|sk_live_[0-9a-zA-Z]{16,}|ghp_[0-9a-zA-Z]{20,}|BEGIN (RSA|OPENSSH|EC) PRIVATE KEY)/
 
 /**
  * Classifies a staged diff (file paths + diff text) into one of the 9 wHACKiest prefixes
  * and returns a meaningful commit message suggestion.
  */
 export function classifyDiff(files, diffText) {
+  if (!files || files.length === 0) {
+    return {
+      prefix: 'checkpoint',
+      summary: 'empty working tree checkpoint',
+      message: 'checkpoint: empty working tree checkpoint',
+    }
+  }
+
   const joined = `${files.join('\n')}\n${diffText}`.toLowerCase()
 
   let prefix = 'whack'
-  if (files.length > 0 && files.every((f) => /\.(md|txt)$/i.test(f) || f.startsWith('docs/'))) {
+  if (files.every((f) => /\.(md|txt)$/i.test(f) || f.startsWith('docs/'))) {
     prefix = 'scribble'
   } else if (/\b(fix|bug|error|crash|regression|broken|null|undefined|403|404|500)\b/.test(joined)) {
     prefix = 'unbreak'
@@ -51,6 +61,23 @@ export function classifyDiff(files, diffText) {
   const bullets = files.slice(0, 6).map((f) => `- ${f}`)
   const message = bullets.length > 0 ? `${prefix}: ${summary}\n\n${bullets.join('\n')}` : `${prefix}: ${summary}`
   return { prefix, summary, message }
+}
+
+export function checkStagedSafety(files, diffText) {
+  const issues = []
+  if (!files || files.length === 0) {
+    issues.push('No staged changes detected.')
+    return { ok: false, issues }
+  }
+  for (const f of files) {
+    if (SECRET_FILE_RE.test(f)) {
+      issues.push(`Refusing to commit sensitive file: ${f}`)
+    }
+  }
+  if (SECRET_DIFF_RE.test(diffText)) {
+    issues.push('Potential secret or private key detected in staged diff.')
+  }
+  return { ok: issues.length === 0, issues }
 }
 
 export function isValidWhackiestMessage(message) {
@@ -94,12 +121,25 @@ async function runCli() {
   }
 
   const files = getStagedFiles()
+  const diff = files.length > 0 ? getStagedDiff() : ''
+
+  if (args[0] === '--check-staged') {
+    const safety = checkStagedSafety(files, diff)
+    if (!safety.ok) {
+      console.error(safety.issues.join('\n'))
+      process.exit(1)
+    }
+    const suggestion = classifyDiff(files, diff)
+    console.log(`[wHACKiest] Staged check passed (${files.length} file(s), suggested prefix: ${suggestion.prefix}:)`)
+    process.exit(0)
+  }
+
   if (files.length === 0) {
     console.log('No staged changes found.')
     process.exit(0)
   }
 
-  const suggestion = classifyDiff(files, getStagedDiff())
+  const suggestion = classifyDiff(files, diff)
 
   if (args[0] === '--suggest') {
     console.log(suggestion.message)
