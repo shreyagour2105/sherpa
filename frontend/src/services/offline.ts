@@ -1,6 +1,13 @@
-import type { AiNotice, GenerateLessonResponse, SimulatorId, TutorAnswer, TutorContext, TutorHintResponse } from '@sherpa/shared'
+import { noAnswerText, recommendLessons, troubleshootAnswer, type AiNotice, type GenerateLessonResponse, type SimulatorId, type TutorAnswer, type TutorContext, type TutorHintResponse } from '@sherpa/shared'
 import faqFile from '../../../content/faq/tutor-faq.json'
-import { findLesson } from '../features/lessons/lessonRegistry'
+import { REVIEWED_LESSON_IDS, findLesson } from '../features/lessons/lessonRegistry'
+
+function* reviewedLessons() {
+  for (const id of REVIEWED_LESSON_IDS) {
+    const f = findLesson(id)
+    if (f.kind === 'reviewed') yield f.lesson
+  }
+}
 
 /**
  * Client-side copy of the backend's offline behaviour, used only when the
@@ -48,11 +55,13 @@ const networkNotice = (offlineAnswerAvailable: boolean): AiNotice => ({
 export function offlineAnswer(question: string, ctx: TutorContext): TutorAnswer {
   const faq = matchFaq(question, ctx.simulator)
   if (faq) return { answer: faq.answer, source: 'fallback', notice: networkNotice(true) }
+  const trouble = troubleshootAnswer(question, ctx)
+  if (trouble) return { answer: trouble, source: 'fallback', notice: networkNotice(true) }
   if (STEP_HELP.test(question)) {
     return { answer: `For the current step (${ctx.stepTitle}): ${ctx.stepHint}`.slice(0, 2000), source: 'fallback', notice: networkNotice(true) }
   }
   return {
-    answer: 'I don’t have a reviewed offline answer to that question, and I won’t guess. Your question is kept — try again when the connection is back, or click Hint for help with the current step.',
+    answer: noAnswerText(recommendLessons(question, reviewedLessons(), ctx.simulator, ctx.lessonId), 'try again when the connection is back'),
     source: 'fallback',
     notice: networkNotice(false),
   }

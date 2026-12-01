@@ -196,8 +196,12 @@ export function useTutor({ getContext, speakAnswers, detailed = false, onRecordi
     window.speechSynthesis.cancel()
     const u = new SpeechSynthesisUtterance(text)
     u.rate = 1
+    // Same controls as the ElevenLabs voice: the panel shows "speaking" and Stop audio works.
+    setPhase('speaking')
+    u.onend = () => finish()
+    u.onerror = () => finish()
     window.speechSynthesis.speak(u)
-  }, [])
+  }, [finish])
 
   /** Retries the ElevenLabs voice for one answer. */
   const retryVoice = useCallback(

@@ -1,5 +1,8 @@
 import {
   API_ROUTES,
+  noAnswerText,
+  recommendLessons,
+  troubleshootAnswer,
   SIMULATOR_REGISTRY,
   type AiFallbackCategory,
   type AiNotice,
@@ -122,6 +125,11 @@ async function answer(d: Deps, input: TutorAskRequest, signal: AbortSignal): Pro
   const offline = (category: AiFallbackCategory, retryAfterMs?: number): TutorAnswer => {
     const faq = matchFaq(d.content.faq, input.question, ctx.simulator)
     if (faq) return { answer: faq.answer, source: 'fallback', suggestedTarget: keepTarget(faq.suggestedTarget), notice: noticeFor(category, true, retryAfterMs) }
+    const trouble = troubleshootAnswer(input.question, ctx)
+    if (trouble) {
+      const target = findLesson(d, ctx.lessonId)?.steps.find((s) => s.id === ctx.stepId)?.target
+      return { answer: trouble, source: 'fallback', suggestedTarget: keepTarget(target), notice: noticeFor(category, true, retryAfterMs) }
+    }
     if (isStepHelpQuestion) {
       return {
         answer: `For the current step (${ctx.stepTitle}): ${ctx.stepHint}`.slice(0, 2000),
@@ -131,7 +139,7 @@ async function answer(d: Deps, input: TutorAskRequest, signal: AbortSignal): Pro
       }
     }
     return {
-      answer: 'I don’t have a reviewed offline answer to that question, and I won’t guess. Your question is kept — try again when live AI is back, or click Hint for help with the current step.',
+      answer: noAnswerText(recommendLessons(input.question, d.content.lessons.values(), ctx.simulator, ctx.lessonId), 'try again when live AI is back'),
       source: 'fallback',
       notice: noticeFor(category, false, retryAfterMs),
     }

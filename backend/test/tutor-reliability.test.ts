@@ -107,6 +107,24 @@ describe('POST /api/tutor/ask — live answers', () => {
 })
 
 describe('POST /api/tutor/ask — honest fallbacks', () => {
+  it('offline troubleshooting explains the last failed action and how to recover', async () => {
+    const { app } = await makeApp()
+    const context = ctx({ lastAction: { type: 'set_value', target: 'cad.props.depth', ok: false, message: 'Depth must be greater than 0' } })
+    const res = await request(app).post('/api/tutor/ask').send({ question: 'Why did that not work?', context })
+    expect(res.body.source).toBe('fallback')
+    expect(res.body.answer).toContain('Depth must be greater than 0')
+    expect(res.body.answer).toContain(context.commonMistake.replace(/\.$/, ''))
+    expect(res.body.answer).toContain('To recover:')
+  })
+
+  it('with no reviewed answer, points to lessons that cover the topic', async () => {
+    const { app } = await makeApp()
+    const context = ctx({ lessonId: 'git-init', simulator: 'git-sim', stepId: 'run-git-init' })
+    const res = await request(app).post('/api/tutor/ask').send({ question: 'Explain merging a branch with conflicts', context })
+    expect(res.body.answer).toContain('won’t guess')
+    expect(res.body.answer).toMatch(/These lessons cover it: .*Merging/)
+  })
+
   it('not configured: reviewed answer when one fits, labelled with the reason', async () => {
     const { app } = await makeApp()
     const res = await request(app).post('/api/tutor/ask').send(ask('How do I create a new sketch?'))
