@@ -120,7 +120,7 @@ async function answer(d: Deps, input: TutorAskRequest, signal: AbortSignal): Pro
     return { answer: value.answer, source: 'live', suggestedTarget: keepTarget(value.suggestedTarget) }
   } catch (e) {
     if (signal.aborted) throw e // client cancelled or deadline hit: stop, don't do more work
-    d.log.warn({ code: (e as AppError).code }, 'tutor live answer failed; using offline answer')
+    d.log.warn({ code: (e as AppError).code, message: (e as AppError).message, model: d.llm.modelId }, 'tutor live answer failed; using offline answer')
     return offline()
   }
 }

@@ -49,11 +49,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
       bedrock: present(env.AWS_REGION) && present(env.BEDROCK_MODEL_ID),
       elevenlabs: present(env.ELEVENLABS_API_KEY) && voiceId !== undefined,
     },
-    llmProvider: env.LLM_PROVIDER?.trim() === 'gemini' ? 'gemini' : 'bedrock',
+    llmProvider: env.LLM_PROVIDER?.trim().toLowerCase() === 'gemini' ? 'gemini' : 'bedrock',
     gemini: {
       apiKey: value(env.GEMINI_API_KEY),
       model: value(env.GEMINI_MODEL) ?? 'gemini-3.7-flash',
-      configured: env.LLM_PROVIDER?.trim() === 'gemini' && present(env.GEMINI_API_KEY),
+      configured: env.LLM_PROVIDER?.trim().toLowerCase() === 'gemini' && present(env.GEMINI_API_KEY),
     },
     bedrock: {
       region: value(env.AWS_REGION),

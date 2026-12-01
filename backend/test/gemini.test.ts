@@ -41,5 +41,13 @@ describe('Gemini backup provider', () => {
     expect(on.config.integrations.bedrock).toBe(false)
     const both = await buildDeps(loadConfig({ NODE_ENV: 'test', AWS_REGION: 'ap-south-1', BEDROCK_MODEL_ID: 'x', GEMINI_API_KEY: 'k' }))
     expect(both.llm?.modelId).toBe('x') // Bedrock wins unless gemini is chosen explicitly
+    const geminiExplicit = await buildDeps(
+      loadConfig({ NODE_ENV: 'test', LLM_PROVIDER: 'Gemini', AWS_REGION: 'ap-south-1', BEDROCK_MODEL_ID: 'x', GEMINI_API_KEY: 'k', GEMINI_MODEL: 'gemini-3.1-flash-lite' }),
+    )
+    expect(geminiExplicit.llm?.modelId).toBe('gemini:gemini-3.1-flash-lite')
+    const geminiMissingKey = await buildDeps(
+      loadConfig({ NODE_ENV: 'test', LLM_PROVIDER: 'gemini', AWS_REGION: 'ap-south-1', BEDROCK_MODEL_ID: 'x' }),
+    )
+    expect(geminiMissingKey.llm).toBeUndefined() // Never silently fall back to Bedrock when gemini is chosen
   })
 })

@@ -17,7 +17,10 @@
     {
       "id": "cad-reset-view",
       "simulators": ["onshape-sim"],
-      "keywordGroups": [["default", "reset", "back", "starting", "original"], ["view", "camera", "orientation", "zoom", "lost"]],
+      "keywordGroups": [
+        ["default", "reset", "back", "starting", "original", "home", "recenter", "center", "restore"],
+        ["view", "camera", "orientation", "zoom", "lost", "cad", "model", "3d", "screen"]
+      ],
       "answer": "Click Reset view to restore the default camera orientation.",
       "suggestedTarget": "cad.toolbar.reset-view"
     },
