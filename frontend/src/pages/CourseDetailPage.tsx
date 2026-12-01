@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { SiteFooter, SiteHeader } from '../components/SiteHeader'
 import { StatusTag } from '../features/catalogue/CourseCard'
 import { courseMinutes, courseProgress } from '../features/catalogue/courseProgress'
+import { ArduinoLab } from '../features/arduino/ArduinoLab'
 import { findCourse } from '../features/catalogue/courses'
 import { loadLessonProgress } from '../engine/progressStorage'
 import { findLesson } from '../features/lessons/lessonRegistry'
@@ -120,6 +121,8 @@ export function CourseDetailPage() {
                     ))}
               </ol>
             </section>
+
+            {course.id === 'arduino-basics' && <ArduinoLab />}
 
             {quizQuestions.length > 0 && <QuizPanel questions={quizQuestions} />}
           </div>

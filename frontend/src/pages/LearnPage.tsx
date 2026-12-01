@@ -1,9 +1,11 @@
-import type { DeAction } from '@sherpa/shared'
+import type { ArduinoAction, DeAction } from '@sherpa/shared'
 import { Link, useParams } from 'react-router-dom'
 import { SiteFooter, SiteHeader } from '../components/SiteHeader'
 import { findLesson } from '../features/lessons/lessonRegistry'
 import { CadLessonPlayer } from '../features/workspace/CadLessonPlayer'
 import { LessonPlayer } from '../features/workspace/LessonPlayer'
+import { ArduinoSimulator } from '../simulators/arduino/ArduinoSimulator'
+import { arduinoAdapter, type ArduinoState } from '../simulators/arduino/arduinoAdapter'
 import { deAdapter, type DeState } from '../simulators/digital-electronics/deAdapter'
 import { DigitalElectronicsSimulator } from '../simulators/digital-electronics/DigitalElectronicsSimulator'
 
@@ -73,6 +75,30 @@ export function LearnPage() {
         }
         completionNote="Keep experimenting with the switches above, or return to the Digital Electronics course page for the 15-question quiz."
         resetDialogBody="Your circuit state and progress in this lesson will be cleared and you’ll start again from step 1."
+      />
+    )
+  }
+
+  if (found.lesson.tool === 'arduino-sim') {
+    return (
+      <LessonPlayer<ArduinoState, ArduinoAction>
+        key={found.lesson.id}
+        lesson={found.lesson}
+        adapter={arduinoAdapter}
+        generated={found.kind === 'generated' ? { source: found.source, model: found.model } : undefined}
+        renderSimulator={({ state, onAction, onResetAll, highlightedTarget }) => (
+          <ArduinoSimulator
+            state={state}
+            onAction={onAction}
+            onResetAll={onResetAll}
+            highlightedTarget={highlightedTarget}
+          />
+        )}
+        getCompletionSummary={(lesson, state) =>
+          `Lesson complete — ${lesson.title} (${state.loopCount} loop() iteration${state.loopCount === 1 ? '' : 's'} run).`
+        }
+        completionNote="Keep experimenting with the example sketches and inputs above, or return to the Arduino course page for the mini projects and the 15-question assessment."
+        resetDialogBody="Your board state and progress in this lesson will be cleared and you’ll start again from step 1."
       />
     )
   }

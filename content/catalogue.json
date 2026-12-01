@@ -75,15 +75,23 @@
       "id": "arduino-basics",
       "title": "Microcontrollers with Arduino",
       "category": "Electronics",
-      "status": "upcoming",
-      "lessonIds": [],
-      "summary": "Blink an LED, read a sensor and understand the setup and loop structure of an embedded program.",
+      "status": "available",
+      "lessonIds": [
+        "arduino-blink",
+        "arduino-button-input",
+        "arduino-analog-serial",
+        "arduino-pwm-brightness",
+        "arduino-traffic-state-machine"
+      ],
+      "summary": "Blink an LED, read a button and sensor, control PWM brightness and build a traffic-light state machine in a simulated Arduino Uno.",
       "resources": [
         {
           "title": "Arduino Documentation",
-          "url": "https://docs.arduino.cc/"
+          "url": "https://docs.arduino.cc/",
+          "sourceId": "arduino-docs"
         }
-      ]
+      ],
+      "simulator": "arduino-sim"
     },
     {
       "id": "circuit-simulation",

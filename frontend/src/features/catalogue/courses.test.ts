@@ -22,9 +22,9 @@ describe('course registry', () => {
     expect(new Set(COURSES.map((c) => c.id)).size).toBe(13)
   })
 
-  it('marks CAD and Digital Electronics interactive, backed by reviewed lessons', () => {
+  it('marks CAD, Digital Electronics and Arduino interactive, backed by reviewed lessons', () => {
     const available = COURSES.filter((c) => c.status === 'available')
-    expect(available.map((c) => c.id)).toEqual(['cad-fundamentals', 'digital-electronics'])
+    expect(available.map((c) => c.id)).toEqual(['cad-fundamentals', 'digital-electronics', 'arduino-basics'])
     expect(available[0].lessonIds).toEqual([
       'cad-orientation',
       'cad-sketch-extrude',
@@ -39,6 +39,13 @@ describe('course registry', () => {
       'de-truth-tables',
       'de-half-adder',
     ])
+    expect(available[2].lessonIds).toEqual([
+      'arduino-blink',
+      'arduino-button-input',
+      'arduino-analog-serial',
+      'arduino-pwm-brightness',
+      'arduino-traffic-state-machine',
+    ])
     for (const c of available) {
       for (const id of c.lessonIds) expect(REVIEWED_LESSON_IDS).toContain(id)
     }
@@ -50,7 +57,7 @@ describe('course registry', () => {
       expect(c.lessonIds).toEqual([])
       expect(c.modules.length).toBeGreaterThan(0)
     }
-    expect(COURSES.filter((c) => c.status === 'upcoming')).toHaveLength(10)
+    expect(COURSES.filter((c) => c.status === 'upcoming')).toHaveLength(9)
   })
 
   it('gives every course the syllabus fields and https-only resources', () => {

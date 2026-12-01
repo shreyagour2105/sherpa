@@ -17,6 +17,13 @@ export function suggestedQuestions(ctx: TutorContext): string[] {
     if (/truth-table|table/.test(step)) out.push('How many rows does a truth table have?')
     if (/nand|nor|xor/.test(step)) out.push('What is the difference between OR and XOR?')
     if (/and|or|not/.test(step)) out.push('When does an AND gate output 1?')
+  } else if (ctx.simulator === 'arduino-sim') {
+    const step = `${ctx.stepId} ${ctx.stepTitle}`.toLowerCase()
+    if (/setup|loop|blink/.test(step)) out.push('Why does setup() run only once?')
+    if (/button|input/.test(step)) out.push('Why does a button need a pull-up resistor?')
+    if (/analogue|analog|serial|sensor/.test(step)) out.push('What does analogRead() actually measure?')
+    if (/pwm|brightness|duty/.test(step)) out.push('How does PWM dim an LED?')
+    if (/traffic|state/.test(step)) out.push('How does a state machine remember the next step?')
   } else if (ctx.simulator === 'github-sim' || ctx.simulator === 'git-sim') {
     out.push('Why should I create a Git branch?')
   }

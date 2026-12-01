@@ -33,11 +33,21 @@ describe('foundation', () => {
     const { app } = await makeApp()
     const list = await request(app).get('/api/lessons')
     expect(list.body.lessons.map((l: { id: string }) => l.id).sort()).toEqual([
+      'arduino-analog-serial',
+      'arduino-blink',
+      'arduino-button-input',
+      'arduino-pwm-brightness',
+      'arduino-traffic-state-machine',
       'cad-build-to-spec',
       'cad-edit-sketch',
       'cad-front-plane-plate',
       'cad-orientation',
       'cad-sketch-extrude',
+      'de-and-gate',
+      'de-half-adder',
+      'de-nand-nor-xor',
+      'de-or-not-gates',
+      'de-truth-tables',
     ])
     expect((await request(app).get('/api/lessons/nope')).status).toBe(404)
   })

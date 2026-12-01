@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "id": "arduino-pwm-brightness",
+  "tool": "arduino-sim",
+  "title": "PWM: dimming an LED",
+  "description": "Use analogWrite() and pulse-width modulation to control LED brightness between 0 and 255 instead of only ON or OFF.",
+  "difficulty": "beginner",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Arduino Documentation",
+      "url": "https://docs.arduino.cc/",
+      "usage": "Concepts checked against Arduino Documentation; lesson text and simulator are original."
+    }
+  ],
+  "steps": [
+    {
+      "id": "select-pwm-sketch",
+      "title": "Load the PWM sketch",
+      "target": "arduino.example.pwm",
+      "narration": "digitalWrite() can only switch an output fully on or fully off. PWM switches it quickly and varies the fraction of time it is on. Click PWM to load the example.",
+      "ghostAction": { "type": "click", "target": "arduino.example.pwm" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "mode", "value": "pwm" },
+          { "op": "actionPerformed", "action": "select_example", "target": "arduino.example.pwm" }
+        ]
+      },
+      "hint": "Click PWM in the example bar.",
+      "commonMistake": "Expecting analogWrite() to produce a smoothly changing voltage; it produces a fast pulse train.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "upload-pwm-sketch",
+      "title": "Upload the sketch",
+      "target": "arduino.toolbar.upload",
+      "narration": "Pin 9 supports PWM on the Uno. Upload the sketch so analogWrite(9, duty) can start driving the LED.",
+      "ghostAction": { "type": "click", "target": "arduino.toolbar.upload" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "mode", "value": "pwm" },
+          { "op": "equals", "field": "sketch.uploaded", "value": true }
+        ]
+      },
+      "hint": "Click Upload sketch in the toolbar.",
+      "commonMistake": "Choosing a pin that does not support PWM.",
+      "emotion": "curious"
+    },
+    {
+      "id": "raise-brightness",
+      "title": "Raise the duty cycle",
+      "target": "arduino.pwm.increase",
+      "narration": "A duty cycle of 0 is fully off and 255 is fully on. Click Brighter once to write a larger value to pin 9.",
+      "ghostAction": { "type": "click", "target": "arduino.pwm.increase" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "inRange", "field": "output.pwm", "min": 1, "max": 255 },
+          { "op": "inRange", "field": "output.brightness", "min": 1, "max": 100 }
+        ]
+      },
+      "hint": "Click Brighter next to the PWM bar.",
+      "commonMistake": "Confusing the 0–255 PWM range with the 0–1023 analogue input range.",
+      "emotion": "curious"
+    },
+    {
+      "id": "raise-brightness-again",
+      "title": "Increase it further",
+      "target": "arduino.pwm.increase",
+      "narration": "Each step adds 64 to the duty cycle. Click Brighter again so the LED is clearly brighter than before.",
+      "ghostAction": { "type": "click", "target": "arduino.pwm.increase" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "inRange", "field": "output.pwm", "min": 128, "max": 255 }
+        ]
+      },
+      "hint": "Click Brighter a second time.",
+      "commonMistake": "Assuming every increase changes the visible brightness by the same amount to the eye.",
+      "emotion": "curious"
+    },
+    {
+      "id": "dim-led",
+      "title": "Dim the LED again",
+      "target": "arduino.pwm.decrease",
+      "narration": "Lowering the duty cycle makes the LED dimmer. Click Dimmer once and compare the bar with the earlier value.",
+      "ghostAction": { "type": "click", "target": "arduino.pwm.decrease" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "inRange", "field": "output.pwm", "min": 1, "max": 64 },
+          { "op": "inRange", "field": "output.brightness", "min": 1, "max": 100 }
+        ]
+      },
+      "hint": "Click Dimmer once to lower the PWM value by 64.",
+      "commonMistake": "Expecting the LED to switch fully off when the duty cycle is reduced; only 0 is off.",
+      "emotion": "celebrating"
+    }
+  ]
+}

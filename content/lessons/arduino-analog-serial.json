@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "id": "arduino-analog-serial",
+  "tool": "arduino-sim",
+  "title": "Analogue input and the Serial Monitor",
+  "description": "Use analogRead() to measure a sensor on A0, then print the 0–1023 reading to the Serial Monitor at 9600 baud.",
+  "difficulty": "beginner",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Arduino Documentation",
+      "url": "https://docs.arduino.cc/",
+      "usage": "Concepts checked against Arduino Documentation; lesson text and simulator are original."
+    }
+  ],
+  "steps": [
+    {
+      "id": "select-analog-sketch",
+      "title": "Load the Analogue sketch",
+      "target": "arduino.example.analog",
+      "narration": "A microcontroller cannot read a continuously changing voltage directly. An analogue-to-digital converter turns 0–5 V into a number from 0 to 1023. Click Analogue.",
+      "ghostAction": { "type": "click", "target": "arduino.example.analog" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "mode", "value": "analog" },
+          { "op": "actionPerformed", "action": "select_example", "target": "arduino.example.analog" }
+        ]
+      },
+      "hint": "Click Analogue in the example bar.",
+      "commonMistake": "Using digitalRead() for a sensor that produces a changing voltage.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "upload-analog-sketch",
+      "title": "Upload the sketch",
+      "target": "arduino.toolbar.upload",
+      "narration": "The sketch starts Serial communication once in setup(), then reads A0 inside loop(). Click Upload sketch.",
+      "ghostAction": { "type": "click", "target": "arduino.toolbar.upload" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "mode", "value": "analog" },
+          { "op": "equals", "field": "sketch.uploaded", "value": true }
+        ]
+      },
+      "hint": "Click Upload sketch in the toolbar.",
+      "commonMistake": "Opening the monitor before the sketch has started Serial.begin().",
+      "emotion": "curious"
+    },
+    {
+      "id": "open-serial-monitor",
+      "title": "Open the Serial Monitor",
+      "target": "arduino.serial.toggle",
+      "narration": "Serial.begin(9600) sets the baud rate. The Serial Monitor must use the same rate, or the text will look like noise. Open the monitor now.",
+      "ghostAction": { "type": "click", "target": "arduino.serial.toggle" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "serial.open", "value": true }
+        ]
+      },
+      "hint": "Click Open monitor in the Serial Monitor panel on the right.",
+      "commonMistake": "Choosing a different baud rate in the monitor.",
+      "emotion": "curious"
+    },
+    {
+      "id": "increase-analog-input",
+      "title": "Change the sensor reading",
+      "target": "arduino.pot.increase",
+      "narration": "The slider stands in for a light-dependent resistor or potentiometer. Click + a few times to raise the voltage on A0.",
+      "ghostAction": { "type": "click", "target": "arduino.pot.increase" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "inRange", "field": "input.analog", "min": 128, "max": 1023 }
+        ]
+      },
+      "allowedTargets": ["arduino.pot.decrease", "arduino.pot.slider"],
+      "hint": "Click the + button next to the A0 slider at least once.",
+      "commonMistake": "Expecting the analogue reading to be only 0 or 1; it has 1024 possible levels.",
+      "emotion": "curious"
+    },
+    {
+      "id": "read-serial-value",
+      "title": "Read the printed value",
+      "target": "arduino.serial.read",
+      "narration": "loop() calls Serial.println(reading), so the monitor should show the same number as A0. Click Read serial to capture the latest value.",
+      "ghostAction": { "type": "click", "target": "arduino.serial.read" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "serial.open", "value": true },
+          { "op": "inRange", "field": "serial.value", "min": 128, "max": 1023 }
+        ]
+      },
+      "hint": "Click Read serial under the dark monitor panel.",
+      "commonMistake": "Reading the monitor before opening it or before moving the sensor.",
+      "emotion": "celebrating"
+    }
+  ]
+}

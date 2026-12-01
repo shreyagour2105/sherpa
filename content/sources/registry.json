@@ -59,6 +59,27 @@
       "notes": "NonCommercial + ShareAlike: do not copy or adapt text unless the team accepts NC-SA terms for that content. Linking is fine."
     },
     {
+      "sourceId": "arduino-docs",
+      "title": "Arduino Documentation",
+      "author": "Arduino SA",
+      "url": "https://docs.arduino.cc/",
+      "licence": "CC BY-SA 4.0 (Arduino Docs repository)",
+      "licenceStatus": "reference-only",
+      "licenceEvidenceUrl": "https://github.com/arduino/docs",
+      "checkedOn": "2026-12-01",
+      "attribution": "Concepts checked against Arduino Documentation (docs.arduino.cc), CC BY-SA 4.0.",
+      "usage": "reference-only",
+      "modifications": "No text, images or code copied. Lesson wording and the browser simulator are original.",
+      "usedBy": [
+        "arduino-blink",
+        "arduino-button-input",
+        "arduino-analog-serial",
+        "arduino-pwm-brightness",
+        "arduino-traffic-state-machine"
+      ],
+      "notes": "Arduino and the Arduino logo are trademarks. The simulator uses original labels and does not reproduce official artwork."
+    },
+    {
       "sourceId": "swc-git-novice",
       "title": "Software Carpentry: Version Control with Git",
       "author": "The Carpentries",

@@ -6,6 +6,16 @@ import { checkQuizAnswer, getQuizForCourse } from './quizLoader'
 
 afterEach(cleanup)
 
+describe('Arduino assessment integration', () => {
+  it('loads all 15 questions from arduino-quiz.json', () => {
+    const questions = getQuizForCourse('arduino-basics')
+    expect(questions).toHaveLength(15)
+    expect(questions[0].id).toBe('A01')
+    expect(questions[14].id).toBe('A15')
+    expect(new Set(questions.map((q) => q.id)).size).toBe(15)
+  })
+})
+
 describe('Digital Electronics quiz integration', () => {
   it('loads all 15 questions from digital-electronics-quiz.json', () => {
     const questions = getQuizForCourse('digital-electronics')

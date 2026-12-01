@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "arduino-button-input",
+  "tool": "arduino-sim",
+  "title": "Digital input: reading a button",
+  "description": "Read a push button on pin 2 with digitalRead() and mirror its state on the built-in LED.",
+  "difficulty": "beginner",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "Arduino Documentation",
+      "url": "https://docs.arduino.cc/",
+      "usage": "Concepts checked against Arduino Documentation; lesson text and simulator are original."
+    }
+  ],
+  "steps": [
+    {
+      "id": "select-button-sketch",
+      "title": "Load the Button sketch",
+      "target": "arduino.example.button",
+      "narration": "A digital input has two states: HIGH and LOW. Click Button to load a sketch that reads pin 2 and writes the result to pin 13.",
+      "ghostAction": { "type": "click", "target": "arduino.example.button" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "mode", "value": "button" },
+          { "op": "actionPerformed", "action": "select_example", "target": "arduino.example.button" }
+        ]
+      },
+      "hint": "Click Button in the example bar.",
+      "commonMistake": "Staying on the Blink sketch, which does not read an input.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "upload-button-sketch",
+      "title": "Upload the sketch",
+      "target": "arduino.toolbar.upload",
+      "narration": "Uploading configures pin 2 as an input and pin 13 as an output. Click Upload sketch to start the program.",
+      "ghostAction": { "type": "click", "target": "arduino.toolbar.upload" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "mode", "value": "button" },
+          { "op": "equals", "field": "sketch.uploaded", "value": true }
+        ]
+      },
+      "hint": "Click Upload sketch in the toolbar.",
+      "commonMistake": "Forgetting to upload after changing the sketch.",
+      "emotion": "curious"
+    },
+    {
+      "id": "press-button",
+      "title": "Press the button",
+      "target": "arduino.button",
+      "narration": "When the button closes, digitalRead(2) returns HIGH. Click the push button and watch the LED mirror the input.",
+      "ghostAction": { "type": "click", "target": "arduino.button" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "input.button", "value": 1 },
+          { "op": "equals", "field": "led.builtin", "value": 1 }
+        ]
+      },
+      "hint": "Click the push button once so it shows PRESSED · HIGH.",
+      "commonMistake": "Assuming a pressed button always means HIGH without checking the wiring.",
+      "emotion": "curious"
+    },
+    {
+      "id": "release-button",
+      "title": "Release the button",
+      "target": "arduino.button",
+      "narration": "A real button usually needs a pull-up or pull-down resistor so the pin has a defined level when released. Click the button again to release it.",
+      "ghostAction": { "type": "click", "target": "arduino.button" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "input.button", "value": 0 },
+          { "op": "equals", "field": "led.builtin", "value": 0 }
+        ]
+      },
+      "hint": "Click the push button a second time so it returns to RELEASED · LOW.",
+      "commonMistake": "Leaving the input floating when the button is not pressed.",
+      "emotion": "celebrating"
+    }
+  ]
+}
