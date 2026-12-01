@@ -29,7 +29,9 @@ export async function buildDeps(config: ServerConfig): Promise<Deps> {
   // Bedrock is the production AI service. Gemini is used ONLY when LLM_PROVIDER=gemini is set explicitly.
   let llm: LlmClient | undefined
   if (config.llmProvider === 'gemini') {
-    if (g.configured) llm = new GeminiLlm({ apiKey: g.apiKey!, model: g.model, timeoutMs: b.timeoutMs })
+    if (g.configured) {
+      llm = new GeminiLlm({ apiKey: g.apiKey!, model: g.model, fallbackModel: g.fallbackModel, timeoutMs: b.timeoutMs, log })
+    }
   } else if (config.integrations.bedrock) {
     llm = new BedrockLlm(b.region!, b.modelId!, b.timeoutMs)
   }
