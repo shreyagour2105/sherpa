@@ -91,11 +91,11 @@ npm run test:e2e     # Playwright + Axe Core browser suite
 
 ### Recent Commits
 
-- `5c632a5 unbreak: add Gemini 503/429 retries, secondary model fallback, diagnostics, and CAD offline FAQs`
-- `dac6bc0 scribble: update generated README sections [skip ci]`
-- `a83e173 unbreak: normalize Gemini model prefix and raise maxOutputTokens floor`
-- `43c93f0 scribble: update generated README sections [skip ci]`
-- `1ef014b unbreak: normalize Gemini provider config, expand Reset view FAQ, and log fallback reason`
+- `3659f79 checkpoint: e2e for the learning platform, tracker and Antigravity handoff`
+- `54bf04b tune: Ecto offline troubleshooting, lesson recommendations, browser voice stop`
+- `4206d59 brainwave: Digital Electronics practice — Boolean calculator, predictions, truth tables, circuit lab, full adder`
+- `088a8cf brainwave: course contents, challenge labs, final projects, assessments, XP, streaks and badges`
+- `967cbd9 polish: dark and light themes, responsive navigation, theme tokens across every page`
 
 ### wHACKiest Commit Prefixes
 
