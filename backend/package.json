@@ -13,7 +13,8 @@
     "check:bedrock": "tsx scripts/check-bedrock.ts",
     "check:elevenlabs": "tsx scripts/check-elevenlabs.ts",
     "audio:pregen": "tsx scripts/pregenerate-audio.ts",
-    "validate:content": "tsx scripts/validate-content.ts"
+    "validate:content": "tsx scripts/validate-content.ts",
+    "check:gemini": "tsx scripts/check-gemini.ts"
   },
   "dependencies": {
     "@aws-sdk/client-bedrock": "^3.1182.0",
