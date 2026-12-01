@@ -1,11 +1,12 @@
-import { CAD_TARGET_IDS, type CadAction, type CadEdgeId, type CadPlane, type CadRectangle, type CadState } from '@sherpa/shared'
+import { CAD_TARGET_IDS, type CadAction, type CadEdgeId, type CadHoleFeature, type CadPlane, type CadRectangle, type CadState } from '@sherpa/shared'
 import { Edges, Grid, Line, OrbitControls } from '@react-three/drei'
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
-import { getExtrude, getFillet, getSketch } from './cadReducer'
+import { getExtrude, getFillet, getHoles, getSketch } from './cadReducer'
+import { buildHoledSolid, toWorld } from './holedSolid'
 import { planeRotation, sketchRectCenterWorld, solidBoxDimensions, solidTopEdges, worldPointToSketch } from './cadGeometry'
 
 export interface ScreenRect {
@@ -175,6 +176,9 @@ function SolidPartMesh({
   solidSelected,
   selectedEdgeId,
   edgeHighlighted,
+  holes,
+  draftHole,
+  onPlaceHole,
   onSelectSolid,
   onSelectEdge,
 }: {
@@ -186,6 +190,9 @@ function SolidPartMesh({
   solidSelected: boolean
   selectedEdgeId: CadEdgeId | null
   edgeHighlighted: boolean
+  holes: readonly CadHoleFeature[]
+  draftHole: { x: number; y: number; diameter: number } | null
+  onPlaceHole: ((x: number, y: number) => void) | null
   onSelectSolid: () => void
   onSelectEdge: (edgeId: CadEdgeId) => void
 }) {
@@ -201,16 +208,56 @@ function SolidPartMesh({
 
   useEffect(() => () => roundedGeom?.dispose(), [roundedGeom])
 
+  // With holes the part is real geometry: stacked slabs whose outlines contain the cut circles.
+  const holedGeoms = useMemo(() => (holes.length > 0 ? buildHoledSolid(plane, rect, depth, holes) : null), [plane, rect, depth, holes])
+  useEffect(() => () => holedGeoms?.forEach((g) => g.dispose()), [holedGeoms])
+  const draftRing = useMemo(() => {
+    if (!draftHole) return null
+    const pts: [number, number, number][] = []
+    for (let i = 0; i <= 48; i++) {
+      const a = (i / 48) * Math.PI * 2
+      pts.push(toWorld(plane, draftHole.x + Math.cos(a) * (draftHole.diameter / 2), draftHole.y + Math.sin(a) * (draftHole.diameter / 2), depth + 0.3))
+    }
+    return pts
+  }, [plane, depth, draftHole])
+  const handleSolidClick = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation()
+    if (isPreview) return
+    if (onPlaceHole) {
+      const p = worldPointToSketch(plane, e.point)
+      onPlaceHole(p.x, p.y)
+      return
+    }
+    onSelectSolid()
+  }
+
+  const material = (
+    <meshStandardMaterial
+      color={solidSelected ? '#56764b' : isPreview ? '#cedcc5' : '#9ab48f'}
+      transparent={isPreview}
+      opacity={isPreview ? 0.65 : 1}
+      roughness={0.42}
+      metalness={0.08}
+    />
+  )
+
+  if (holedGeoms) {
+    return (
+      <group>
+        {holedGeoms.map((g, i) => (
+          <mesh key={i} geometry={g} onClick={handleSolidClick}>
+            {material}
+            <Edges color={solidSelected ? '#1d2b18' : '#252923'} threshold={20} />
+          </mesh>
+        ))}
+        {draftRing && <Line points={draftRing} color="#d97706" lineWidth={2} />}
+      </group>
+    )
+  }
+
   return (
     <group>
-      <mesh
-        position={pos}
-        geometry={roundedGeom ?? undefined}
-        onClick={(e) => {
-          e.stopPropagation()
-          if (!isPreview) onSelectSolid()
-        }}
-      >
+      <mesh position={pos} geometry={roundedGeom ?? undefined} onClick={handleSolidClick}>
         {!roundedGeom && <boxGeometry args={dims} />}
         <meshStandardMaterial
           color={solidSelected ? '#56764b' : isPreview ? '#cedcc5' : '#9ab48f'}
@@ -336,6 +383,7 @@ function SceneContent({ state, onAction, highlightedTarget, onSceneTargets }: Ca
   const sketch = getSketch(state)
   const extrude = getExtrude(state)
   const fillet = getFillet(state)
+  const holes = useMemo(() => getHoles(state), [state.features]) // eslint-disable-line react-hooks/exhaustive-deps
   const activePlane = state.activeSketch?.plane ?? null
   const isDrawingTool = state.mode === 'sketch' && activePlane !== null && state.activeTool === 'rectangle'
 
@@ -464,6 +512,9 @@ function SceneContent({ state, onAction, highlightedTarget, onSceneTargets }: Ca
           solidSelected={state.selection?.kind === 'solid'}
           selectedEdgeId={selectedEdgeId}
           edgeHighlighted={highlightedTarget === CAD_TARGET_IDS.viewportEdge}
+          holes={holes}
+          draftHole={state.mode === 'hole' ? state.holeDraft : null}
+          onPlaceHole={state.mode === 'hole' ? (x, y) => onAction({ type: 'place_hole', target: CAD_TARGET_IDS.viewport, x, y }) : null}
           onSelectSolid={() => {
             if (extrude) {
               onAction({

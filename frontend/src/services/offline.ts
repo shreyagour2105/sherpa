@@ -1,4 +1,4 @@
-import { noAnswerText, recommendLessons, troubleshootAnswer, type AiNotice, type GenerateLessonResponse, type SimulatorId, type TutorAnswer, type TutorContext, type TutorHintResponse } from '@sherpa/shared'
+import { ASSESSMENT_HINT_OFF, ASSESSMENT_NO_MATCH, assessmentGuard, noAnswerText, recommendLessons, troubleshootAnswer, type AiNotice, type GenerateLessonResponse, type SimulatorId, type TutorAnswer, type TutorContext, type TutorHintResponse } from '@sherpa/shared'
 import faqFile from '../../../content/faq/tutor-faq.json'
 import { REVIEWED_LESSON_IDS, findLesson } from '../features/lessons/lessonRegistry'
 
@@ -53,6 +53,15 @@ const networkNotice = (offlineAnswerAvailable: boolean): AiNotice => ({
  * hint only for "what do I do next?" questions, and otherwise an honest "no offline answer".
  */
 export function offlineAnswer(question: string, ctx: TutorContext): TutorAnswer {
+  if (ctx.assessmentMode) {
+    // Same rule as the server: explain controls and errors, never the task.
+    const refusal = assessmentGuard(question)
+    if (refusal) return { answer: refusal, source: 'fallback' }
+    const faq = matchFaq(question, ctx.simulator)
+    if (faq) return { answer: faq.answer, source: 'fallback' }
+    const trouble = troubleshootAnswer(question, { ...ctx, stepTitle: '', stepNarration: '', stepHint: '', commonMistake: '' })
+    return { answer: trouble ?? ASSESSMENT_NO_MATCH, source: 'fallback' }
+  }
   const faq = matchFaq(question, ctx.simulator)
   if (faq) return { answer: faq.answer, source: 'fallback', notice: networkNotice(true) }
   const trouble = troubleshootAnswer(question, ctx)
@@ -68,6 +77,7 @@ export function offlineAnswer(question: string, ctx: TutorContext): TutorAnswer 
 }
 
 export function offlineHint(ctx: TutorContext): TutorHintResponse {
+  if (ctx.assessmentMode) return { hint: ASSESSMENT_HINT_OFF, source: 'fallback' }
   return {
     hint: ctx.lastAction && !ctx.lastAction.ok && ctx.lastAction.message ? ctx.lastAction.message : ctx.incorrectAttempts >= 1 ? ctx.commonMistake : ctx.stepHint,
     source: 'fallback',

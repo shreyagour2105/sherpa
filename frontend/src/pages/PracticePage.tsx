@@ -152,7 +152,7 @@ export function PracticePage() {
             eyebrow="Challenge lab · independent"
             title="Design a circuit from its truth table"
             done={rec.has('lab-circuit-design')}
-            intro={<p>Four targets, no demonstrations. Choose the gate for each slot, test it, and use the rows that don’t match to reason about what to change. Hints go from a nudge to the answer.</p>}
+            intro={<p>Four targets, no demonstrations. Choose the gate for each slot, test it, and use the rows that don’t match to reason about what to change. There are no hints in a challenge lab; the table shows only which rows still differ.</p>}
           >
             <div role="tablist" aria-label="Lab targets" className="mb-5 flex flex-wrap gap-2">
               {DESIGN_TARGETS.map((t, i) => (

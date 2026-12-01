@@ -3,6 +3,7 @@ import {
   type CadAction,
   type CadExtrudeFeature,
   type CadFilletFeature,
+  type CadHoleFeature,
   type CadPlane,
   type CadRectangle,
   type CadSketchFeature,
@@ -31,6 +32,8 @@ export function createInitialCadState(): CadState {
     activeSketch: null,
     extrudeDraft: null,
     filletDraft: null,
+    holeDraft: null,
+    redoHoles: [],
     features: [],
     selection: null,
     camera: { orbitCount: 0, zoomCount: 0, panCount: 0, resetCount: 0 },
@@ -46,6 +49,8 @@ export const getExtrude = (s: CadState) =>
 export const getFillet = (s: CadState) =>
   s.features.find((f): f is CadFilletFeature => f.type === 'fillet') ?? null
 
+export const getHoles = (s: CadState) => s.features.filter((f): f is CadHoleFeature => f.type === 'hole')
+
 const round = (value: number, step: number) => Math.round(value / step) * step
 
 function validateLength(value: number, label: string, limits: { min: number; max: number }): string | null {
@@ -59,6 +64,32 @@ function maxFilletForPart(sketch: CadSketchFeature | null, extrude: CadExtrudeFe
   const shortest = Math.min(sketch.rectangle.width, sketch.rectangle.height, extrude.depth)
   return Math.min(CAD_LIMITS.filletRadius.max, Math.max(0.5, round(shortest / 2 - 0.1, 0.1)))
 }
+
+type HoleValues = { x: number; y: number; diameter: number; through: boolean; depth: number }
+
+/** Geometry rules for one hole against the face it is cut into and the holes already there. */
+export function validateHole(h: HoleValues, sketch: CadSketchFeature, extrude: CadExtrudeFeature, others: readonly CadHoleFeature[]): string | null {
+  const L = CAD_LIMITS.hole
+  const dErr = validateLength(h.diameter, 'Diameter', L.diameter)
+  if (dErr) return dErr
+  const r = h.diameter / 2
+  const rect = sketch.rectangle
+  const m = L.edgeMargin
+  if (h.x - r < rect.x + m || h.x + r > rect.x + rect.width - m || h.y - r < rect.y + m || h.y + r > rect.y + rect.height - m) {
+    return `The hole must sit fully inside the face, at least ${m} mm from every edge.`
+  }
+  if (!h.through) {
+    const depErr = validateLength(h.depth, 'Depth', L.depth)
+    if (depErr) return depErr
+    if (h.depth >= extrude.depth) return `A blind hole must be shallower than the ${extrude.depth} mm thickness. Use Through all to cut all the way.`
+  }
+  for (const o of others) {
+    if (Math.hypot(h.x - o.x, h.y - o.y) < r + o.diameter / 2 + L.spacing) return `Too close to ${o.name}. Keep holes at least ${L.spacing} mm apart.`
+  }
+  return null
+}
+
+const asHoleValues = (h: CadHoleFeature | NonNullable<CadState['holeDraft']>): HoleValues => ({ x: h.x, y: h.y, diameter: h.diameter, through: h.through, depth: h.depth })
 
 export function applyCadAction(state: CadState, action: CadAction): CadState {
   const accept = (patch: Partial<CadState>, message?: string): CadState => ({
@@ -76,12 +107,13 @@ export function applyCadAction(state: CadState, action: CadAction): CadState {
   const sketch = getSketch(state)
   const extrude = getExtrude(state)
   const fillet = getFillet(state)
+  const holes = getHoles(state)
 
   switch (action.type) {
     case 'select_tool': {
       switch (action.tool) {
         case 'sketch':
-          if (state.mode === 'extrude' || state.mode === 'fillet') {
+          if (state.mode === 'extrude' || state.mode === 'fillet' || state.mode === 'hole') {
             return reject('Finish or cancel the current feature before starting a sketch.')
           }
           if (state.mode === 'sketch') return accept({ activeTool: state.activeSketch?.plane ? 'select' : 'sketch' })
@@ -98,7 +130,7 @@ export function applyCadAction(state: CadState, action: CadAction): CadState {
           return accept({ activeTool: 'rectangle' })
         case 'extrude':
           if (state.mode === 'sketch') return reject('Finish the sketch before extruding.')
-          if (state.mode === 'fillet') return reject('Confirm or cancel the fillet first.')
+          if (state.mode === 'fillet' || state.mode === 'hole') return reject('Confirm or cancel the active feature first.')
           if (state.mode === 'extrude') return accept({})
           if (!sketch) return reject('Create and finish a sketch before extruding.')
           if (extrude) return reject('This practice part supports one extrude.')
@@ -113,9 +145,10 @@ export function applyCadAction(state: CadState, action: CadAction): CadState {
           })
         case 'fillet':
           if (state.mode === 'sketch') return reject('Finish the sketch before adding a fillet.')
-          if (state.mode === 'extrude') return reject('Confirm or cancel the extrude first.')
+          if (state.mode === 'extrude' || state.mode === 'hole') return reject('Confirm or cancel the active feature first.')
           if (state.mode === 'fillet') return accept({})
           if (!extrude) return reject('Extrude a 3D solid before adding a fillet.')
+          if (holes.length > 0) return reject('This practice part can have holes or a fillet, not both. Undo the holes first.')
           if (fillet) return reject('This practice part supports one fillet.')
           return accept({
             mode: 'fillet',
@@ -125,8 +158,28 @@ export function applyCadAction(state: CadState, action: CadAction): CadState {
               radius: Math.min(DEFAULT_FILLET_RADIUS, maxFilletForPart(sketch, extrude)),
             },
           })
+        case 'hole': {
+          if (state.mode === 'hole') return accept({})
+          if (state.mode !== 'part') return reject('Finish or cancel the current operation before cutting a hole.')
+          if (!sketch || !extrude) return reject('Extrude a solid first. Holes are cut into its top face.')
+          if (fillet) return reject('This practice part can have holes or a fillet, not both.')
+          if (holes.length >= CAD_LIMITS.hole.maxCount) return reject(`This part supports up to ${CAD_LIMITS.hole.maxCount} holes.`)
+          const d = Math.min(6, Math.max(CAD_LIMITS.hole.diameter.min, round(Math.min(sketch.rectangle.width, sketch.rectangle.height) / 2, 0.5)))
+          return accept({
+            mode: 'hole',
+            activeTool: 'hole',
+            selection: null,
+            holeDraft: {
+              x: round(sketch.rectangle.x + sketch.rectangle.width / 2, 0.01),
+              y: round(sketch.rectangle.y + sketch.rectangle.height / 2, 0.01),
+              diameter: d,
+              through: true,
+              depth: extrude.depth,
+            },
+          })
+        }
         case 'select':
-          if (state.mode === 'extrude' || state.mode === 'fillet') return reject('Confirm or cancel the active feature first.')
+          if (state.mode === 'extrude' || state.mode === 'fillet' || state.mode === 'hole') return reject('Confirm or cancel the active feature first.')
           return accept({ activeTool: 'select' })
       }
       return reject('Unsupported tool.')
@@ -283,6 +336,65 @@ export function applyCadAction(state: CadState, action: CadAction): CadState {
       return accept({ mode: 'part', activeTool: 'select', filletDraft: null }, 'Fillet cancelled.')
     }
 
+    case 'place_hole': {
+      if (state.mode !== 'hole' || !state.holeDraft) return reject('Open the Hole tool first.')
+      if (![action.x, action.y].every(Number.isFinite)) return reject('Choose a point on the top face.')
+      return accept({ holeDraft: { ...state.holeDraft, x: round(action.x, 0.5), y: round(action.y, 0.5) } }, 'Hole position set.')
+    }
+
+    case 'set_hole': {
+      const draft = state.holeDraft
+      if (state.mode !== 'hole' || !draft) return reject('Open the Hole tool first.')
+      if (!Number.isFinite(action.value)) return reject('Enter a number.')
+      if (action.field === 'depth' && draft.through) return reject('Turn off Through all to set a blind depth.')
+      const value = round(action.value, 0.01)
+      return accept({ holeDraft: { ...draft, [action.field]: value } }, `Hole ${action.field} set to ${value} mm.`)
+    }
+
+    case 'set_hole_through': {
+      const draft = state.holeDraft
+      if (state.mode !== 'hole' || !draft || !extrude) return reject('Open the Hole tool first.')
+      return accept(
+        { holeDraft: { ...draft, through: action.through, depth: action.through ? extrude.depth : round(extrude.depth / 2, 0.5) } },
+        action.through ? 'Cutting all the way through.' : 'Cutting a blind hole.',
+      )
+    }
+
+    case 'confirm_hole': {
+      const draft = state.holeDraft
+      if (state.mode !== 'hole' || !draft || !sketch || !extrude) return reject('Open the Hole tool first.')
+      const values: HoleValues = { ...asHoleValues(draft), depth: draft.through ? extrude.depth : draft.depth }
+      const error = validateHole(values, sketch, extrude, holes)
+      if (error) return reject(error)
+      const n = holes.length + 1
+      const feature: CadHoleFeature = { id: `hole-${n}`, type: 'hole', name: `Hole ${n}`, ...values }
+      return accept(
+        { mode: 'part', activeTool: 'select', holeDraft: null, redoHoles: [], features: [...state.features, feature] },
+        `${feature.name}: Ø${values.diameter} mm, ${values.through ? 'through' : `${values.depth} mm deep`}.`,
+      )
+    }
+
+    case 'cancel_hole': {
+      if (state.mode !== 'hole') return reject('There is no hole to cancel.')
+      return accept({ mode: 'part', activeTool: 'select', holeDraft: null }, 'Hole cancelled.')
+    }
+
+    case 'undo': {
+      if (state.mode !== 'part') return reject('Finish or cancel the current operation first.')
+      const last = state.features[state.features.length - 1]
+      if (!last || last.type !== 'hole') return reject('Undo removes the most recent hole. There is none to undo.')
+      return accept({ features: state.features.slice(0, -1), redoHoles: [...state.redoHoles, last], selection: null }, `${last.name} undone.`)
+    }
+
+    case 'redo': {
+      if (state.mode !== 'part') return reject('Finish or cancel the current operation first.')
+      const next = state.redoHoles[state.redoHoles.length - 1]
+      if (!next || !sketch || !extrude) return reject('There is nothing to redo.')
+      const error = validateHole(asHoleValues(next), sketch, extrude, holes)
+      if (error) return reject(error)
+      return accept({ features: [...state.features, next], redoHoles: state.redoHoles.slice(0, -1) }, `${next.name} restored.`)
+    }
+
     case 'select_object': {
       const sel = action.selection
       if (state.mode !== 'part') {
@@ -309,6 +421,7 @@ export function cadFields(state: CadState): Record<string, string | number | boo
   const sketch = getSketch(state)
   const extrude = getExtrude(state)
   const fillet = getFillet(state)
+  const holes = getHoles(state)
   const rect = state.activeSketch?.rectangle ?? null
   return {
     mode: state.mode,
@@ -334,10 +447,33 @@ export function cadFields(state: CadState): Record<string, string | number | boo
     'fillet.radius': state.filletDraft?.radius ?? null,
     'fillet.count': fillet ? 1 : 0,
     'fillet.appliedRadius': fillet?.radius ?? null,
+    'hole.active': state.mode === 'hole',
+    'hole.count': holes.length,
+    'hole.throughCount': holes.filter((h) => h.through).length,
+    'hole.blindCount': holes.filter((h) => !h.through).length,
+    'hole.minDiameter': holes.length ? Math.min(...holes.map((h) => h.diameter)) : null,
+    'hole.maxDiameter': holes.length ? Math.max(...holes.map((h) => h.diameter)) : null,
+    'hole.undoCount': state.redoHoles.length,
+    ...holeSlots(holes, sketch),
     'selection.kind': state.selection?.kind ?? 'none',
     'selection.id': state.selection?.id ?? null,
     'camera.orbitCount': state.camera.orbitCount,
     'camera.zoomCount': state.camera.zoomCount,
     'camera.panCount': state.camera.panCount,
   }
+}
+
+function holeSlots(holes: readonly CadHoleFeature[], sketch: CadSketchFeature | null): Record<string, string | number | boolean | null> {
+  const out: Record<string, string | number | boolean | null> = {}
+  for (let i = 1; i <= 6; i++) {
+    const h = holes[i - 1]
+    out[`hole${i}.x`] = h?.x ?? null
+    out[`hole${i}.y`] = h?.y ?? null
+    out[`hole${i}.u`] = h && sketch ? round(h.x - sketch.rectangle.x, 0.01) : null
+    out[`hole${i}.v`] = h && sketch ? round(h.y - sketch.rectangle.y, 0.01) : null
+    out[`hole${i}.diameter`] = h?.diameter ?? null
+    out[`hole${i}.through`] = h ? h.through : null
+    out[`hole${i}.depth`] = h?.depth ?? null
+  }
+  return out
 }

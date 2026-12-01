@@ -20,7 +20,7 @@ function runSteps(lessonId: string, actions: CadAction[]) {
 }
 
 describe('3D CAD Fundamentals curriculum', () => {
-  it('exposes 4 modules, 7 available interactive lessons, and 6 upcoming lessons', () => {
+  it('exposes 4 modules, 7 interactive lessons, 2 independent CAD projects and 4 upcoming lessons', () => {
     const course = findCourse('cad-fundamentals')
     expect(course).toBeDefined()
     expect(course?.status).toBe('available')
@@ -30,8 +30,9 @@ describe('3D CAD Fundamentals curriculum', () => {
     const available = items.filter((i) => i.status === 'available')
     const upcoming = items.filter((i) => i.status === 'upcoming')
 
-    expect(available).toHaveLength(7)
-    expect(upcoming).toHaveLength(6)
+    expect(available).toHaveLength(9)
+    expect(available.filter((i) => i.assessmentId)).toHaveLength(2)
+    expect(upcoming).toHaveLength(4)
     expect(course?.lessonIds).toHaveLength(7)
   })
 

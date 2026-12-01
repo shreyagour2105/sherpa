@@ -25,16 +25,11 @@ import {
   type LessonEngineState,
 } from '../../engine/lessonEngine'
 import { loadLessonProgress } from '../../engine/progressStorage'
-import type { SimulatorAdapter } from '../../engine/simulatorAdapter'
-import { cadAdapter } from '../../simulators/cad/cadAdapter'
 import { CadSimulator } from '../../simulators/cad/CadSimulator'
-import { deAdapter, type DeState } from '../../simulators/digital-electronics/deAdapter'
+import { type DeState } from '../../simulators/digital-electronics/deAdapter'
 import { DigitalElectronicsSimulator } from '../../simulators/digital-electronics/DigitalElectronicsSimulator'
-import { gitAdapter } from '../../simulators/git/gitAdapter'
 import { GitWorkspace } from '../../simulators/git/GitWorkspace'
-import { githubAdapter } from '../../simulators/github/githubAdapter'
 import { GithubWorkspace } from '../../simulators/github/GithubWorkspace'
-import { octaveAdapter } from '../../simulators/octave/octaveAdapter'
 import { OctaveWorkspace } from '../../simulators/octave/OctaveWorkspace'
 import { getHint } from '../../services/api'
 import { courseForLesson } from '../catalogue/courses'
@@ -48,6 +43,7 @@ import { CompletionPanel } from './CompletionPanel'
 import { ConfirmDialog } from './ConfirmDialog'
 import { LessonRail } from './LessonRail'
 import { ToolSwitcher } from './ToolSwitcher'
+import { adapterForTool, type AnySimAction } from './simulatorAdapters'
 import { ThemeToggle } from '../theme/ThemeToggle'
 import { CourseContentsMenu } from '../learning/CourseContentsMenu'
 
@@ -104,22 +100,6 @@ function resolveActiveTarget(stepId: string, defaultTarget: string, sim: AnySimS
   return defaultTarget
 }
 
-type AnySimAction = CadAction | GithubAction | GitAction | OctaveAction | DeAction
-
-function adapterForTool(tool: Lesson['tool']): SimulatorAdapter<AnySimState, AnySimAction> {
-  switch (tool) {
-    case 'onshape-sim':
-      return cadAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
-    case 'github-sim':
-      return githubAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
-    case 'git-sim':
-      return gitAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
-    case 'octave-sim':
-      return octaveAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
-    case 'digital-electronics-sim':
-      return deAdapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>
-  }
-}
 
 export function LessonPlayer({ lesson, generated, mode = 'guided', baseLessonId, labKind = 'lab' }: LessonPlayerProps) {
   const isLab = mode === 'lab'

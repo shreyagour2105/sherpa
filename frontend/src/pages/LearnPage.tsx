@@ -1,5 +1,6 @@
+import { AssessmentPlayer } from '../features/workspace/AssessmentPlayer'
+import { assessmentFor } from '../features/learning/assessments'
 import { Link, useParams } from 'react-router-dom'
-import { capstoneForLesson, capstoneShortTitle, labLesson } from '../features/learning/courseContents'
 import { SiteFooter, SiteHeader } from '../components/SiteHeader'
 import { findLesson } from '../features/lessons/lessonRegistry'
 import { LessonPlayer } from '../features/workspace/LessonPlayer'
@@ -47,14 +48,10 @@ export function LearnPage() {
   )
 }
 
-/** Challenge labs and final projects: a reviewed lesson replayed in independent mode. */
+/** Challenge labs and final projects: independent assessments with no guided assistance. */
 export function LabPage() {
   const { lessonId } = useParams()
-  const found = findLesson(lessonId)
-  const cap = lessonId ? capstoneForLesson(lessonId) : null
-  if (found.kind !== 'reviewed' || !cap) {
-    return <NotPlayable title="This lab isn’t available" body="Challenge labs open from a course’s contents. The link may be out of date." />
-  }
-  const lab = labLesson(found.lesson)
-  return <LessonPlayer key={lab.id} lesson={{ ...lab, title: capstoneShortTitle(cap.capstone.title) }} mode="lab" baseLessonId={found.lesson.id} labKind={cap.capstone.kind} />
+  const spec = assessmentFor(lessonId)
+  if (!spec) return <NotPlayable title="This lab isn’t available" body="Challenge labs open from a course’s contents. The link may be out of date." />
+  return <AssessmentPlayer key={spec.id} spec={spec} />
 }
