@@ -47,3 +47,7 @@ Errors always use `ApiErrorSchema`. Rate limits per IP per minute: 60 overall; 2
 - `content/catalogue.json` is a **proposed** 12-course catalogue: CAD `available`, GitHub `in_development`, the rest `upcoming`. The server refuses to start if a course marked `available` has no reviewed lesson.
 - `content/faq/tutor-faq.json` holds reviewed answers to common questions (sketch vs solid, why dimension, extrude not working, Git vs GitHub, and so on).
 - No fillet lesson: the CAD simulator has no fillet tool. Ecto explains fillets conceptually and says the tool isn't available yet.
+
+## Example requests and responses
+
+`content/fixtures/*.json` holds one example per endpoint and outcome (live, fallback, error), recorded from the real Express app. The "live" examples used a scripted model, so their wording is illustrative, but the shapes are exact. Member 2 can use them to build the UI before the keys are set up.
