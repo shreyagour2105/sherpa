@@ -15,6 +15,8 @@ export interface ServerConfig {
   llmProvider: 'bedrock' | 'gemini'
   gemini: { apiKey?: string; model: string; fallbackModel?: string; configured: boolean }
   bedrock: { region?: string; modelId?: string; timeoutMs: number; maxTokensLesson: number; maxTokensTutor: number }
+  /** Reliability and spending limits shared by every AI provider. */
+  ai: { perCallTimeoutMs: number; tutorBudgetMs: number; maxAttempts: number; perMinute: number; perDay: number; breakerThreshold: number; breakerOpenMs: number }
   elevenlabs: { apiKey?: string; voiceId?: string; ttsModel: string; sttModel: string; timeoutMs: number }
   github: { token?: string; tourEnabled: boolean }
   /** Directory holding content/ (lessons, sources, audio). */
@@ -62,6 +64,16 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
       timeoutMs: int(env.BEDROCK_TIMEOUT_MS, 18_000, 1_000, 60_000),
       maxTokensLesson: int(env.BEDROCK_MAX_TOKENS_LESSON, 3_000, 256, 8_000),
       maxTokensTutor: int(env.BEDROCK_MAX_TOKENS_TUTOR, 500, 64, 2_000),
+    },
+    ai: {
+      perCallTimeoutMs: int(env.AI_CALL_TIMEOUT_MS, 12_000, 1_000, 60_000),
+      // Must stay below API_LIMITS.requestTimeoutMs (20 s) so a slow provider ends in a labelled fallback, not an HTTP 504.
+      tutorBudgetMs: int(env.AI_TUTOR_BUDGET_MS, 16_500, 2_000, 18_000),
+      maxAttempts: int(env.AI_MAX_ATTEMPTS, 3, 1, 5),
+      perMinute: int(env.AI_REQUESTS_PER_MINUTE, 60, 1, 10_000),
+      perDay: int(env.AI_DAILY_REQUEST_LIMIT, 2_000, 1, 1_000_000),
+      breakerThreshold: int(env.AI_BREAKER_THRESHOLD, 4, 1, 50),
+      breakerOpenMs: int(env.AI_BREAKER_OPEN_MS, 30_000, 1_000, 600_000),
     },
     elevenlabs: {
       apiKey: value(env.ELEVENLABS_API_KEY),

@@ -1,4 +1,4 @@
-import type { GenerateLessonResponse, SimulatorId, TutorAnswer, TutorContext, TutorHintResponse } from '@sherpa/shared'
+import type { AiNotice, GenerateLessonResponse, SimulatorId, TutorAnswer, TutorContext, TutorHintResponse } from '@sherpa/shared'
 import faqFile from '../../../content/faq/tutor-faq.json'
 import { findLesson } from '../features/lessons/lessonRegistry'
 
@@ -31,12 +31,30 @@ export function matchFaq(question: string, simulator: SimulatorId): FaqEntry | u
   return best?.e
 }
 
+const STEP_HELP = /\b(next|step|stuck|hint|what should i do|what do i do|help me with this)\b/i
+
+/** Shown when the browser can't reach the Sherpa server at all. */
+const networkNotice = (offlineAnswerAvailable: boolean): AiNotice => ({
+  category: 'network',
+  message: 'Sherpa’s server can’t be reached, so live AI is unavailable. Your question and progress are safe.',
+  retryable: true,
+  offlineAnswerAvailable,
+})
+
+/**
+ * Same rules as the server's offline path: a reviewed answer only when one fits the question, the step
+ * hint only for "what do I do next?" questions, and otherwise an honest "no offline answer".
+ */
 export function offlineAnswer(question: string, ctx: TutorContext): TutorAnswer {
   const faq = matchFaq(question, ctx.simulator)
-  if (faq) return { answer: faq.answer, source: 'fallback' }
+  if (faq) return { answer: faq.answer, source: 'fallback', notice: networkNotice(true) }
+  if (STEP_HELP.test(question)) {
+    return { answer: `For the current step (${ctx.stepTitle}): ${ctx.stepHint}`.slice(0, 2000), source: 'fallback', notice: networkNotice(true) }
+  }
   return {
-    answer: `Offline guidance doesn't cover that specific question. For the current step (${ctx.stepTitle}): ${ctx.stepHint}`.slice(0, 2000),
+    answer: 'I don’t have a reviewed offline answer to that question, and I won’t guess. Your question is kept — try again when the connection is back, or click Hint for help with the current step.',
     source: 'fallback',
+    notice: networkNotice(false),
   }
 }
 

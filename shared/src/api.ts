@@ -20,7 +20,42 @@ export const API_LIMITS = {
   topicChars: 300,
   ttsChars: 1200,
   requestTimeoutMs: 20_000,
+  /** Recent conversation sent with a tutor question: turns and characters per turn. */
+  historyTurns: 8,
+  historyChars: 800,
 } as const
+
+/**
+ * Why Ecto answered from reviewed offline guidance instead of live AI. Sent with every fallback
+ * answer so the learner sees the real reason and whether retrying can help.
+ */
+export const AI_FALLBACK_CATEGORIES = [
+  'not_configured',
+  'provider_unavailable',
+  'rate_limited',
+  'auth_config',
+  'model_unavailable',
+  'timeout',
+  'invalid_output',
+  'blocked',
+  'circuit_open',
+  'budget_exhausted',
+  'network',
+] as const
+export const AiFallbackCategorySchema = z.enum(AI_FALLBACK_CATEGORIES)
+export type AiFallbackCategory = z.infer<typeof AiFallbackCategorySchema>
+
+export const AiNoticeSchema = z
+  .object({
+    category: AiFallbackCategorySchema,
+    message: z.string().min(1).max(300),
+    retryable: z.boolean(),
+    retryAfterSeconds: z.number().int().min(1).max(3600).optional(),
+    /** True when the answer text comes from reviewed offline material relevant to the question. */
+    offlineAnswerAvailable: z.boolean(),
+  })
+  .strict()
+export type AiNotice = z.infer<typeof AiNoticeSchema>
 
 export const ERROR_CODES = [
   'BAD_REQUEST',
@@ -60,6 +95,23 @@ export type ResponseSource = z.infer<typeof ResponseSourceSchema>
 
 // GET /api/health
 export const IntegrationStatusSchema = z.enum(['configured', 'not_configured'])
+
+/** Sanitised AI provider diagnostics: never keys, prompts or learner text. */
+export const AiStatusSchema = z
+  .object({
+    provider: z.enum(['gemini', 'bedrock', 'none']),
+    /** online: last call succeeded or none failed yet · degraded: recent failures · offline: circuit open or not configured. */
+    status: z.enum(['online', 'degraded', 'offline', 'not_configured']),
+    primaryModel: z.string().max(80).optional(),
+    secondaryModel: z.string().max(80).optional(),
+    circuit: z.enum(['closed', 'open', 'half_open']).optional(),
+    retryInSeconds: z.number().int().min(0).max(3600).optional(),
+    lastSuccessAt: z.iso.datetime().optional(),
+    lastFailure: z.object({ category: AiFallbackCategorySchema, at: z.iso.datetime(), httpStatus: z.number().int().optional() }).strict().optional(),
+  })
+  .strict()
+export type AiStatus = z.infer<typeof AiStatusSchema>
+
 export const HealthResponseSchema = z
   .object({
     status: z.literal('ok'),
@@ -67,6 +119,9 @@ export const HealthResponseSchema = z
     version: z.string().max(40),
     time: z.iso.datetime(),
     integrations: z.object({ bedrock: IntegrationStatusSchema, elevenlabs: IntegrationStatusSchema }).strict(),
+    ai: AiStatusSchema.optional(),
+    /** Lets tools confirm that the server on this port belongs to the expected checkout. */
+    instance: z.object({ startedAt: z.iso.datetime(), workspace: z.string().max(64) }).strict().optional(),
   })
   .strict()
 export type HealthResponse = z.infer<typeof HealthResponseSchema>
@@ -86,8 +141,19 @@ export const GenerateLessonResponseSchema = z
 export type GenerateLessonResponse = z.infer<typeof GenerateLessonResponseSchema>
 
 // POST /api/tutor/ask
+export const TutorTurnSchema = z
+  .object({ role: z.enum(['learner', 'ecto']), text: z.string().trim().min(1).max(API_LIMITS.historyChars) })
+  .strict()
+export type TutorTurn = z.infer<typeof TutorTurnSchema>
 export const TutorAskRequestSchema = z
-  .object({ question: z.string().trim().min(1).max(API_LIMITS.questionChars), context: TutorContextSchema })
+  .object({
+    question: z.string().trim().min(1).max(API_LIMITS.questionChars),
+    context: TutorContextSchema,
+    /** Recent conversation, oldest first, so follow-up questions make sense. Treated as untrusted data. */
+    history: z.array(TutorTurnSchema).max(API_LIMITS.historyTurns).optional(),
+    /** brief (default) is short enough to read aloud; detailed allows a longer technical explanation. */
+    detail: z.enum(['brief', 'detailed']).optional(),
+  })
   .strict()
 export type TutorAskRequest = z.infer<typeof TutorAskRequestSchema>
 export const TutorAnswerSchema = z
@@ -96,6 +162,8 @@ export const TutorAnswerSchema = z
     source: ResponseSourceSchema,
     /** Optional control Ecto may point at; validated against simulator capabilities client-side. */
     suggestedTarget: z.string().max(80).optional(),
+    /** Present whenever source is 'fallback': why live AI wasn't used and what the learner can do. */
+    notice: AiNoticeSchema.optional(),
   })
   .strict()
 export type TutorAnswer = z.infer<typeof TutorAnswerSchema>

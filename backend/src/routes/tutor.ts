@@ -1,6 +1,8 @@
 import {
   API_ROUTES,
   SIMULATOR_REGISTRY,
+  type AiFallbackCategory,
+  type AiNotice,
   TutorAskRequestSchema,
   TutorHintRequestSchema,
   type TutorAnswer,
@@ -17,11 +19,12 @@ import { signalOf } from '../middleware'
 import { hintSystemPrompt, tutorSystemPrompt, tutorUserPrompt } from '../prompts'
 import { matchFaq } from '../services/faq'
 import { deterministicHint } from '../services/hints'
+import { Budget, NOTICE_TEXT, categoryOf } from '../services/aiReliability'
 import { generateStructured } from '../services/llm'
 import { validateBody, type AppError } from '../validation/http'
 
 const AiAnswerSchema = z.object({
-  answer: z.string().trim().min(1).max(1200),
+  answer: z.string().trim().min(1).max(1800),
   suggestedTarget: z.string().max(80).nullish().transform((v) => v ?? undefined),
 })
 const AiHintSchema = z.object({
@@ -79,6 +82,7 @@ export function tutorRoutes(d: Deps): Router {
         schema: AiHintSchema,
         maxTokens: 200,
         signal: signalOf(res),
+        budget: new Budget(d.config.ai.tutorBudgetMs),
       })
       res.json({
         hint: value.hint,
@@ -95,57 +99,79 @@ export function tutorRoutes(d: Deps): Router {
   return r
 }
 
+/** Learner-facing notice for a fallback answer. */
+export function noticeFor(category: AiFallbackCategory, offlineAnswerAvailable: boolean, retryAfterMs?: number): AiNotice {
+  const t = NOTICE_TEXT[category]
+  return {
+    category,
+    message: t.message,
+    retryable: t.retryable,
+    ...(retryAfterMs && retryAfterMs >= 1000 ? { retryAfterSeconds: Math.min(3600, Math.ceil(retryAfterMs / 1000)) } : {}),
+    offlineAnswerAvailable,
+  }
+}
+
 async function answer(d: Deps, input: TutorAskRequest, signal: AbortSignal): Promise<TutorAnswer> {
   const ctx = input.context
   const valid = targetsFor(ctx)
   const keepTarget = (t?: string) => (t && valid.includes(t) ? t : undefined)
 
-  const isStepHelpQuestion = /\b(next|step|stuck|hint|help|what should i do|what do i do)\b/i.test(input.question)
+  const isStepHelpQuestion = /\b(next|step|stuck|hint|what should i do|what do i do|help me with this)\b/i.test(input.question)
 
-  const offline = (): TutorAnswer => {
+  /** Reviewed offline answer, only when it actually fits the question — never unrelated lesson text. */
+  const offline = (category: AiFallbackCategory, retryAfterMs?: number): TutorAnswer => {
     const faq = matchFaq(d.content.faq, input.question, ctx.simulator)
-    if (faq) return { answer: faq.answer, source: 'fallback', suggestedTarget: keepTarget(faq.suggestedTarget) }
+    if (faq) return { answer: faq.answer, source: 'fallback', suggestedTarget: keepTarget(faq.suggestedTarget), notice: noticeFor(category, true, retryAfterMs) }
     if (isStepHelpQuestion) {
       return {
-        answer: `Offline guidance doesn't cover that specific question. For the current step (${ctx.stepTitle}): ${ctx.stepHint}`.slice(0, 2000),
+        answer: `For the current step (${ctx.stepTitle}): ${ctx.stepHint}`.slice(0, 2000),
         source: 'fallback',
         suggestedTarget: keepTarget(findLesson(d, ctx.lessonId)?.steps.find((s) => s.id === ctx.stepId)?.target),
+        notice: noticeFor(category, true, retryAfterMs),
       }
     }
     return {
-      answer: "Offline guidance doesn't cover that specific question while live AI is unavailable. Click Hint if you want guidance on the current step.",
+      answer: 'I don’t have a reviewed offline answer to that question, and I won’t guess. Your question is kept — try again when live AI is back, or click Hint for help with the current step.',
       source: 'fallback',
+      notice: noticeFor(category, false, retryAfterMs),
     }
   }
 
-  if (!d.llm) return offline()
+  if (!d.llm) return offline('not_configured')
 
   const catalogue = d.content.courses.map((c) => `${c.title} [${c.status}]`).join('; ')
+  const detail = input.detail ?? 'brief'
+  // One budget for every attempt (provider retries, secondary model, validation retry). It ends before the
+  // HTTP deadline, so a slow provider always yields a labelled fallback instead of an error page.
+  const budget = new Budget(d.config.ai.tutorBudgetMs)
   try {
     const { value, attempts, latencyMs } = await generateStructured({
       llm: d.llm,
-      system: tutorSystemPrompt(valid, catalogue),
-      user: tutorUserPrompt(input.question, ctx),
+      system: tutorSystemPrompt(valid, catalogue, detail),
+      user: tutorUserPrompt(input.question, ctx, input.history),
       schema: AiAnswerSchema,
-      maxTokens: d.config.bedrock.maxTokensTutor,
+      maxTokens: detail === 'detailed' ? Math.max(d.config.bedrock.maxTokensTutor, 900) : d.config.bedrock.maxTokensTutor,
       temperature: 0.3,
       signal,
+      budget,
     })
     d.log.info({ provider: d.config.llmProvider, model: d.llm.modelId, latencyMs, attempts, source: 'live' }, 'tutor live answer ok')
-    return { answer: value.answer, source: 'live', suggestedTarget: keepTarget(value.suggestedTarget) }
+    return { answer: value.answer.slice(0, 2000), source: 'live', suggestedTarget: keepTarget(value.suggestedTarget) }
   } catch (e) {
     if (signal.aborted) throw e // client cancelled or deadline hit: stop, don't do more work
     const err = e as AppError
+    const category = categoryOf(e)
     d.log.warn(
       {
         provider: d.config.llmProvider,
         model: d.llm.modelId,
         code: err.code,
-        message: err.message,
+        category,
+        httpStatus: err.ai?.httpStatus,
         ...(err.details ? { validationIssues: err.details } : {}),
       },
       'tutor live answer failed; using offline answer',
     )
-    return offline()
+    return offline(category, err.ai?.retryAfterMs)
   }
 }

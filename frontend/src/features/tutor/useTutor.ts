@@ -1,7 +1,7 @@
-import type { ResponseSource, TutorContext } from '@sherpa/shared'
+import type { AiNotice, ResponseSource, TutorContext, TutorTurn } from '@sherpa/shared'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiClientError, askTutor, synthesizeSpeech, transcribe } from '../../services/api'
-import { liveVoiceConfigured } from '../../services/health'
+import { liveVoiceConfigured, serverHealth } from '../../services/health'
 import { useAudioPlayer } from '../ecto/useAudioPlayer'
 
 export type TutorPhase = 'idle' | 'recording' | 'transcribing' | 'thinking' | 'speaking' | 'error'
@@ -14,7 +14,17 @@ export interface TutorMessage {
   viaVoice?: boolean
   /** Set on Ecto messages whose spoken version failed. */
   audioUnavailable?: boolean
+  /** Why live AI wasn't used, for fallback answers. */
+  notice?: AiNotice
+  /** The question this Ecto message answers, so a fallback can be retried live. */
+  question?: string
 }
+
+/**
+ * What the learner sees about Ecto's connection: live AI, retrying, reviewed offline guidance only,
+ * or unknown before the first answer. Voice status is tracked separately.
+ */
+export type AiConnection = 'unknown' | 'online' | 'reconnecting' | 'offline'
 
 export interface TutorError {
   message: string
@@ -26,7 +36,13 @@ const MAX_RECORDING_MS = 30_000
 function micErrorMessage(error: unknown): string {
   const name = error instanceof DOMException ? error.name : ''
   if (name === 'NotAllowedError' || name === 'SecurityError') {
-    return 'Microphone access is blocked. Allow it in your browser’s site settings, or type your question instead.'
+    const os = typeof navigator !== 'undefined' ? navigator.userAgent : ''
+    const system = /Mac/i.test(os)
+      ? ' On a Mac, also check System Settings → Privacy & Security → Microphone for your browser.'
+      : /Windows/i.test(os)
+        ? ' On Windows, also check Settings → Privacy & security → Microphone.'
+        : ''
+    return `Microphone access is blocked. Click the lock or tune icon next to the address bar, allow the microphone for this site, then try again.${system} You can always type your question instead.`
   }
   if (name === 'NotFoundError' || name === 'OverconstrainedError') {
     return 'No microphone was found. You can type your question instead.'
@@ -48,22 +64,58 @@ interface UseTutorOptions {
   getContext: () => TutorContext
   /** Speak answers aloud (learner preference). */
   speakAnswers: boolean
+  /** Ask for longer technical explanations instead of short spoken ones. */
+  detailed?: boolean
   onRecordingStart?: () => void
   onSessionIdle?: () => void
 }
 
-export function useTutor({ getContext, speakAnswers, onRecordingStart, onSessionIdle }: UseTutorOptions) {
+/** Learner turns plus live Ecto answers: fallback texts would only confuse the model. */
+export function historyFrom(messages: readonly TutorMessage[]): TutorTurn[] {
+  return messages
+    .filter((m) => m.role === 'learner' || m.source === 'live')
+    .slice(-8)
+    .map((m) => ({ role: m.role, text: m.text }))
+}
+
+export function browserSpeechAvailable(): boolean {
+  return typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined'
+}
+
+export function useTutor({ getContext, speakAnswers, detailed = false, onRecordingStart, onSessionIdle }: UseTutorOptions) {
   const player = useAudioPlayer()
   const [phase, setPhase] = useState<TutorPhase>('idle')
   const [messages, setMessages] = useState<TutorMessage[]>([])
   const [error, setError] = useState<TutorError | null>(null)
+  const [connection, setConnection] = useState<AiConnection>('unknown')
+  const [voiceAvailable, setVoiceAvailable] = useState(true)
+  const messagesRef = useRef<TutorMessage[]>([])
   const nextId = useRef(1)
   const abortRef = useRef<AbortController | null>(null)
   const recorderRef = useRef<MediaRecorder | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const stopTimerRef = useRef<number | null>(null)
   const lastAnswerRef = useRef<string | null>(null)
-  const askRef = useRef<(q: string, viaVoice?: boolean) => Promise<void>>(async () => undefined)
+  const askRef = useRef<(q: string, viaVoice?: boolean, isRetry?: boolean) => Promise<void>>(async () => undefined)
+
+  useEffect(() => {
+    messagesRef.current = messages
+  }, [messages])
+
+  // Before the first answer, show what the server reports about its AI provider.
+  useEffect(() => {
+    let live = true
+    void serverHealth().then((h) => {
+      if (!live) return
+      setVoiceAvailable(h?.integrations.elevenlabs === 'configured')
+      if (!h) return setConnection((c) => (c === 'unknown' ? 'offline' : c))
+      const st = h.ai?.status
+      setConnection((c) => (c !== 'unknown' ? c : st === 'online' ? 'online' : st === 'degraded' ? 'reconnecting' : st ? 'offline' : 'unknown'))
+    })
+    return () => {
+      live = false
+    }
+  }, [])
 
   const push = useCallback((message: Omit<TutorMessage, 'id'>) => {
     const id = nextId.current++
@@ -85,7 +137,9 @@ export function useTutor({ getContext, speakAnswers, onRecordingStart, onSession
         await player.play(audio.blob)
       } catch (err) {
         if (signal.aborted) return
+        // The text answer stays; the learner can retry the voice or use the browser's own voice.
         setMessages((prev) => prev.map((m) => (m.id === messageId ? { ...m, audioUnavailable: true } : m)))
+        setVoiceAvailable(false)
         void err
       }
     },
@@ -93,7 +147,7 @@ export function useTutor({ getContext, speakAnswers, onRecordingStart, onSession
   )
 
   const ask = useCallback(
-    async (question: string, viaVoice = false) => {
+    async (question: string, viaVoice = false, isRetry = false) => {
       const text = question.trim()
       if (!text) return
       abortRef.current?.abort()
@@ -101,13 +155,16 @@ export function useTutor({ getContext, speakAnswers, onRecordingStart, onSession
       abortRef.current = controller
       player.stop()
       setError(null)
-      push({ role: 'learner', text, viaVoice })
+      const history = historyFrom(messagesRef.current)
+      if (!isRetry) push({ role: 'learner', text, viaVoice })
+      if (isRetry) setConnection('reconnecting')
       setPhase('thinking')
       try {
-        const answer = await askTutor(text, getContext(), controller.signal)
+        const answer = await askTutor(text, getContext(), controller.signal, { history, detail: detailed ? 'detailed' : 'brief' })
         if (controller.signal.aborted) return
         lastAnswerRef.current = answer.answer
-        const id = push({ role: 'ecto', text: answer.answer, source: answer.source })
+        setConnection(answer.source === 'live' ? 'online' : 'offline')
+        const id = push({ role: 'ecto', text: answer.answer, source: answer.source, notice: answer.notice, question: text })
         if (speakAnswers) await speak(answer.answer, id, controller.signal)
         if (!controller.signal.aborted) finish()
       } catch (err) {
@@ -119,11 +176,43 @@ export function useTutor({ getContext, speakAnswers, onRecordingStart, onSession
               : err.message
             : 'Something went wrong while asking Ecto.'
         const retryable = !(err instanceof ApiClientError) || err.retryable
-        setError({ message, retry: retryable ? () => void askRef.current(text, viaVoice) : null })
+        // The question is already in the conversation; Retry re-sends it without a duplicate bubble.
+        setError({ message, retry: retryable ? () => void askRef.current(text, viaVoice, true) : null })
         setPhase('error')
       }
     },
-    [finish, getContext, player, push, speak, speakAnswers],
+    [detailed, finish, getContext, player, push, speak, speakAnswers],
+  )
+
+  /** Re-asks the question behind a fallback answer, keeping the conversation intact. */
+  const retryLive = useCallback((messageId: number) => {
+    const m = messagesRef.current.find((x) => x.id === messageId)
+    if (m?.question) void askRef.current(m.question, false, true)
+  }, [])
+
+  /** Reads an answer with the browser's built-in voice (no network, no paid request). */
+  const speakWithBrowser = useCallback((text: string) => {
+    if (!browserSpeechAvailable()) return
+    window.speechSynthesis.cancel()
+    const u = new SpeechSynthesisUtterance(text)
+    u.rate = 1
+    window.speechSynthesis.speak(u)
+  }, [])
+
+  /** Retries the ElevenLabs voice for one answer. */
+  const retryVoice = useCallback(
+    async (messageId: number) => {
+      const m = messagesRef.current.find((x) => x.id === messageId)
+      if (!m) return
+      abortRef.current?.abort()
+      const controller = new AbortController()
+      abortRef.current = controller
+      setVoiceAvailable(true)
+      setMessages((prev) => prev.map((x) => (x.id === messageId ? { ...x, audioUnavailable: false } : x)))
+      await speak(m.text, messageId, controller.signal)
+      if (!controller.signal.aborted) finish()
+    },
+    [finish, speak],
   )
 
   useEffect(() => {
@@ -232,6 +321,7 @@ export function useTutor({ getContext, speakAnswers, onRecordingStart, onSession
   const stopAudio = useCallback(() => {
     abortRef.current?.abort()
     player.stop()
+    if (browserSpeechAvailable()) window.speechSynthesis.cancel()
     finish()
   }, [finish, player])
 
@@ -249,7 +339,12 @@ export function useTutor({ getContext, speakAnswers, onRecordingStart, onSession
     error,
     level: player.level,
     hasAnswer: messages.some((m) => m.role === 'ecto'),
+    connection,
+    voiceAvailable,
     ask,
+    retryLive,
+    retryVoice,
+    speakWithBrowser,
     startRecording,
     stopRecording,
     cancel,

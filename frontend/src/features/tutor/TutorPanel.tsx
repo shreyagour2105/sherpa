@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Ecto } from '../ecto/Ecto'
 import { ectoMood } from '../ecto/ectoMood'
 import { suggestedQuestions } from './suggestedQuestions'
-import { useTutor, voiceInputSupported, type TutorPhase } from './useTutor'
+import { browserSpeechAvailable, useTutor, voiceInputSupported, type AiConnection, type TutorMessage, type TutorPhase } from './useTutor'
 
 const PHASE_LABEL: Record<TutorPhase, string> = {
   idle: '',
@@ -24,6 +24,31 @@ export interface TutorPanelProps {
   onPhaseChange?: (phase: TutorPhase) => void
 }
 
+const CONNECTION: Record<Exclude<AiConnection, 'unknown'>, { label: string; dot: string }> = {
+  online: { label: 'Online AI', dot: 'bg-[#56764B]' },
+  reconnecting: { label: 'Reconnecting…', dot: 'bg-[#c9a227]' },
+  offline: { label: 'Reviewed offline guidance', dot: 'bg-[#9a8f7a]' },
+}
+
+/** Why an answer came from reviewed offline guidance, and what the learner can do about it. */
+function Notice({ m, onRetry, disabled }: { m: TutorMessage; onRetry: () => void; disabled: boolean }) {
+  const n = m.notice
+  if (!n) return null
+  return (
+    <div className="mt-1.5 rounded border border-[#252923]/10 bg-white/70 px-2 py-1.5 text-[11px] leading-snug text-[#252923]/85">
+      <p>
+        {n.message}
+        {n.retryAfterSeconds ? ` Try again in about ${n.retryAfterSeconds} s.` : ''}
+      </p>
+      {n.retryable && m.question && (
+        <button type="button" onClick={onRetry} disabled={disabled} className="mt-1 cursor-pointer font-semibold text-[#3f5a37] underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:opacity-50">
+          Try live AI again
+        </button>
+      )}
+    </div>
+  )
+}
+
 function SourceTag({ source }: { source: 'live' | 'fallback' }) {
   return source === 'live' ? (
     <span className="text-[10px] text-[#252923]/75">Live AI answer</span>
@@ -35,12 +60,14 @@ function SourceTag({ source }: { source: 'live' | 'fallback' }) {
 export function TutorPanel({ getContext, context, onRecordingStart, onSessionIdle, onPhaseChange }: TutorPanelProps) {
   const [open, setOpen] = useState(false)
   const [speakAnswers, setSpeakAnswers] = useState(true)
+  const [detailed, setDetailed] = useState(false)
   const [draft, setDraft] = useState('')
   const reduceMotion = useReducedMotion()
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const listRef = useRef<HTMLOListElement>(null)
   const panelId = useId()
-  const tutor = useTutor({ getContext, speakAnswers, onRecordingStart, onSessionIdle })
+  const tutor = useTutor({ getContext, speakAnswers, detailed, onRecordingStart, onSessionIdle })
+  const conn = tutor.connection === 'unknown' ? null : CONNECTION[tutor.connection]
   const busy = tutor.phase === 'transcribing' || tutor.phase === 'thinking'
   const canVoice = voiceInputSupported()
 
@@ -92,19 +119,29 @@ export function TutorPanel({ getContext, context, onRecordingStart, onSessionIdl
                 <Ecto size={28} mood={mood} mouth={tutor.level} />
                 <div className="leading-tight">
                   <h2 className="text-sm font-semibold">Ask Ecto</h2>
-                  <p className="text-[11px] text-[#252923]/70">Knows your step: {context.stepTitle}</p>
+                  <p className="text-[11px] text-[#252923]/75">Knows your step: {context.stepTitle}</p>
+                  <p role="status" className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[10px] text-[#252923]/80">
+                    {conn && (
+                      <span className="flex items-center gap-1">
+                        <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${conn.dot}`} />
+                        {conn.label}
+                      </span>
+                    )}
+                    {speakAnswers && !tutor.voiceAvailable && <span>· Voice unavailable</span>}
+                  </p>
                 </div>
               </div>
               <div className="flex items-center gap-1">
-                <label className="flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-1 text-[11px] text-[#252923]/80 hover:bg-[#F4F2EC]">
-                  <input
-                    type="checkbox"
-                    checked={speakAnswers}
-                    onChange={(e) => setSpeakAnswers(e.target.checked)}
-                    className="accent-[#56764B]"
-                  />
-                  Speak answers
-                </label>
+                <div className="flex flex-col">
+                  <label className="flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-0.5 text-[11px] text-[#252923]/80 hover:bg-[#F4F2EC]">
+                    <input type="checkbox" checked={speakAnswers} onChange={(e) => setSpeakAnswers(e.target.checked)} className="accent-[#56764B]" />
+                    Speak answers
+                  </label>
+                  <label className="flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-0.5 text-[11px] text-[#252923]/80 hover:bg-[#F4F2EC]">
+                    <input type="checkbox" checked={detailed} onChange={(e) => setDetailed(e.target.checked)} className="accent-[#56764B]" />
+                    Detailed answers
+                  </label>
+                </div>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
@@ -134,10 +171,25 @@ export function TutorPanel({ getContext, context, onRecordingStart, onSessionIdl
                     {m.text}
                     {m.role === 'learner' && m.viaVoice && <span className="ml-1 text-[10px] opacity-70">(spoken)</span>}
                     {m.role === 'ecto' && (
-                      <div className="mt-1 flex flex-wrap items-center gap-2">
-                        {m.source && <SourceTag source={m.source} />}
-                        {m.audioUnavailable && <span className="text-[10px] text-[#252923]/75">Spoken answer unavailable</span>}
-                      </div>
+                      <>
+                        <div className="mt-1 flex flex-wrap items-center gap-2">
+                          {m.source && <SourceTag source={m.source} />}
+                          {m.audioUnavailable && (
+                            <span className="flex flex-wrap items-center gap-2 text-[10px] text-[#252923]/80">
+                              Spoken answer unavailable —
+                              <button type="button" onClick={() => void tutor.retryVoice(m.id)} className="cursor-pointer font-semibold text-[#3f5a37] hover:underline">
+                                Retry voice
+                              </button>
+                              {browserSpeechAvailable() && (
+                                <button type="button" onClick={() => tutor.speakWithBrowser(m.text)} className="cursor-pointer font-semibold text-[#3f5a37] hover:underline">
+                                  Read with browser voice
+                                </button>
+                              )}
+                            </span>
+                          )}
+                        </div>
+                        <Notice m={m} onRetry={() => tutor.retryLive(m.id)} disabled={busy} />
+                      </>
                     )}
                   </div>
                 </li>
