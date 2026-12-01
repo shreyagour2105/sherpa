@@ -69,6 +69,8 @@ export interface LessonPlayerProps<TState extends { revision: number }, TAction 
    * return the control that leads there so Ecto can point at it instead.
    */
   guideTarget?: (step: LessonStep, state: TState) => { target: string; action: GhostAction } | null
+  /** Optional line under the completion summary (e.g. where the course quiz is). */
+  completionNote?: string
 }
 
 /** Simulator-agnostic lesson workspace: rail, captions, Ecto, ghost overlay, tutor, reset, completion. */
@@ -82,6 +84,7 @@ export function LessonPlayer<TState extends { revision: number }, TAction extend
   inspectAction,
   ghostLabel,
   guideTarget,
+  completionNote,
 }: LessonPlayerProps<TState, TAction>) {
   const [engine, setEngine] = useState<LessonEngineState<TState>>(() => createLessonEngine(lesson, adapter))
   const [voiceOn, setVoiceOn] = useState(readVoicePref)
@@ -272,6 +275,7 @@ export function LessonPlayer<TState extends { revision: number }, TAction extend
               nextLesson={nextLesson}
               courseHref={course ? `/courses/${course.id}` : null}
               onPracticeAgain={doReset}
+              note={completionNote}
             />
           )}
         </div>

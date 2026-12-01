@@ -8,9 +8,11 @@ interface CompletionPanelProps {
   nextLesson: { id: string; title: string } | null
   courseHref: string | null
   onPracticeAgain: () => void
+  /** Replaces the default line under the summary. */
+  note?: string
 }
 
-export function CompletionPanel({ lesson, summary, nextLesson, courseHref, onPracticeAgain }: CompletionPanelProps) {
+export function CompletionPanel({ lesson, summary, nextLesson, courseHref, onPracticeAgain, note }: CompletionPanelProps) {
   return (
     <section aria-label="Lesson complete" className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-[#252923]/10 bg-white py-4 pl-4 pr-4 md:pr-44">
       <Ecto size={56} mood="success" />
@@ -19,7 +21,7 @@ export function CompletionPanel({ lesson, summary, nextLesson, courseHref, onPra
           {lesson.steps.length} of {lesson.steps.length} steps · done
         </p>
         <p className="mt-0.5 font-serif text-xl leading-snug text-[#252923]">{summary}</p>
-        <p className="mt-1 text-xs text-[#252923]/75">You can keep exploring the practice tool. Your progress is saved in this browser.</p>
+        <p className="mt-1 text-xs text-[#252923]/75">{note ?? 'You can keep exploring the practice tool. Your progress is saved in this browser.'}</p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <button

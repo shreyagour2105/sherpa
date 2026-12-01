@@ -3,9 +3,10 @@ import { REVIEWED_LESSON_IDS, findLesson } from '../lessons/lessonRegistry'
 import { COURSES } from './courses'
 
 describe('course registry', () => {
-  it('has the 12 courses from the brief, with unique ids', () => {
+  it('has the 12 courses from the brief plus Digital Electronics, with unique ids', () => {
     expect(COURSES.map((c) => c.title)).toEqual([
       '3D CAD Fundamentals',
+      'Digital Electronics',
       'GitHub Essentials',
       'Git Fundamentals',
       'MATLAB and GNU Octave',
@@ -18,7 +19,7 @@ describe('course registry', () => {
       'Cybersecurity Fundamentals',
       'Blender',
     ])
-    expect(new Set(COURSES.map((c) => c.id)).size).toBe(12)
+    expect(new Set(COURSES.map((c) => c.id)).size).toBe(13)
   })
 
   it('makes every course interactive, backed by reviewed lessons on its own simulator', () => {

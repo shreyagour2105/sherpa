@@ -10,6 +10,7 @@ const click = (id) => ({ click: id })
 const fill = (id, v) => ({ fill: id, v })
 
 const SHOTS = {
+  'digital-electronics': ['de-half-adder', [click('de.mode.half-adder'), click('de.switch.a')]],
   'git-fundamentals': ['git-first-commit', [run('git.term.input', 'git init'), run('git.term.input', 'git status'), run('git.term.input', 'git add notes.md'), run('git.term.input', 'git status')]],
   'numerical-computing': ['octave-plot', [run('octave.cmd.input', 'x = linspace(0, 2*pi, 50);'), run('octave.cmd.input', 'y = sin(x);'), run('octave.cmd.input', 'plot(x, y)'), run('octave.cmd.input', "xlabel('Time (s)')")]],
   'python-for-engineers': ['python-lists', [run('py.repl.input', 'temps = [21, 23, 19, 25]'), run('py.repl.input', 'len(temps)'), run('py.repl.input', 'temps.append(22)'), run('py.repl.input', 'sum(temps) / len(temps)')]],

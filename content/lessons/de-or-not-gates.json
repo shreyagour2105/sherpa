@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "de-or-not-gates",
+  "tool": "digital-electronics-sim",
+  "title": "OR and NOT Gates",
+  "description": "Understand OR and NOT operations: OR outputs 1 when at least one input is 1, while NOT reverses its single input.",
+  "difficulty": "beginner",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "Digital Electronics — Sherpa Learning Guide (Lesson 2)",
+      "usage": "Adapted directly from the team's Digital Electronics educational guide."
+    }
+  ],
+  "steps": [
+    {
+      "id": "select-or-gate",
+      "title": "Switch to the OR gate",
+      "target": "de.gate.or",
+      "narration": "An OR gate outputs 1 when at least one input is 1. Click OR in the toolbar to test it.",
+      "ghostAction": { "type": "click", "target": "de.gate.or" },
+      "completion": { "op": "equals", "field": "gate.type", "value": "OR" },
+      "hint": "Click the OR button in the gate bar.",
+      "commonMistake": "Confusing OR with AND — OR needs only one input to be 1.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "test-or-high",
+      "title": "Turn at least one switch ON",
+      "target": "de.switch.a",
+      "narration": "Unlike AND, an OR gate only needs one HIGH input. Click Switch A (or Switch B) to turn it to 1 and see the output light up.",
+      "ghostAction": { "type": "click", "target": "de.switch.a" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "gate.type", "value": "OR" },
+          { "op": "equals", "field": "output.value", "value": 1 }
+        ]
+      },
+      "allowedTargets": ["de.switch.b"],
+      "hint": "Click Switch A so it shows 1 · ON. The OR gate immediately outputs 1.",
+      "commonMistake": "Assuming both inputs must be 1 like an AND gate.",
+      "emotion": "curious"
+    },
+    {
+      "id": "select-not-gate",
+      "title": "Switch to the NOT gate",
+      "target": "de.gate.not",
+      "narration": "A NOT gate reverses its single input: 0 becomes 1 and 1 becomes 0. Click NOT in the toolbar.",
+      "ghostAction": { "type": "click", "target": "de.gate.not" },
+      "completion": { "op": "equals", "field": "gate.type", "value": "NOT" },
+      "hint": "Click the NOT button in the gate bar.",
+      "commonMistake": "Looking for a second input on a NOT gate — NOT only uses Switch A.",
+      "emotion": "curious"
+    },
+    {
+      "id": "invert-not-input",
+      "title": "Flip Switch A to test inversion",
+      "target": "de.switch.a",
+      "narration": "Click Switch A to toggle between 0 and 1 and watch the output always take the opposite value.",
+      "ghostAction": { "type": "click", "target": "de.switch.a" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "gate.type", "value": "NOT" },
+          { "op": "inRange", "field": "gate.testedCount", "min": 2, "max": 4 }
+        ]
+      },
+      "hint": "Click Switch A once so you have tested both A = 0 and A = 1.",
+      "commonMistake": "Trying to click Switch B, which isn't connected to a single-input NOT gate.",
+      "emotion": "celebrating"
+    }
+  ]
+}

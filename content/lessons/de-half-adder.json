@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "de-half-adder",
+  "tool": "digital-electronics-sim",
+  "title": "Building a Half-Adder",
+  "description": "Understand binary addition using logic gates: a Half-Adder computes Sum = A XOR B and Carry = A AND B.",
+  "difficulty": "beginner",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Digital Electronics — Sherpa Learning Guide (Lesson 5)",
+      "usage": "Adapted directly from the team's Digital Electronics educational guide."
+    }
+  ],
+  "steps": [
+    {
+      "id": "open-half-adder-mode",
+      "title": "Switch to Half-Adder mode",
+      "target": "de.mode.half-adder",
+      "narration": "A half-adder adds two 1-bit binary numbers using XOR for Sum and AND for Carry. Click Half-Adder in the toolbar.",
+      "ghostAction": { "type": "click", "target": "de.mode.half-adder" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "mode", "value": "half-adder" },
+          { "op": "equals", "field": "circuit.valid", "value": true }
+        ]
+      },
+      "hint": "Click the Half-Adder button at the top left of the simulator.",
+      "commonMistake": "Staying in Single Gate mode instead of opening the Half-Adder circuit.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "test-half-adder-sum",
+      "title": "Test 1 + 0 (Sum = 1, Carry = 0)",
+      "target": "de.switch.a",
+      "narration": "Click Switch A so A = 1 and B = 0. Adding 1 + 0 gives Sum = 1 and Carry = 0.",
+      "ghostAction": { "type": "click", "target": "de.switch.a" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "mode", "value": "half-adder" },
+          { "op": "equals", "field": "output.sum", "value": 1 },
+          { "op": "equals", "field": "output.carry", "value": 0 }
+        ]
+      },
+      "allowedTargets": ["de.switch.b"],
+      "hint": "Click Switch A so one input is 1 and the other is 0.",
+      "commonMistake": "Confusing the Sum output (XOR) with the Carry output (AND).",
+      "emotion": "curious"
+    },
+    {
+      "id": "test-half-adder-carry",
+      "title": "Test 1 + 1 (Sum = 0, Carry = 1)",
+      "target": "de.switch.b",
+      "narration": "In binary, 1 + 1 equals 10 (two): Sum becomes 0 and Carry becomes 1. Set both A and B to 1 to see it happen.",
+      "ghostAction": { "type": "click", "target": "de.switch.b" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "mode", "value": "half-adder" },
+          { "op": "equals", "field": "input.a", "value": 1 },
+          { "op": "equals", "field": "input.b", "value": 1 },
+          { "op": "equals", "field": "output.sum", "value": 0 },
+          { "op": "equals", "field": "output.carry", "value": 1 }
+        ]
+      },
+      "allowedTargets": ["de.switch.a"],
+      "hint": "Click Switch B so both A = 1 and B = 1. Watch Carry turn ON while Sum turns OFF.",
+      "commonMistake": "Expecting Sum to stay 1 when adding 1 + 1.",
+      "emotion": "curious"
+    },
+    {
+      "id": "verify-half-adder-table",
+      "title": "Generate the Half-Adder truth table",
+      "target": "de.truth-table.generate",
+      "narration": "Click Generate truth table to verify all four binary addition combinations (00, 01, 10, and 11).",
+      "ghostAction": { "type": "click", "target": "de.truth-table.generate" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "mode", "value": "half-adder" },
+          { "op": "equals", "field": "truthTable.generated", "value": true }
+        ]
+      },
+      "hint": "Click Generate truth table on the right to see Sum and Carry for all 4 inputs.",
+      "commonMistake": "Skipping the full truth table verification.",
+      "emotion": "celebrating"
+    }
+  ]
+}

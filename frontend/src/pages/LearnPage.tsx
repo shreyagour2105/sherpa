@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { SiteFooter, SiteHeader } from '../components/SiteHeader'
 import { findLesson } from '../features/lessons/lessonRegistry'
 import { CadLessonPlayer } from '../features/workspace/CadLessonPlayer'
+import { DigitalElectronicsLessonPlayer } from '../features/workspace/DigitalElectronicsLessonPlayer'
 import { GithubLessonPlayer } from '../features/workspace/GithubLessonPlayer'
 import { PracticeLessonPlayer } from '../features/workspace/PracticeLessonPlayer'
 import { PRACTICE_SIMS } from '../simulators/practice/registry'
@@ -41,6 +42,15 @@ export function LearnPage() {
   }
   if (found.lesson.tool === 'github-sim') {
     return <GithubLessonPlayer key={found.lesson.id} lesson={found.lesson} />
+  }
+  if (found.lesson.tool === 'digital-electronics-sim') {
+    return (
+      <DigitalElectronicsLessonPlayer
+        key={found.lesson.id}
+        lesson={found.lesson}
+        generated={found.kind === 'generated' ? { source: found.source, model: found.model } : undefined}
+      />
+    )
   }
   const practice = PRACTICE_SIMS[found.lesson.tool as keyof typeof PRACTICE_SIMS]
   if (practice) {

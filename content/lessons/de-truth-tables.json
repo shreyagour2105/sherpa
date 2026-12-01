@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "de-truth-tables",
+  "tool": "digital-electronics-sim",
+  "title": "Understanding Truth Tables",
+  "description": "Learn how a truth table lists all 2^n binary input combinations (00, 01, 10, 11) and verify them for an AND gate.",
+  "difficulty": "beginner",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "Digital Electronics — Sherpa Learning Guide (Lesson 4)",
+      "usage": "Adapted directly from the team's Digital Electronics educational guide."
+    }
+  ],
+  "steps": [
+    {
+      "id": "choose-and-for-table",
+      "title": "Select the AND gate to inspect",
+      "target": "de.gate.and",
+      "narration": "A truth table lists every input combination and its output. For 2 inputs there are 2^2 = 4 combinations. Click AND to start.",
+      "ghostAction": { "type": "click", "target": "de.gate.and" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "gate.type", "value": "AND" },
+          { "op": "actionPerformed", "action": "select_gate", "target": "de.gate.and" }
+        ]
+      },
+      "hint": "Click the AND button in the gate bar.",
+      "commonMistake": "Starting without picking the target gate first.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "test-all-four-combos",
+      "title": "Test all 4 combinations (00, 01, 10, 11)",
+      "target": "de.switch.a",
+      "narration": "Click Switch A and Switch B until you have tested all 4 binary pairs (00, 01, 10, and 11). Watch the tested counter reach 4 / 4.",
+      "ghostAction": { "type": "click", "target": "de.switch.a" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "gate.type", "value": "AND" },
+          { "op": "inRange", "field": "gate.testedCount", "min": 4, "max": 4 }
+        ]
+      },
+      "allowedTargets": ["de.switch.b"],
+      "hint": "Try flipping B (01), then A (11), then B (10) so all 4 pairs are tested.",
+      "commonMistake": "Stopping after 2 or 3 tests and missing one input combination.",
+      "emotion": "curious"
+    },
+    {
+      "id": "generate-truth-table",
+      "title": "Generate and verify the truth table",
+      "target": "de.truth-table.generate",
+      "narration": "Now click Generate truth table to display all 4 rows at once and confirm your observations.",
+      "ghostAction": { "type": "click", "target": "de.truth-table.generate" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "gate.type", "value": "AND" },
+          { "op": "equals", "field": "truthTable.generated", "value": true }
+        ]
+      },
+      "hint": "Click Generate truth table in the right-hand Truth Table panel.",
+      "commonMistake": "Forgetting to generate the full chart to check every row systematically.",
+      "emotion": "celebrating"
+    }
+  ]
+}

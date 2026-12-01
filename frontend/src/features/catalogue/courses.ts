@@ -85,6 +85,31 @@ const INPUTS: CourseInput[] = [
     plannedLessonIds: ['cad-orientation', 'cad-sketch-extrude', 'cad-front-plane-plate', 'cad-edit-sketch', 'cad-build-to-spec'],
   },
   {
+    id: 'digital-electronics',
+    title: 'Digital Electronics',
+    category: 'Electronics',
+    description:
+      'Explore logic gates (AND, OR, NOT, NAND, NOR, XOR, XNOR), verify truth tables and build a binary Half-Adder circuit.',
+    difficulty: 'Beginner',
+    prerequisites: ['None'],
+    objectives: [
+      'Explain basic logic gates (AND, OR, NOT)',
+      'Distinguish NAND, NOR, XOR and XNOR gates',
+      'Construct and interpret truth tables for binary inputs',
+      'Explain binary addition and build a Half-Adder circuit',
+    ],
+    modules: [
+      { title: 'AND Gate', summary: 'Output 1 only when both inputs are 1.' },
+      { title: 'OR and NOT Gates', summary: 'Either-input logic and single-input inversion.' },
+      { title: 'NAND, NOR and XOR Gates', summary: 'Inverted gates and exclusive-OR comparison.' },
+      { title: 'Understanding Truth Tables', summary: 'Test all 2^n input combinations systematically.' },
+      { title: 'Building a Half-Adder', summary: 'Compute Sum = A XOR B and Carry = A AND B.' },
+    ],
+    resources: [],
+    simulator: 'digital-electronics-sim',
+    plannedLessonIds: ['de-and-gate', 'de-or-not-gates', 'de-nand-nor-xor', 'de-truth-tables', 'de-half-adder'],
+  },
+  {
     id: 'github-collaboration',
     title: 'GitHub Essentials',
     category: 'Developer tools',
@@ -370,6 +395,7 @@ const INPUTS: CourseInput[] = [
 const SHORT_TITLE: Record<string, string> = {
   'cad-fundamentals': '3D CAD',
   'github-collaboration': 'GitHub',
+  'digital-electronics': 'Digital logic',
   'git-fundamentals': 'Git',
   'numerical-computing': 'MATLAB / Octave',
   'python-for-engineers': 'Python',

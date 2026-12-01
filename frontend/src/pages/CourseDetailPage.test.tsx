@@ -16,10 +16,19 @@ function at(path: string) {
 }
 
 describe('CourseDetailPage', () => {
-  it('lists real lessons for the interactive CAD course', () => {
+  it('lists real lessons for the interactive CAD course without the Digital Electronics quiz', () => {
     at('/courses/cad-fundamentals')
     expect(screen.getByRole('heading', { level: 1, name: '3D CAD Fundamentals' })).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: 'Open lesson' })).toHaveLength(5)
+    expect(screen.queryByRole('heading', { name: 'Practice Quiz' })).toBeNull()
+  })
+
+  it('lists the five Digital Electronics lessons and the 15-question quiz', () => {
+    at('/courses/digital-electronics')
+    expect(screen.getByRole('heading', { level: 1, name: 'Digital Electronics' })).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'Open lesson' })).toHaveLength(5)
+    expect(screen.getByRole('heading', { name: 'Practice Quiz' })).toBeInTheDocument()
+    expect(screen.getByText(/Question 1 of 15/)).toBeInTheDocument()
   })
 
   it('lists the practice-simulator lessons for a newer course', () => {

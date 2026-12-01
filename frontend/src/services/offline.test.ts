@@ -28,3 +28,11 @@ describe('practice-simulator starter questions', () => {
     }
   })
 })
+
+describe('Digital Electronics starter questions', () => {
+  it('each has a reviewed offline answer', () => {
+    for (const q of ['How does a Half-Adder compute Sum and Carry?', 'How many rows does a truth table have?', 'What is the difference between OR and XOR?', 'When does an AND gate output 1?']) {
+      expect(matchFaq(q, 'digital-electronics-sim'), q).toBeDefined()
+    }
+  })
+})

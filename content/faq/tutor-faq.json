@@ -355,6 +355,74 @@
         ]
       ],
       "answer": "A modifier changes how an object looks without changing its original mesh. You can adjust it, reorder it or remove it at any time — Bevel rounds edges, Subdivision smooths the shape, Mirror copies one half to the other."
+    },
+    {
+      "id": "de-half-adder",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "half-adder",
+          "half adder"
+        ],
+        [
+          "sum",
+          "carry",
+          "how"
+        ]
+      ],
+      "answer": "A half-adder adds two bits. Sum is A XOR B: 1 when exactly one input is 1. Carry is A AND B: 1 only when both are 1. So 1 + 1 gives Sum 0 and Carry 1 — binary 10, which is 2."
+    },
+    {
+      "id": "de-truth-table-rows",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "truth table"
+        ],
+        [
+          "rows",
+          "how many",
+          "many"
+        ]
+      ],
+      "answer": "A truth table has one row for every combination of inputs: 2 to the power of the number of inputs. Two inputs give 4 rows (00, 01, 10, 11); a single-input NOT gate gives 2."
+    },
+    {
+      "id": "de-or-xor",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "xor"
+        ],
+        [
+          "or",
+          "difference"
+        ]
+      ],
+      "answer": "OR outputs 1 when at least one input is 1, including when both are. XOR (exclusive OR) outputs 1 only when the inputs are different, so 1 and 1 gives 0."
+    },
+    {
+      "id": "de-and-output",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "and gate"
+        ],
+        [
+          "output",
+          "when",
+          "one"
+        ]
+      ],
+      "answer": "An AND gate outputs 1 only when every input is 1. With two inputs, that's just the 1, 1 row; every other combination gives 0."
     }
   ]
 }

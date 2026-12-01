@@ -2,6 +2,7 @@ import type { SimulatorCapabilities } from './capabilities'
 import { validateLessonCompatibility, type CompatibilityIssue } from './capabilities'
 import { LessonSchema, type Lesson, type SimulatorId } from './lesson'
 import { GITHUB_CAPABILITIES } from './simulators/github-sim'
+import { DIGITAL_ELECTRONICS_CAPABILITIES } from './simulators/digital-electronics-sim'
 import { CAD_CAPABILITIES } from './simulators/onshape-sim'
 import { PRACTICE_CAPABILITIES } from './simulators/practice'
 
@@ -12,6 +13,7 @@ export const SIMULATOR_REGISTRY: Partial<Record<SimulatorId, SimulatorCapabiliti
   'github-sim': GITHUB_CAPABILITIES,
   // Added on exp/all-courses (Member 2): one practice simulator per course. Needs team sign-off.
   ...PRACTICE_CAPABILITIES,
+  'digital-electronics-sim': DIGITAL_ELECTRONICS_CAPABILITIES,
 }
 
 export type LessonCheckResult =

@@ -9,11 +9,11 @@ afterEach(cleanup)
 const list = () => screen.getByRole('list', { name: 'Course list' })
 
 describe('CataloguePage', () => {
-  it('shows 12 courses, each with a start link to its first lesson', () => {
+  it('shows 13 courses, each with a start link to its first lesson', () => {
     render(<CataloguePage />, { wrapper: MemoryRouter })
-    expect(within(list()).getAllByRole('listitem')).toHaveLength(12)
+    expect(within(list()).getAllByRole('listitem')).toHaveLength(13)
     const start = within(list()).getAllByRole('link', { name: 'Start learning' })
-    expect(start).toHaveLength(12)
+    expect(start).toHaveLength(13)
     expect(start[0]).toHaveAttribute('href', '/learn/cad-orientation')
     expect(start.map((a) => a.getAttribute('href'))).toContain('/learn/kicad-schematic')
     expect(within(list()).getByRole('link', { name: 'Blender' })).toHaveAttribute('href', '/courses/blender')
@@ -27,15 +27,15 @@ describe('CataloguePage', () => {
     await userEvent.type(screen.getByRole('searchbox'), 'zzz')
     expect(screen.getByText('No courses match those filters.')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Clear search and filters' }))
-    expect(within(list()).getAllByRole('listitem')).toHaveLength(12)
+    expect(within(list()).getAllByRole('listitem')).toHaveLength(13)
   })
 
   it('filters by category and availability', async () => {
     render(<CataloguePage />, { wrapper: MemoryRouter })
     await userEvent.click(screen.getByRole('button', { name: 'Electronics' }))
-    expect(within(list()).getAllByRole('listitem')).toHaveLength(2)
+    expect(within(list()).getAllByRole('listitem')).toHaveLength(3)
     await userEvent.click(screen.getByRole('button', { name: 'All categories' }))
-    expect(within(list()).getAllByRole('listitem')).toHaveLength(12)
+    expect(within(list()).getAllByRole('listitem')).toHaveLength(13)
     // Every course is interactive, so an availability filter would have nothing to do.
     expect(screen.queryByRole('group', { name: 'Filter by availability' })).toBeNull()
   })

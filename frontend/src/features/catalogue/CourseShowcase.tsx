@@ -20,6 +20,7 @@ const MEDIA: Record<string, { video: string; poster: string; label: string }> = 
 
 /** Screenshots taken from each working practice simulator (scripts/capture-course-shots.mjs). */
 const SHOT: Record<string, string> = {
+  'digital-electronics': 'Digital Electronics lesson: a half-adder with switch A on, showing Sum and Carry.',
   'git-fundamentals': 'Git lesson: the learner has initialised a repository and is staging a file in the practice terminal.',
   'numerical-computing': 'Octave lesson: a sine wave plotted from the Command Window, with the workspace beside it.',
   'python-for-engineers': 'Python lesson: lists and built-in functions at the interactive prompt.',
