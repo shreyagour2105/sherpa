@@ -1,7 +1,31 @@
-import { createApp } from './app'
+import './env'
+import { buildDeps, createApp } from './app'
 import { loadConfig } from './config'
 
 const config = loadConfig()
-createApp(config).listen(config.port, () => {
+const deps = await buildDeps(config)
+const { log } = deps
+
+log.info(
+  {
+    lessons: deps.content.lessons.size,
+    narrationClips: deps.content.audio ? Object.keys(deps.content.audio.clips).length : 0,
+    bedrock: Boolean(deps.llm),
+    elevenlabs: Boolean(deps.voice),
+    githubTour: Boolean(deps.github),
+  },
+  'content loaded',
+)
+if (!deps.llm) log.warn('Bedrock not configured (AWS_REGION / BEDROCK_MODEL_ID): AI routes serve labelled fallbacks')
+if (!deps.voice) log.warn('ElevenLabs not configured (ELEVENLABS_API_KEY / ELEVENLABS_VOICE_ID): only pre-generated narration plays')
+
+const server = createApp(deps).listen(config.port, () => {
   console.log(`[sherpa-api] listening on http://localhost:${config.port}`)
 })
+
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.on(signal, () => {
+    server.close(() => process.exit(0))
+    setTimeout(() => process.exit(1), 5_000).unref()
+  })
+}

@@ -17,14 +17,31 @@ const STATUS: Record<ErrorCode, number> = {
   INTERNAL: 500,
 }
 
-export function sendError(
-  res: Response,
-  code: ErrorCode,
-  message: string,
-  details?: NonNullable<ApiError['error']['details']>,
-): void {
-  const body: ApiError = { error: { code, message, retryable: RETRYABLE.has(code), ...(details ? { details } : {}) } }
+type Details = NonNullable<ApiError['error']['details']>
+
+/** Error thrown by services/routes; turned into the shared ApiError body by the error handler. */
+export class AppError extends Error {
+  readonly code: ErrorCode
+  readonly details?: Details
+  readonly retryable: boolean
+
+  constructor(code: ErrorCode, message: string, options: { details?: Details; retryable?: boolean } = {}) {
+    super(message)
+    this.code = code
+    this.details = options.details?.slice(0, 30)
+    this.retryable = options.retryable ?? RETRYABLE.has(code)
+  }
+}
+
+export function sendError(res: Response, code: ErrorCode, message: string, details?: Details, retryable?: boolean): void {
+  const body: ApiError = {
+    error: { code, message: message.slice(0, 500), retryable: retryable ?? RETRYABLE.has(code), ...(details ? { details } : {}) },
+  }
   res.status(STATUS[code]).json(body)
+}
+
+export function sendAppError(res: Response, err: AppError): void {
+  sendError(res, err.code, err.message, err.details, err.retryable)
 }
 
 /** Validates `req.body` against a shared schema and replaces it with the parsed value. */
@@ -45,7 +62,10 @@ export function validateBody<T>(schema: ZodType<T>): RequestHandler {
   }
 }
 
-/** Placeholder for endpoints whose services are owned by another team member. */
+/** Placeholder for endpoints that are not enabled. */
 export function notImplemented(feature: string): RequestHandler {
   return (_req, res) => sendError(res, 'NOT_IMPLEMENTED', `${feature} is not implemented yet.`)
 }
+
+export const isAbortError = (e: unknown): boolean =>
+  e instanceof Error && (e.name === 'AbortError' || e.name === 'TimeoutError')

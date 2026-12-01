@@ -1,15 +1,17 @@
 import type { AddressInfo } from 'node:net'
 import type { Server } from 'node:http'
-import { ApiErrorSchema, HealthResponseSchema } from '@sherpa/shared'
+import { ApiErrorSchema, GenerateLessonResponseSchema, HealthResponseSchema } from '@sherpa/shared'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { createApp } from './app'
+import { buildDeps, createApp } from './app'
 import { loadConfig } from './config'
 
 let server: Server
 let base = ''
 
 beforeAll(async () => {
-  const app = createApp(loadConfig({ PORT: '0', ELEVENLABS_API_KEY: 'test-only-not-a-secret' }))
+  const app = createApp(
+    await buildDeps(loadConfig({ PORT: '0', NODE_ENV: 'test', ELEVENLABS_API_KEY: 'test-only-not-a-secret', ELEVENLABS_VOICE_ID: 'test-voice' })),
+  )
   server = await new Promise<Server>((resolve) => {
     const s = app.listen(0, () => resolve(s))
   })
@@ -35,14 +37,15 @@ describe('sherpa api scaffold', () => {
     expect(body.integrations).toEqual({ bedrock: 'not_configured', elevenlabs: 'configured' })
   })
 
-  it('validates requests before reaching unimplemented services', async () => {
+  it('validates requests before reaching AI services', async () => {
     const invalid = await post('/api/lessons/generate', { tool: 'photoshop', topic: 'x' })
     expect(invalid.status).toBe(422)
     expect(ApiErrorSchema.parse(await invalid.json()).error.code).toBe('VALIDATION_FAILED')
 
+    // Bedrock is not configured here, so a valid request gets the reviewed lesson, clearly labelled.
     const valid = await post('/api/lessons/generate', { tool: 'onshape-sim', topic: 'Extrude a cylinder' })
-    expect(valid.status).toBe(501)
-    expect(ApiErrorSchema.parse(await valid.json()).error.code).toBe('NOT_IMPLEMENTED')
+    expect(valid.status).toBe(200)
+    expect(GenerateLessonResponseSchema.parse(await valid.json()).source).toBe('fallback')
   })
 
   it('rejects malformed JSON, oversized bodies, unknown routes and non-GitHub tour URLs', async () => {

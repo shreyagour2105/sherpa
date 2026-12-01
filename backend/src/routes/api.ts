@@ -1,23 +1,13 @@
-import {
-  API_ROUTES,
-  GenerateLessonRequestSchema,
-  GithubTourRequestSchema,
-  TtsRequestSchema,
-  TutorAskRequestSchema,
-  TutorHintRequestSchema,
-  type HealthResponse,
-} from '@sherpa/shared'
+import { API_ROUTES, type HealthResponse } from '@sherpa/shared'
 import { Router } from 'express'
-import type { ServerConfig } from '../config'
-import { notImplemented, validateBody } from '../validation/http'
+import type { Deps } from '../deps'
+import { githubRoutes } from './github'
+import { lessonRoutes } from './lessons'
+import { tutorRoutes } from './tutor'
+import { voiceRoutes } from './voice'
 
-/**
- * Route table. Request validation is wired for every endpoint so the
- * contract is enforced today; the AI/voice handlers are owned by Member 1
- * and currently answer 501 NOT_IMPLEMENTED with the standard error body.
- * Replace each `notImplemented(...)` with a handler from `../services`.
- */
-export function createApiRouter(config: ServerConfig): Router {
+/** Route table for the shared API contract (shared/src/api.ts). */
+export function createApiRouter(d: Deps): Router {
   const router = Router()
   const path = (route: { path: string }) => route.path.replace(/^\/api/, '')
 
@@ -25,26 +15,19 @@ export function createApiRouter(config: ServerConfig): Router {
     const body: HealthResponse = {
       status: 'ok',
       service: 'sherpa-api',
-      version: config.version,
+      version: d.config.version,
       time: new Date().toISOString(),
       integrations: {
-        bedrock: config.integrations.bedrock ? 'configured' : 'not_configured',
-        elevenlabs: config.integrations.elevenlabs ? 'configured' : 'not_configured',
+        bedrock: d.llm ? 'configured' : 'not_configured',
+        elevenlabs: d.voice ? 'configured' : 'not_configured',
       },
     }
     res.json(body)
   })
 
-  router.post(
-    path(API_ROUTES.generateLesson),
-    validateBody(GenerateLessonRequestSchema),
-    notImplemented('Lesson generation (AWS Bedrock)'),
-  )
-  router.post(path(API_ROUTES.tutorAsk), validateBody(TutorAskRequestSchema), notImplemented('Tutor answers (AWS Bedrock)'))
-  router.post(path(API_ROUTES.tutorHint), validateBody(TutorHintRequestSchema), notImplemented('Tutor hints (AWS Bedrock)'))
-  router.post(path(API_ROUTES.tts), validateBody(TtsRequestSchema), notImplemented('Text-to-speech (ElevenLabs)'))
-  router.post(path(API_ROUTES.stt), notImplemented('Speech-to-text (ElevenLabs)'))
-  router.post(path(API_ROUTES.githubTour), validateBody(GithubTourRequestSchema), notImplemented('GitHub repository tour'))
-
+  router.use(lessonRoutes(d))
+  router.use(tutorRoutes(d))
+  router.use(voiceRoutes(d))
+  router.use(githubRoutes(d))
   return router
 }

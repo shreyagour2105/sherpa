@@ -1,48 +1,106 @@
-import { API_LIMITS } from '@sherpa/shared'
+import { randomUUID } from 'node:crypto'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { API_LIMITS, API_ROUTES } from '@sherpa/shared'
 import cors from 'cors'
 import express, { type ErrorRequestHandler } from 'express'
 import { rateLimit } from 'express-rate-limit'
 import type { ServerConfig } from './config'
+import { loadContent } from './content/store'
+import type { Deps } from './deps'
+import { createLogger } from './lib/logger'
+import { requestDeadline } from './middleware'
 import { createApiRouter } from './routes/api'
-import { sendError } from './validation/http'
+import { AudioCache } from './services/audioCache'
+import { ElevenLabsClient } from './services/elevenlabs'
+import { GithubReader } from './services/github'
+import { BedrockLlm } from './services/llm'
+import { AppError, sendAppError, sendError } from './validation/http'
 
-export function createApp(config: ServerConfig) {
+/** Lesson generation runs up to two model attempts, so it gets a longer deadline than other routes. */
+const GENERATE_DEADLINE_MS = 60_000
+
+/** Builds real dependencies from configuration. Optional services are omitted when not configured. */
+export async function buildDeps(config: ServerConfig): Promise<Deps> {
+  const log = createLogger(config.logLevel)
+  const content = await loadContent(config.contentDir)
+  const { bedrock: b, elevenlabs: e } = config
+  return {
+    config,
+    log,
+    content,
+    runtimeAudio: new AudioCache(path.join(tmpdir(), 'sherpa-tts-cache')),
+    llm: config.integrations.bedrock ? new BedrockLlm(b.region!, b.modelId!, b.timeoutMs) : undefined,
+    voice: config.integrations.elevenlabs
+      ? new ElevenLabsClient({ apiKey: e.apiKey!, voiceId: e.voiceId!, ttsModel: e.ttsModel, sttModel: e.sttModel, timeoutMs: e.timeoutMs })
+      : undefined,
+    github: config.github.tourEnabled ? new GithubReader(config.github.token) : undefined,
+    generated: new Map(),
+  }
+}
+
+function limiter(perMinute: number) {
+  return rateLimit({
+    windowMs: 60_000,
+    limit: perMinute,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    handler: (_req, res) => sendError(res, 'RATE_LIMITED', 'Too many requests. Please wait a moment and try again.'),
+  })
+}
+
+export function createApp(d: Deps) {
+  const { config, log } = d
   const app = express()
   app.disable('x-powered-by')
-  app.set('trust proxy', 1)
+  if (config.trustProxy) app.set('trust proxy', 1)
+
+  // Method, path, status and timing only: never bodies, query strings or headers.
+  app.use((req, res, next) => {
+    const id = randomUUID()
+    const started = Date.now()
+    res.setHeader('x-request-id', id)
+    res.on('finish', () => {
+      if (req.path !== API_ROUTES.health.path) {
+        log.info({ id, method: req.method, path: req.path, status: res.statusCode, ms: Date.now() - started }, 'request')
+      }
+    })
+    next()
+  })
 
   app.use(
     cors({
       origin: (origin, callback) => callback(null, !origin || config.corsOrigins.includes(origin)),
       methods: ['GET', 'POST'],
+      exposedHeaders: ['X-Sherpa-Source', 'x-request-id'],
     }),
   )
-  app.use(
-    '/api',
-    rateLimit({
-      windowMs: 60_000,
-      limit: 60,
-      standardHeaders: 'draft-8',
-      legacyHeaders: false,
-      handler: (_req, res) => sendError(res, 'RATE_LIMITED', 'Too many requests. Please wait a moment and try again.'),
-    }),
-  )
-  app.use(express.json({ limit: API_LIMITS.jsonBodyBytes }))
-  app.use((_req, res, next) => {
-    res.setTimeout(API_LIMITS.requestTimeoutMs, () => {
-      if (!res.headersSent) sendError(res, 'UPSTREAM_TIMEOUT', 'The request took too long. Please try again.')
-    })
-    next()
-  })
 
-  app.use('/api', createApiRouter(config))
+  // Pre-generated lesson narration referenced by `step.audioUrl` (/audio/<lessonId>/<stepId>.mp3).
+  app.use('/audio', express.static(path.join(d.content.dir, 'audio'), { maxAge: '1h', index: false, dotfiles: 'ignore' }))
+
+  app.use('/api', limiter(60))
+  app.use([API_ROUTES.generateLesson.path, '/api/tutor', API_ROUTES.githubTour.path], limiter(20))
+  app.use('/api/voice', limiter(30))
+  app.use(express.json({ limit: API_LIMITS.jsonBodyBytes }))
+  const normal = requestDeadline(API_LIMITS.requestTimeoutMs)
+  const long = requestDeadline(GENERATE_DEADLINE_MS)
+  app.use('/api', (req, res, next) => (req.originalUrl.startsWith(API_ROUTES.generateLesson.path) ? long : normal)(req, res, next))
+
+  app.use('/api', createApiRouter(d))
   app.use('/api', (_req, res) => sendError(res, 'NOT_FOUND', 'Unknown API route.'))
 
-  const onError: ErrorRequestHandler = (err: { type?: string; status?: number }, _req, res, next) => {
+  const onError: ErrorRequestHandler = (err: { type?: string; name?: string; code?: string; message?: string }, _req, res, next) => {
     if (res.headersSent) return next(err)
+    if (err instanceof AppError) return sendAppError(res, err)
     if (err.type === 'entity.too.large') return sendError(res, 'PAYLOAD_TOO_LARGE', 'Request body is too large.')
     if (err.type === 'entity.parse.failed') return sendError(res, 'BAD_REQUEST', 'Request body must be valid JSON.')
-    console.error('[sherpa-api] unhandled error', err instanceof Error ? err.message : 'unknown')
+    if (err.name === 'MulterError') {
+      return err.code === 'LIMIT_FILE_SIZE'
+        ? sendError(res, 'PAYLOAD_TOO_LARGE', 'Audio recording is too large (max 2 MB).')
+        : sendError(res, 'BAD_REQUEST', 'Audio upload was rejected.')
+    }
+    log.error({ name: err.name, message: err.message }, 'unhandled error')
     sendError(res, 'INTERNAL', 'Something went wrong on the server.')
   }
   app.use(onError)

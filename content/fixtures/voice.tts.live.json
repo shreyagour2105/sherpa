@@ -1,0 +1,11 @@
+{
+  "request": {
+    "text": "Click Sketch to begin."
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "audio/mpeg",
+    "x-sherpa-source": "live"
+  },
+  "response": "<audio/mpeg bytes>"
+}

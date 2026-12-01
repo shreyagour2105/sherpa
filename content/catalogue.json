@@ -1,0 +1,167 @@
+{
+  "version": "2026-12-01-proposed",
+  "courses": [
+    {
+      "id": "cad-fundamentals",
+      "title": "3D CAD Fundamentals",
+      "category": "Mechanical design",
+      "status": "available",
+      "lessonIds": [
+        "cad-orientation",
+        "cad-sketch-extrude"
+      ],
+      "summary": "Move around a 3D workspace, sketch on a plane, set exact dimensions and extrude a flat drawing into a solid part.",
+      "resources": [
+        {
+          "title": "FreeCAD Documentation",
+          "url": "https://wiki.freecad.org/",
+          "sourceId": "freecad-wiki"
+        }
+      ],
+      "simulator": "onshape-sim"
+    },
+    {
+      "id": "github-collaboration",
+      "title": "Collaborating on GitHub",
+      "category": "Software tools",
+      "status": "in_development",
+      "lessonIds": [],
+      "summary": "Branch, edit, commit, open a pull request and merge it in a safe practice repository. Every change is simulated.",
+      "resources": [
+        {
+          "title": "GitHub Docs",
+          "url": "https://docs.github.com/",
+          "sourceId": "github-docs"
+        }
+      ],
+      "simulator": "github-sim"
+    },
+    {
+      "id": "git-fundamentals",
+      "title": "Git Fundamentals",
+      "category": "Software tools",
+      "status": "upcoming",
+      "lessonIds": [],
+      "summary": "Track changes from the command line: init, status, add, commit, log, branch and switch, in a simulated terminal.",
+      "resources": [
+        {
+          "title": "Pro Git (book)",
+          "url": "https://git-scm.com/book/en/v2",
+          "sourceId": "pro-git"
+        },
+        {
+          "title": "Software Carpentry: Version Control with Git",
+          "url": "https://swcarpentry.github.io/git-novice/",
+          "sourceId": "swc-git-novice"
+        }
+      ],
+      "simulator": "git-sim"
+    },
+    {
+      "id": "pcb-design",
+      "title": "PCB Design Basics",
+      "category": "Electronics",
+      "status": "upcoming",
+      "lessonIds": [],
+      "summary": "Go from a schematic to a printed circuit board layout: footprints, traces and design rule checks.",
+      "resources": [
+        {
+          "title": "KiCad Documentation",
+          "url": "https://docs.kicad.org/"
+        }
+      ]
+    },
+    {
+      "id": "arduino-basics",
+      "title": "Microcontrollers with Arduino",
+      "category": "Electronics",
+      "status": "upcoming",
+      "lessonIds": [],
+      "summary": "Blink an LED, read a sensor and understand the setup and loop structure of an embedded program.",
+      "resources": [
+        {
+          "title": "Arduino Documentation",
+          "url": "https://docs.arduino.cc/"
+        }
+      ]
+    },
+    {
+      "id": "circuit-simulation",
+      "title": "Circuit Simulation",
+      "category": "Electronics",
+      "status": "upcoming",
+      "lessonIds": [],
+      "summary": "Build simple circuits virtually and see how voltage and current behave before touching real components.",
+      "resources": []
+    },
+    {
+      "id": "python-for-engineers",
+      "title": "Python for Engineers",
+      "category": "Programming",
+      "status": "upcoming",
+      "lessonIds": [],
+      "summary": "Variables, loops and functions applied to everyday engineering calculations.",
+      "resources": [
+        {
+          "title": "Python Tutorial",
+          "url": "https://docs.python.org/3/tutorial/"
+        }
+      ]
+    },
+    {
+      "id": "numerical-computing",
+      "title": "Numerical Computing with GNU Octave",
+      "category": "Programming",
+      "status": "upcoming",
+      "lessonIds": [],
+      "summary": "Matrices, plots and scripts for engineering maths, using a free MATLAB-compatible environment.",
+      "resources": [
+        {
+          "title": "GNU Octave Documentation",
+          "url": "https://docs.octave.org/latest/"
+        }
+      ]
+    },
+    {
+      "id": "technical-drawing",
+      "title": "Reading Technical Drawings",
+      "category": "Mechanical design",
+      "status": "upcoming",
+      "lessonIds": [],
+      "summary": "Understand orthographic views, dimensions and tolerances on engineering drawings.",
+      "resources": []
+    },
+    {
+      "id": "3d-printing-prep",
+      "title": "Preparing Parts for 3D Printing",
+      "category": "Manufacturing",
+      "status": "upcoming",
+      "lessonIds": [],
+      "summary": "Export a model, slice it and choose layer height, infill and supports.",
+      "resources": []
+    },
+    {
+      "id": "linux-command-line",
+      "title": "The Linux Command Line",
+      "category": "Software tools",
+      "status": "upcoming",
+      "lessonIds": [],
+      "summary": "Navigate folders, manage files and run programs from a terminal with confidence.",
+      "resources": []
+    },
+    {
+      "id": "engineering-mechanics",
+      "title": "Engineering Mechanics Intuition",
+      "category": "Engineering foundations",
+      "status": "upcoming",
+      "lessonIds": [],
+      "summary": "Forces, moments and free-body diagrams explained with interactive sketches.",
+      "resources": [
+        {
+          "title": "MIT OpenCourseWare",
+          "url": "https://ocw.mit.edu/"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "version": "2026-12-01",
+  "sources": [
+    {
+      "sourceId": "sherpa-original",
+      "title": "Sherpa team — original lesson content",
+      "author": "Sherpa team",
+      "url": "https://github.com/uvcederulo-json/sherpa",
+      "licence": "Team-owned",
+      "licenceStatus": "verified",
+      "attribution": "Written by the Sherpa team.",
+      "usage": "reference-only",
+      "modifications": "Original work.",
+      "usedBy": ["cad-sketch-extrude", "cad-orientation"]
+    },
+    {
+      "sourceId": "freecad-wiki",
+      "title": "FreeCAD Documentation Wiki",
+      "author": "FreeCAD community",
+      "url": "https://wiki.freecad.org/",
+      "licence": "CC BY 3.0 (per wiki Licence page)",
+      "licenceStatus": "reference-only",
+      "licenceEvidenceUrl": "https://wiki.freecad.org/Licence",
+      "checkedOn": "2026-12-01",
+      "attribution": "Concepts checked against the FreeCAD Documentation Wiki (wiki.freecad.org), CC BY 3.0.",
+      "usage": "reference-only",
+      "modifications": "No text, images or assets copied. Sherpa wording is original.",
+      "usedBy": ["cad-orientation"],
+      "notes": "The wiki Licence page says CC BY 3.0 but the FreeCAD Manual intro says 'Creative Commons 4.0'. Confirm the specific page licence before quoting or adapting text."
+    },
+    {
+      "sourceId": "github-docs",
+      "title": "GitHub Docs",
+      "author": "GitHub, Inc.",
+      "url": "https://docs.github.com/",
+      "licence": "CC BY 4.0 (content in github/docs assets, content and data folders)",
+      "licenceStatus": "reference-only",
+      "licenceEvidenceUrl": "https://github.com/github/docs",
+      "checkedOn": "2026-12-01",
+      "attribution": "Concepts checked against GitHub Docs (docs.github.com), CC BY 4.0.",
+      "usage": "reference-only",
+      "modifications": "No text copied. GitHub logos and UI screenshots are not reused; the simulator uses original assets.",
+      "usedBy": [],
+      "notes": "Planned for the GitHub collaboration lesson after the Hour 14 gate."
+    },
+    {
+      "sourceId": "pro-git",
+      "title": "Pro Git, 2nd Edition",
+      "author": "Scott Chacon and Ben Straub (Apress)",
+      "url": "https://git-scm.com/book/en/v2",
+      "licence": "CC BY-NC-SA 3.0",
+      "licenceStatus": "reference-only",
+      "licenceEvidenceUrl": "https://git-scm.com/book/en/v2",
+      "checkedOn": "2026-12-01",
+      "attribution": "Concepts checked against Pro Git by Scott Chacon and Ben Straub, CC BY-NC-SA 3.0.",
+      "usage": "reference-only",
+      "modifications": "No text copied.",
+      "usedBy": [],
+      "notes": "NonCommercial + ShareAlike: do not copy or adapt text unless the team accepts NC-SA terms for that content. Linking is fine."
+    },
+    {
+      "sourceId": "swc-git-novice",
+      "title": "Software Carpentry: Version Control with Git",
+      "author": "The Carpentries",
+      "url": "https://swcarpentry.github.io/git-novice/",
+      "licence": "CC BY 4.0",
+      "licenceStatus": "reference-only",
+      "licenceEvidenceUrl": "https://swcarpentry.github.io/git-novice/LICENSE.html",
+      "checkedOn": "2026-12-01",
+      "attribution": "Concepts from Software Carpentry 'Version Control with Git', Copyright © Software Carpentry, CC BY 4.0.",
+      "usage": "reference-only",
+      "modifications": "No text copied.",
+      "usedBy": [],
+      "notes": "If any text is adapted later, credit Software Carpentry, link the licence and state the changes."
+    }
+  ]
+}
