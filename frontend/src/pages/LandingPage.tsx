@@ -149,7 +149,7 @@ export function LandingPage() {
               )}
             </div>
             <div>
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-[#252923]/70">Coming next</h3>
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-[#252923]/70">More courses</h3>
               <ul className="mt-3 divide-y divide-[#252923]/10 border-y border-[#252923]/10">
                 {others.slice(0, 7).map((c) => (
                   <li key={c.id}>

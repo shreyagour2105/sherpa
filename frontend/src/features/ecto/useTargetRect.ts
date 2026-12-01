@@ -66,3 +66,30 @@ export function useTargetRect(targetId: string | null, intervalMs = 200): Target
 export function measureTargets(ids: readonly string[]): TargetRect[] {
   return ids.map((id) => measure(id)).filter((r): r is TargetRect => r !== null)
 }
+
+/**
+ * Areas marked data-sherpa-reveal (such as the caption bar) stay undimmed
+ * under the spotlight, so the learner can read the step while the control is lit.
+ */
+export function useRevealRects(active: boolean, intervalMs = 250): TargetRect[] {
+  const [rects, setRects] = useState<TargetRect[]>([])
+  useEffect(() => {
+    if (!active || typeof document === 'undefined') return
+    const update = () => {
+      const next: TargetRect[] = []
+      document.querySelectorAll<HTMLElement>('[data-sherpa-reveal]').forEach((el) => {
+        const r = el.getBoundingClientRect()
+        if (r.width > 0 && r.height > 0) next.push({ x: r.left, y: r.top, width: r.width, height: r.height })
+      })
+      setRects((prev) => (prev.length === next.length && prev.every((p, i) => same(p, next[i])) ? prev : next))
+    }
+    update()
+    const timer = window.setInterval(update, intervalMs)
+    window.addEventListener('resize', update)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('resize', update)
+    }
+  }, [active, intervalMs])
+  return active ? rects : []
+}

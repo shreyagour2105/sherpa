@@ -114,3 +114,26 @@ Backup: if Wi-Fi fails, the landing clip and reviewed lessons work offline, and 
 
 - If the Sherpa server can't be reached at all, the frontend answers from the same reviewed content the backend uses offline: tutor answers from `content/faq/tutor-faq.json` (same matching rule), lesson hints, and the reviewed sample lesson for generation. Everything is labelled offline. Real server errors (rate limits, validation) still show an error with Retry.
 - `npm run build:preview` builds a static, server-free preview (`frontend/dist-preview`) with in-page routing and an "Offline preview" banner. It can be hosted anywhere static, or used as a backup demo.
+
+## GitHub Essentials course (github-sim)
+
+- **Simulator:** `frontend/src/simulators/github/`. It's a deterministic, GitHub-style repository with branches, an editor, commits, history, the clone menu, star/watch/fork, issues (labels, assignees, close), pull requests (diff, checks, comments, merge, delete branch, and "Fixes #1" auto-closing the issue), Actions runs and releases. A practice banner is always shown, there's no GitHub branding, and it makes no network calls.
+- **Contract:** `shared/src/simulators/github-sim.ts` defines 59 targets, 36 actions and 40 fields, and is registered as `available` in `shared/src/registry.ts`. ⚠️ This is a shared-contract change, so the team needs to sign off.
+- **Player:** `features/workspace/LessonPlayer.tsx` is simulator-agnostic; CAD and GitHub are thin wrappers. When a step's control is on another tab or sub-tab, Ecto points at that tab first (`simulators/github/guideTarget.ts`).
+- **Lessons** (`content/lessons/github-*.json`, Member 1's folder):
+  1. Repo tour
+  2. Branch and commit
+  3. Pull request review
+  4. Issues
+  5. Fix an issue end to end
+  6. Forks, Actions and releases
+- **Not covered:** Projects, Discussions, Wiki, Codespaces, branch protection and settings. The course page says so.
+- **UX changes from review:**
+  - There's no speech bubble beside the cursor; learners read the step in the caption bar.
+  - The caption bar stays undimmed under the spotlight (`data-sherpa-reveal`).
+  - Controls that are locked during an edit are disabled with a reason, not refused.
+- **Tests:**
+  - Reducer tests, plus engine tests that play every lesson including the mistake paths.
+  - `tests/e2e/github-course.spec.ts`.
+  - `tests/e2e/github-journey.spec.ts`, which walks all six lessons as a learner and checks at every step that Ecto points at a visible control.
+- **Backend tests touched (Member 1):** the reviewed-lesson list, and the unavailable-simulator test now uses `git-sim`.
