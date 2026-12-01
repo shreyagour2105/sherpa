@@ -12,8 +12,9 @@ export function SiteHeader() {
         <span className="font-serif text-2xl leading-none tracking-tight text-[#252923]">Sherpa</span>
       </Link>
       <nav aria-label="Main" className="flex items-center gap-1 text-sm sm:gap-3">
-        <NavLink to="/courses" className={navClass}>
-          Explore courses
+        <NavLink to="/courses" className={(st) => `${navClass(st)} whitespace-nowrap`}>
+          <span className="sm:hidden">Courses</span>
+          <span className="hidden sm:inline">Explore courses</span>
         </NavLink>
         <Link to={{ pathname: '/', hash: '#how-it-works' }} className="hidden rounded px-2 py-1 text-[#252923]/80 hover:text-[#56764B] md:inline">
           How it works
@@ -23,7 +24,7 @@ export function SiteHeader() {
         </NavLink>
         <Link
           to="/learn/cad-orientation"
-          className="rounded-md bg-[#252923] px-3.5 py-2 font-medium text-[#F4F2EC] hover:bg-[#3a3f37] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#56764B]"
+          className="whitespace-nowrap rounded-md bg-[#252923] px-3.5 py-2 font-medium text-[#F4F2EC] hover:bg-[#3a3f37] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#56764B]"
         >
           Start learning
         </Link>
