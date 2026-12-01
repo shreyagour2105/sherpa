@@ -33,25 +33,25 @@ export function ConfirmDialog({ open, title, body, confirmLabel, onConfirm, onCa
         e.preventDefault()
         onCancel()
       }}
-      className="m-auto w-[min(420px,calc(100vw-2rem))] rounded-xl border border-[#252923]/15 bg-white p-5 text-[#252923] shadow-xl backdrop:bg-[#252923]/40"
+      className="m-auto w-[min(420px,calc(100vw-2rem))] rounded-xl border border-[var(--ink)]/15 bg-[var(--surface)] p-5 text-[var(--ink)] shadow-xl backdrop:bg-[var(--ink)]/40"
     >
       <h2 id="confirm-title" className="text-base font-semibold">
         {title}
       </h2>
-      <p className="mt-2 text-sm leading-relaxed text-[#252923]/80">{body}</p>
+      <p className="mt-2 text-sm leading-relaxed text-[var(--ink)]/80">{body}</p>
       <div className="mt-5 flex justify-end gap-2">
         <button
           type="button"
           autoFocus
           onClick={onCancel}
-          className="cursor-pointer rounded-md border border-[#252923]/20 px-3.5 py-2 text-sm font-medium hover:bg-[#F4F2EC]"
+          className="cursor-pointer rounded-md border border-[var(--ink)]/20 px-3.5 py-2 text-sm font-medium hover:bg-[var(--paper)]"
         >
           Keep going
         </button>
         <button
           type="button"
           onClick={onConfirm}
-          className="cursor-pointer rounded-md bg-[#252923] px-3.5 py-2 text-sm font-medium text-[#F4F2EC] hover:bg-[#3a3f37]"
+          className="cursor-pointer rounded-md bg-[var(--ink)] px-3.5 py-2 text-sm font-medium text-[var(--paper)] hover:bg-[var(--ink-hover)]"
         >
           {confirmLabel}
         </button>
