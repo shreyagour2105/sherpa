@@ -19,6 +19,8 @@ export interface ServerConfig {
   github: { token?: string; tourEnabled: boolean }
   /** Directory holding content/ (lessons, sources, audio). */
   contentDir?: string
+  /** Directory holding the built React frontend (frontend/dist). */
+  frontendDir?: string
 }
 
 /** Treats empty values and `<placeholder>` values from .env.example as unset. */
@@ -72,5 +74,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     },
     github: { token: value(env.GITHUB_TOKEN), tourEnabled: bool(env.GITHUB_TOUR_ENABLED) },
     contentDir: value(env.CONTENT_DIR),
+    frontendDir: value(env.FRONTEND_DIR),
   }
 }

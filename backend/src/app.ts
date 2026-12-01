@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto'
+import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { API_LIMITS, API_ROUTES } from '@sherpa/shared'
 import cors from 'cors'
 import express, { type ErrorRequestHandler } from 'express'
@@ -20,6 +22,7 @@ import { AppError, sendAppError, sendError } from './validation/http'
 
 /** Lesson generation runs up to two model attempts, so it gets a longer deadline than other routes. */
 const GENERATE_DEADLINE_MS = 60_000
+const DEFAULT_FRONTEND_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'frontend', 'dist')
 
 /** Builds real dependencies from configuration. Optional services are omitted when not configured. */
 export async function buildDeps(config: ServerConfig): Promise<Deps> {
@@ -78,13 +81,15 @@ export function createApp(d: Deps) {
     next()
   })
 
-  app.use(
-    cors({
-      origin: (origin, callback) => callback(null, !origin || config.corsOrigins.includes(origin)),
+  app.use((req, res, next) => {
+    const host = req.get('host')
+    const sameOrigin = host ? `${req.protocol}://${host}` : undefined
+    return cors({
+      origin: (origin, callback) => callback(null, !origin || config.corsOrigins.includes(origin) || (sameOrigin !== undefined && origin === sameOrigin)),
       methods: ['GET', 'POST'],
       exposedHeaders: ['X-Sherpa-Source', 'x-request-id'],
-    }),
-  )
+    })(req, res, next)
+  })
 
   // Pre-generated lesson narration referenced by `step.audioUrl` (/audio/<lessonId>/<stepId>.mp3).
   app.use('/audio', express.static(path.join(d.content.dir, 'audio'), { maxAge: '1h', index: false, dotfiles: 'ignore' }))
@@ -99,6 +104,19 @@ export function createApp(d: Deps) {
 
   app.use('/api', createApiRouter(d))
   app.use('/api', (_req, res) => sendError(res, 'NOT_FOUND', 'Unknown API route.'))
+
+  const frontendDir = config.frontendDir ?? DEFAULT_FRONTEND_DIR
+  const indexHtml = path.join(frontendDir, 'index.html')
+  if (existsSync(indexHtml)) {
+    app.use('/assets', express.static(path.join(frontendDir, 'assets'), { maxAge: '1y', immutable: true, index: false, dotfiles: 'ignore' }))
+    app.use('/assets', (_req, res) => res.status(404).end())
+    app.use(express.static(frontendDir, { maxAge: '1h', index: false, dotfiles: 'ignore' }))
+    app.get(/.*/, (req, res) => {
+      if (path.extname(req.path)) return void res.status(404).end()
+      res.setHeader('cache-control', 'no-cache')
+      res.sendFile(indexHtml)
+    })
+  }
 
   const onError: ErrorRequestHandler = (err: { type?: string; name?: string; code?: string; message?: string }, _req, res, next) => {
     if (res.headersSent) return next(err)
