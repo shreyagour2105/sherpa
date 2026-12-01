@@ -74,7 +74,9 @@ test.describe('Sherpa frontend journeys', () => {
     const context = await browser.newContext({ reducedMotion: 'reduce' })
     const page = await context.newPage()
     await page.goto('/')
-    expect(await page.locator('video').evaluate((v: HTMLVideoElement) => v.autoplay)).toBe(false)
+    const autoplay = await page.locator('video').evaluateAll((vs) => vs.map((v) => (v as HTMLVideoElement).autoplay))
+    expect(autoplay.length).toBeGreaterThan(0)
+    expect(autoplay.every((a) => a === false)).toBe(true)
     await page.goto('/learn/cad-sketch-extrude')
     await page.waitForTimeout(250)
     const t = (await page.locator('[data-sherpa-target="cad.toolbar.sketch"]').boundingBox())!

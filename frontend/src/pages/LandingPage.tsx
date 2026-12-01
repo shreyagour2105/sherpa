@@ -2,7 +2,8 @@ import { useReducedMotion } from 'motion/react'
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { SiteFooter, SiteHeader } from '../components/SiteHeader'
-import { STATUS_LABEL, COURSES } from '../features/catalogue/courses'
+import { CourseShowcase } from '../features/catalogue/CourseShowcase'
+import { COURSES } from '../features/catalogue/courses'
 import { Ecto, type EctoMood } from '../features/ecto/Ecto'
 
 /**
@@ -50,8 +51,6 @@ export function LandingPage() {
   useEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView?.({ block: 'start' })
   }, [hash])
-  const cad = COURSES.find((c) => c.id === 'cad-fundamentals')
-  const others = COURSES.filter((c) => c.id !== 'cad-fundamentals')
 
   return (
     <div className="min-h-screen bg-[#F4F2EC] text-[#252923]">
@@ -70,13 +69,15 @@ export function LandingPage() {
                 to="/learn/cad-orientation"
                 className="rounded-md bg-[#252923] px-5 py-3 font-medium text-[#F4F2EC] hover:bg-[#3a3f37] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#56764B]"
               >
-                Start the 3D CAD course
+                Try a lesson now
               </Link>
               <Link to="/courses" className="rounded-md px-4 py-3 font-medium underline-offset-4 hover:underline">
                 Explore courses
               </Link>
             </div>
-            <p className="mt-4 text-sm text-[#252923]/70">Free · no account · works best on a laptop or desktop</p>
+            <p className="mt-4 text-sm text-[#252923]/70">
+              {COURSES.filter((c) => c.status === 'available').length} interactive courses · free · no account · best on a laptop or desktop
+            </p>
           </div>
           <ProductClip />
         </section>
@@ -121,64 +122,34 @@ export function LandingPage() {
         </section>
 
         <section aria-labelledby="courses" className="border-y border-[#252923]/10 bg-white">
-          <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 lg:grid-cols-[1fr_1fr]">
-            <div>
+          <div className="mx-auto max-w-6xl px-6 py-16">
+            <div className="flex flex-wrap items-end justify-between gap-4">
               <h2 id="courses" className="font-serif text-3xl tracking-tight sm:text-4xl">
-                Start with 3D CAD
+                Interactive courses
               </h2>
-              {cad && (
-                <>
-                  <p className="mt-4 leading-relaxed text-[#252923]/80">{cad.description}</p>
-                  <ul className="mt-4 space-y-1.5 text-[#252923]/85">
-                    {cad.objectives.map((o) => (
-                      <li key={o} className="flex gap-2">
-                        <span aria-hidden="true" className="text-[#56764B]">
-                          —
-                        </span>
-                        {o}
-                      </li>
-                    ))}
-                  </ul>
-                  <Link
-                    to={`/courses/${cad.id}`}
-                    className="mt-6 inline-block rounded-md bg-[#252923] px-4 py-2.5 font-medium text-[#F4F2EC] hover:bg-[#3a3f37]"
-                  >
-                    View the CAD course
-                  </Link>
-                </>
-              )}
+              <p className="max-w-md text-sm leading-relaxed text-[#252923]/75">
+                Each course runs in its own practice simulator, so you learn the real workflow without breaking anything.
+              </p>
             </div>
-            <div>
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-[#252923]/70">More courses</h3>
-              <ul className="mt-3 divide-y divide-[#252923]/10 border-y border-[#252923]/10">
-                {others.slice(0, 7).map((c) => (
-                  <li key={c.id}>
-                    <Link to={`/courses/${c.id}`} className="flex items-center justify-between gap-3 py-2.5 hover:text-[#56764B]">
-                      <span>{c.title}</span>
-                      <span className="text-xs text-[#252923]/75">{STATUS_LABEL[c.status]}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <Link to="/courses" className="mt-4 inline-block text-sm font-medium text-[#3f5a37] underline-offset-4 hover:underline">
-                See all {COURSES.length} courses →
-              </Link>
+            <div className="mt-8">
+              <CourseShowcase />
             </div>
           </div>
         </section>
 
-        <section aria-labelledby="generate" className="mx-auto grid max-w-6xl items-center gap-8 px-6 py-16 md:grid-cols-[1.2fr_1fr]">
-          <div>
+        <section aria-labelledby="generate" className="mx-auto max-w-6xl px-6 py-16">
+          <div className="max-w-2xl">
             <h2 id="generate" className="font-serif text-3xl tracking-tight sm:text-4xl">
               Turn a lecture into a lesson
             </h2>
-            <p className="mt-4 max-w-xl leading-relaxed text-[#252923]/80">
+            <p className="mt-4 leading-relaxed text-[#252923]/80">
               Paste a transcript or open educational text. AWS Bedrock drafts the steps, and Sherpa checks each one against what the
               simulator can really do before you can play it. Sources are credited automatically.
             </p>
-          </div>
-          <div className="md:justify-self-end">
-            <Link to="/generate" className="inline-block rounded-md border border-[#252923]/25 bg-white px-5 py-3 font-medium hover:border-[#252923]/60">
+            <Link
+              to="/generate"
+              className="mt-6 inline-block rounded-md border border-[#252923]/25 bg-white px-5 py-3 font-medium hover:border-[#252923]/60"
+            >
               Generate a lesson
             </Link>
           </div>
@@ -216,13 +187,13 @@ export function LandingPage() {
               <span className="rounded-full bg-[#F4F2EC] p-2">
                 <Ecto size={40} mood="success" />
               </span>
-              <p className="font-serif text-3xl tracking-tight">Build your first 3D part today.</p>
+              <p className="font-serif text-3xl tracking-tight">Pick a tool. Your first lesson is one click away.</p>
             </div>
             <Link
-              to="/learn/cad-orientation"
+              to="/courses"
               className="rounded-md bg-[#CEDCC5] px-5 py-3 font-medium text-[#252923] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#CEDCC5]"
             >
-              Start learning
+              Explore courses
             </Link>
           </div>
         </section>
