@@ -61,6 +61,30 @@ Status: **implemented and verified**.
 After Phase 1: lint, typecheck and build pass; unit tests shared 9, backend 76, frontend 111;
 content validation 43 lessons; Playwright 11 of 11 pass.
 
-## Phases 2–8
+## Phase 2+: learning platform redesign
 
-Planned, per the specification. Not started.
+"Verified" here means unit tests plus Playwright runs that click through the real UI in Chrome.
+
+| Item | Status |
+| --- | --- |
+| Dark and light modes, persisted, no flash on load, on every page including the lesson player | implemented and verified (axe-clean in dark on 5 pages) |
+| Responsive navigation with a mobile menu | implemented and verified |
+| Course contents: expandable modules on the course page, "Contents" menu in the lesson player | implemented and verified |
+| Challenge lab and final project for every interactive course (5 + 5) | implemented and verified |
+| Independent lab mode: task list, no automatic demonstration, hints escalate nudge → clue → demonstration | implemented and verified |
+| Assessments for all 5 courses (8–15 questions, answers final once checked, 80% badge) | implemented and verified |
+| Digital Electronics: Boolean algebra calculator (safe parser, no eval), predict-then-check, working shown | implemented and verified |
+| Digital Electronics: output prediction, truth tables from expressions, binary addition | implemented and verified |
+| Digital Electronics: circuit design lab (4 targets) and full-adder project | implemented and verified |
+| XP, levels, daily streak (2 different lessons in a day = 1 streak day), learning history | implemented and verified |
+| 26 skill badges (course, lab, project, assessment, streak, skill), locked badges show criteria | implemented and verified |
+| My learning dashboard (`/dashboard`) from real completions only; earlier completions backfilled | implemented and verified |
+| Ecto offline troubleshooting from the last failed action (validation message + common mistake + recovery) | implemented and verified |
+| Ecto offline lesson recommendations when there is no reviewed answer | implemented and verified |
+| Browser-voice fallback now shows "speaking" and responds to Stop audio | implemented and verified (unit) |
+| Live Gemini answers, ElevenLabs voice and transcription in the redesigned UI | implemented but not live-tested here; run `npm run check:ecto-live -w backend` locally |
+| Google sign-in and firewall (Codex) | blocked: no Codex branch exists in the repository yet. No auth code was written, to avoid conflicting contracts. |
+| Server-side progress sync | planned: progress is per browser (localStorage) until sign-in exists |
+
+Test totals after this phase: shared 14, backend 78, frontend 138 unit tests; Playwright 18 of 18 in Chrome;
+43 lessons validated.
