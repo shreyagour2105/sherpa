@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest'
+import { initOctave, octaveFields, reduceOctave, type OctaveState } from './octaveModel'
+
+const run = (s: OctaveState, line: string) => reduceOctave(s, { type: 'run', target: 'octave.cmd.input', value: line })
+const last = (s: OctaveState) => s.term.lines.slice(-6).map((l) => l.text).join('\n')
+
+describe('practice Octave interpreter', () => {
+  it('handles scalars, vectors, matrices and ranges', () => {
+    let s = initOctave('x')
+    s = run(s, 'a = 5')
+    s = run(s, 'b = a * 3')
+    expect(octaveFields(s)['var.b']).toBe(15)
+    s = run(s, 'x = [1 2 3 4 5]')
+    s = run(s, 'x * 2')
+    expect(octaveFields(s)['lastResult.sum']).toBe(30)
+    s = run(s, 'A = [1 2; 3 4];')
+    expect(octaveFields(s)['matrixA.rows']).toBe(2)
+    s = run(s, 'v = [1 -2]')
+    expect(last(s)).toContain('1   -2')
+    s = run(s, 'w = [1 - 2]')
+    expect(last(s)).toContain('w = -1')
+    s = run(s, 'r = 0:0.5:2;')
+    s = run(s, 'numel(r)')
+    expect(octaveFields(s)['lastResult.value']).toBe(5)
+    s = run(s, "x'")
+    expect(octaveFields(s)['lastResult.kind']).toBe('vector')
+  })
+
+  it('explains matrix vs element-wise errors and keeps the workspace', () => {
+    let s = run(initOctave('x'), 'x = 1:5')
+    s = run(s, 'x ^ 2')
+    expect(s.lastAction?.ok).toBe(false)
+    expect(s.lastAction?.message).toMatch(/\.\^/)
+    s = run(s, 'x * x')
+    expect(s.lastAction?.message).toMatch(/nonconformant.*\.\*/)
+    s = run(s, 'x .^ 2')
+    expect(octaveFields(s)['lastResult.sum']).toBe(55)
+    s = run(s, 'q + 1')
+    expect(s.lastAction?.message).toContain("'q' undefined")
+  })
+
+  it('plots and labels', () => {
+    let s = run(initOctave('x'), 'x = linspace(0, 2*pi, 50);')
+    s = run(s, 'y = sin(x);')
+    s = run(s, 'plot(x, y)')
+    s = run(s, "xlabel('Time (s)')")
+    s = run(s, "title('Sine wave'); grid on")
+    const f = octaveFields(s)
+    expect(f['figure.points']).toBe(50)
+    expect(f['figure.xlabel']).toBe('Time (s)')
+    expect(f['var.x.max']).toBeCloseTo(6.283185, 4)
+    expect(f['figure.title']).toBe('Sine wave')
+    expect(s.figure?.grid).toBe(true)
+  })
+})

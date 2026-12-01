@@ -80,12 +80,12 @@ describe('POST /api/lessons/generate', () => {
     expect((await request(app).post('/api/lessons/generate').send(gen)).body.source).toBe('fallback')
   })
 
-  it('refuses simulators that are not available yet', async () => {
+  it('refuses simulators that do not exist', async () => {
+    // Every simulator in the contract is now implemented, so use an id outside it.
     const { app } = await makeApp({ llm: new FakeLlm() })
-    // github-sim is now available; git-sim still isn't.
-    const res = await request(app).post('/api/lessons/generate').send({ ...gen, tool: 'git-sim' })
-    expect(res.status).toBe(422)
-    expect(res.body.error.code).toBe('INCOMPATIBLE_LESSON')
+    const res = await request(app).post('/api/lessons/generate').send({ ...gen, tool: 'photoshop-sim' })
+    expect(res.status).toBeGreaterThanOrEqual(400)
+    expect(res.status).toBeLessThan(500)
   })
 })
 

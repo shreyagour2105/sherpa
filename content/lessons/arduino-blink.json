@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "id": "arduino-blink",
+  "tool": "arduino-sim",
+  "title": "Blink an LED",
+  "description": "Every sketch has two parts: setup() runs once, loop() runs forever. Use them to make the board’s built-in LED blink, then verify and upload.",
+  "difficulty": "beginner",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for this practice simulator. No third-party text or assets were copied."
+    },
+    {
+      "title": "Arduino Documentation",
+      "url": "https://docs.arduino.cc/",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "Arduino",
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "steps": [
+    {
+      "id": "pinmode",
+      "title": "Set pin 13 as an output",
+      "target": "ard.snippet.pinmode",
+      "narration": "Pins can read or write, so first say which. Pin 13 drives the board’s built-in LED. Add pinMode(13, OUTPUT); to setup() — click the snippet or type it.",
+      "ghostAction": {
+        "type": "click",
+        "target": "ard.snippet.pinmode"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "code.pinModeOutput",
+        "value": true
+      },
+      "hint": "Click the pinMode(13, OUTPUT); button above the editor, or type it inside setup()’s braces.",
+      "commonMistake": "Putting pinMode in loop(). It only needs to run once, so it belongs in setup().",
+      "allowedTargets": [
+        "ard.editor"
+      ],
+      "emotion": "encouraging"
+    },
+    {
+      "id": "on",
+      "title": "Turn the LED on and wait",
+      "target": "ard.snippet.on",
+      "narration": "In loop(), digitalWrite(13, HIGH) switches the LED on, and delay(500) waits half a second. Add both with the next snippet.",
+      "ghostAction": {
+        "type": "click",
+        "target": "ard.snippet.on"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "code.ledOn",
+            "value": true
+          },
+          {
+            "op": "inRange",
+            "field": "code.delayCount",
+            "min": 1,
+            "max": 1000000000.0
+          }
+        ]
+      },
+      "hint": "Click digitalWrite(13, HIGH); delay(500); above the editor.",
+      "commonMistake": "Forgetting the delay. Without it the LED changes thousands of times a second and looks always on.",
+      "allowedTargets": [
+        "ard.editor"
+      ]
+    },
+    {
+      "id": "off",
+      "title": "Turn it off and wait",
+      "target": "ard.snippet.off",
+      "narration": "Now the other half: LOW turns the LED off, and another delay keeps it off long enough to see. loop() then starts again from the top.",
+      "ghostAction": {
+        "type": "click",
+        "target": "ard.snippet.off"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "code.ledOff",
+            "value": true
+          },
+          {
+            "op": "inRange",
+            "field": "code.delayCount",
+            "min": 2,
+            "max": 1000000000.0
+          }
+        ]
+      },
+      "hint": "Click digitalWrite(13, LOW); delay(500); above the editor.",
+      "commonMistake": "Only one delay. The LED would turn off and straight back on.",
+      "allowedTargets": [
+        "ard.editor"
+      ],
+      "emotion": "curious"
+    },
+    {
+      "id": "verify",
+      "title": "Verify the sketch",
+      "target": "ard.verify",
+      "narration": "Click ✓ Verify to compile the sketch and check it for mistakes before it goes near the board.",
+      "ghostAction": {
+        "type": "click",
+        "target": "ard.verify"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "verify.status",
+        "value": "ok"
+      },
+      "hint": "Verify is the tick button at the top right.",
+      "commonMistake": "Uploading without verifying. Verify catches typos without touching the board.",
+      "allowedTargets": [
+        "ard.editor"
+      ],
+      "mistakes": [
+        {
+          "when": {
+            "op": "equals",
+            "field": "verify.status",
+            "value": "error"
+          },
+          "feedback": "Verify found a problem — read the red line in Output. Restart this step to undo your edits if you need to."
+        }
+      ]
+    },
+    {
+      "id": "upload",
+      "title": "Upload to the board",
+      "target": "ard.upload",
+      "narration": "Click → Upload. The sketch is copied onto the board and starts running straight away. Watch the LED marked L.",
+      "ghostAction": {
+        "type": "click",
+        "target": "ard.upload"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "board.blinking",
+        "value": true
+      },
+      "hint": "Upload is the green arrow button at the top right.",
+      "commonMistake": "Expecting the editor to run code. Nothing happens on the board until you upload.",
+      "allowedTargets": [
+        "ard.editor",
+        "ard.verify"
+      ],
+      "emotion": "celebrating"
+    }
+  ]
+}

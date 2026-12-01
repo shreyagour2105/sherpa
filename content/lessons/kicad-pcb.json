@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "id": "kicad-pcb",
+  "tool": "kicad-sim",
+  "title": "Lay out and route the board",
+  "description": "Bring the parts onto the board, replace each dashed ratsnest line with a copper trace, and run the design rules check before manufacturing.",
+  "difficulty": "intermediate",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for this practice simulator. No third-party text or assets were copied."
+    },
+    {
+      "title": "KiCad Documentation",
+      "url": "https://docs.kicad.org/",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "The KiCad project",
+      "licence": "CC BY 3.0"
+    }
+  ],
+  "steps": [
+    {
+      "id": "switch",
+      "title": "Open the PCB editor",
+      "target": "kc.view.pcb",
+      "narration": "Schematic and footprints are done. Click the PCB Editor tab.",
+      "ghostAction": {
+        "type": "click",
+        "target": "kc.view.pcb"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "view",
+        "value": "pcb"
+      },
+      "hint": "The PCB Editor tab is at the top left.",
+      "commonMistake": "Editing the board before the schematic is right. Changes flow from schematic to board.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "update",
+      "title": "Update the PCB from the schematic",
+      "target": "kc.pcb.update",
+      "narration": "Click Update PCB from schematic. The footprints appear on the board, joined by thin dashed lines: the ratsnest, showing connections still to be made.",
+      "ghostAction": {
+        "type": "click",
+        "target": "kc.pcb.update"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "pcb.updated",
+        "value": true
+      },
+      "hint": "Update PCB from schematic is the first toolbar button.",
+      "commonMistake": "Thinking the dashed lines are wires. They’re only reminders until you route copper.",
+      "emotion": "curious"
+    },
+    {
+      "id": "route",
+      "title": "Route the three connections",
+      "target": "kc.pcb.rats-bt1-r1",
+      "narration": "Click each dashed line to route it as a copper trace. There are three: battery to resistor, resistor to LED, LED back to battery.",
+      "ghostAction": {
+        "type": "click",
+        "target": "kc.pcb.rats-bt1-r1"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "pcb.unrouted",
+        "value": 0
+      },
+      "hint": "Click every dashed blue line on the board until all three are thick copper.",
+      "commonMistake": "Leaving one unrouted. The board would look done but the LED would never light.",
+      "allowedTargets": [
+        "kc.pcb.rats-r1-d1",
+        "kc.pcb.rats-d1-bt1",
+        "kc.pcb.drc"
+      ]
+    },
+    {
+      "id": "drc",
+      "title": "Run the design rules check",
+      "target": "kc.pcb.drc",
+      "narration": "Click DRC. It checks for unrouted connections, traces too close together and anything a factory can’t make.",
+      "ghostAction": {
+        "type": "click",
+        "target": "kc.pcb.drc"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "drc.status",
+        "value": "pass"
+      },
+      "hint": "DRC is the second toolbar button.",
+      "commonMistake": "Sending a board to manufacture without a clean DRC.",
+      "allowedTargets": [
+        "kc.pcb.rats-bt1-r1",
+        "kc.pcb.rats-r1-d1",
+        "kc.pcb.rats-d1-bt1"
+      ],
+      "emotion": "celebrating"
+    }
+  ]
+}

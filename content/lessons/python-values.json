@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "id": "python-values",
+  "tool": "python-sim",
+  "title": "Values, variables and printing",
+  "description": "Store text and numbers in variables, print them, and fix the most common beginner error: adding a number to a string.",
+  "difficulty": "beginner",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for this practice simulator. No third-party text or assets were copied."
+    },
+    {
+      "title": "The Python Tutorial",
+      "url": "https://docs.python.org/3/tutorial/",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "Python Software Foundation"
+    }
+  ],
+  "steps": [
+    {
+      "id": "name",
+      "title": "Store some text",
+      "target": "py.repl.input",
+      "narration": "Type name = \"Ada\" and press Enter. Text goes in quotes; Python calls it a string. The variable appears in the panel on the right.",
+      "ghostAction": {
+        "type": "type",
+        "target": "py.repl.input",
+        "value": "name = \"Ada\""
+      },
+      "completion": {
+        "op": "notEquals",
+        "field": "var.name",
+        "value": null
+      },
+      "hint": "Click the prompt, type name = \"Ada\" with the quotes, then press Enter.",
+      "commonMistake": "Leaving out the quotes. Without them Python looks for a variable called Ada.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "print",
+      "title": "Print a greeting",
+      "target": "py.repl.input",
+      "narration": "print shows values on screen. Type print(\"Hello,\", name) — the comma prints both, with a space between them.",
+      "ghostAction": {
+        "type": "type",
+        "target": "py.repl.input",
+        "value": "print(\"Hello,\", name)"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "notEquals",
+            "field": "lastOutput",
+            "value": null
+          },
+          {
+            "op": "equals",
+            "field": "lastError",
+            "value": "none"
+          }
+        ]
+      },
+      "hint": "Type print(\"Hello,\", name) and press Enter.",
+      "commonMistake": "Writing print \"Hello\". In Python 3, print needs brackets."
+    },
+    {
+      "id": "age",
+      "title": "Store a number",
+      "target": "py.repl.input",
+      "narration": "Numbers don’t need quotes. Type age = 36.",
+      "ghostAction": {
+        "type": "type",
+        "target": "py.repl.input",
+        "value": "age = 36"
+      },
+      "completion": {
+        "op": "notEquals",
+        "field": "var.age",
+        "value": null
+      },
+      "hint": "Type age = 36 and press Enter.",
+      "commonMistake": "Typing age = \"36\". In quotes it’s text, and you can’t do maths with it."
+    },
+    {
+      "id": "maths",
+      "title": "Do some maths",
+      "target": "py.repl.input",
+      "narration": "Type age + 1 on its own. The prompt shows the result straight away — handy for checking things.",
+      "ghostAction": {
+        "type": "type",
+        "target": "py.repl.input",
+        "value": "age + 1"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "notEquals",
+            "field": "lastResult",
+            "value": null
+          },
+          {
+            "op": "equals",
+            "field": "lastError",
+            "value": "none"
+          }
+        ]
+      },
+      "hint": "Type age + 1 and press Enter.",
+      "commonMistake": "Expecting age to change. It’s still 36; age + 1 only calculates a new value.",
+      "emotion": "curious"
+    },
+    {
+      "id": "combine",
+      "title": "Combine text and a number",
+      "target": "py.repl.input",
+      "narration": "Try print(name + \" is \" + age). Python stops with a TypeError: it won’t glue a number to text. Fix it with str(age), then run the line again.",
+      "ghostAction": {
+        "type": "type",
+        "target": "py.repl.input",
+        "value": "print(name + \" is \" + str(age))"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "notEquals",
+            "field": "lastOutput",
+            "value": null
+          },
+          {
+            "op": "equals",
+            "field": "lastError",
+            "value": "none"
+          }
+        ]
+      },
+      "hint": "Type print(name + \" is \" + str(age)) — str() turns 36 into \"36\".",
+      "commonMistake": "Ignoring the error message. Its last line names the problem: can only concatenate str (not \"int\") to str.",
+      "mistakes": [
+        {
+          "when": {
+            "op": "equals",
+            "field": "lastError",
+            "value": "TypeError"
+          },
+          "feedback": "That’s the TypeError we expected: + can’t join text and a number. Wrap the number: str(age). Press ↑ to edit the line."
+        }
+      ],
+      "emotion": "encouraging"
+    }
+  ]
+}

@@ -3,60 +3,358 @@
   "entries": [
     {
       "id": "cad-why-dimension",
-      "simulators": ["onshape-sim"],
-      "keywordGroups": [["dimension", "measure", "size", "60", "40"], ["why", "need", "before", "purpose", "point"]],
+      "simulators": [
+        "onshape-sim"
+      ],
+      "keywordGroups": [
+        [
+          "dimension",
+          "measure",
+          "size",
+          "60",
+          "40"
+        ],
+        [
+          "why",
+          "need",
+          "before",
+          "purpose",
+          "point"
+        ]
+      ],
       "answer": "Dimensions turn a rough drawing into an exact one. The solid copies the sketch's size, so you set 60 by 40 millimetres while it's still a flat sketch and easy to change.",
       "suggestedTarget": "cad.props.width"
     },
     {
       "id": "cad-sketch-vs-solid",
-      "simulators": ["onshape-sim"],
-      "keywordGroups": [["sketch"], ["solid", "3d", "body", "difference", "block"]],
+      "simulators": [
+        "onshape-sim"
+      ],
+      "keywordGroups": [
+        [
+          "sketch"
+        ],
+        [
+          "solid",
+          "3d",
+          "body",
+          "difference",
+          "block"
+        ]
+      ],
       "answer": "A sketch is a flat 2D drawing on a plane, with no thickness. A solid is a 3D object with volume that could actually be made. Extrude is what turns a sketch into a solid."
     },
     {
       "id": "cad-extrude-not-working",
-      "simulators": ["onshape-sim"],
-      "keywordGroups": [["extrude", "extrusion"], ["not", "won't", "cant", "can't", "doesn't", "fail", "grey", "disabled", "working", "nothing"]],
+      "simulators": [
+        "onshape-sim"
+      ],
+      "keywordGroups": [
+        [
+          "extrude",
+          "extrusion"
+        ],
+        [
+          "not",
+          "won't",
+          "cant",
+          "can't",
+          "doesn't",
+          "fail",
+          "grey",
+          "disabled",
+          "working",
+          "nothing"
+        ]
+      ],
       "answer": "Extrude needs a finished sketch profile and a depth above zero. Click Finish sketch first, then choose Extrude, select the profile and enter a depth such as 20 millimetres.",
       "suggestedTarget": "cad.toolbar.finish-sketch"
     },
     {
       "id": "cad-what-is-extrude",
-      "simulators": ["onshape-sim"],
-      "keywordGroups": [["what", "mean", "meaning"], ["extrude", "extrusion"]],
+      "simulators": [
+        "onshape-sim"
+      ],
+      "keywordGroups": [
+        [
+          "what",
+          "mean",
+          "meaning"
+        ],
+        [
+          "extrude",
+          "extrusion"
+        ]
+      ],
       "answer": "Extruding pushes a closed 2D sketch straight out to give it thickness. A 60 by 40 millimetre rectangle extruded 20 millimetres becomes a 60 by 40 by 20 block."
     },
     {
       "id": "cad-which-plane",
-      "simulators": ["onshape-sim"],
-      "keywordGroups": [["plane", "top", "front", "right"], ["which", "why", "difference", "choose"]],
+      "simulators": [
+        "onshape-sim"
+      ],
+      "keywordGroups": [
+        [
+          "plane",
+          "top",
+          "front",
+          "right"
+        ],
+        [
+          "which",
+          "why",
+          "difference",
+          "choose"
+        ]
+      ],
       "answer": "Top is the horizontal plane, so a sketch there lies flat like a plate on a table. Front and Right are vertical, so the same sketch would stand upright.",
       "suggestedTarget": "cad.tree.plane.top"
     },
     {
       "id": "cad-fillet",
-      "simulators": ["onshape-sim"],
-      "keywordGroups": [["fillet", "round edge", "rounded"]],
+      "simulators": [
+        "onshape-sim"
+      ],
+      "keywordGroups": [
+        [
+          "fillet",
+          "round edge",
+          "rounded"
+        ]
+      ],
       "answer": "A fillet rounds off a sharp edge with a curve of a chosen radius, making parts safer to handle and stronger at corners. This practice simulator doesn't include the Fillet tool yet."
     },
     {
       "id": "git-why-branch",
-      "simulators": ["github-sim", "git-sim"],
-      "keywordGroups": [["branch"], ["why", "need", "purpose", "use"]],
+      "simulators": [
+        "github-sim",
+        "git-sim"
+      ],
+      "keywordGroups": [
+        [
+          "branch"
+        ],
+        [
+          "why",
+          "need",
+          "purpose",
+          "use"
+        ]
+      ],
       "answer": "A branch is a separate line of work. You change things there without touching the main version, and merge them in only when they're ready and reviewed."
     },
     {
       "id": "git-vs-github",
-      "simulators": ["github-sim", "git-sim", "onshape-sim"],
-      "keywordGroups": [["git"], ["github"], ["difference", "vs", "versus", "same", "different"]],
+      "simulators": [
+        "github-sim",
+        "git-sim",
+        "onshape-sim"
+      ],
+      "keywordGroups": [
+        [
+          "git"
+        ],
+        [
+          "github"
+        ],
+        [
+          "difference",
+          "vs",
+          "versus",
+          "same",
+          "different"
+        ]
+      ],
       "answer": "Git is a version-control tool that tracks changes to files on your computer. GitHub is a website that hosts Git repositories online and adds collaboration features like pull requests."
     },
     {
       "id": "gh-cant-merge",
-      "simulators": ["github-sim"],
-      "keywordGroups": [["merge"], ["can't", "cant", "cannot", "not", "why", "disabled", "blocked"]],
+      "simulators": [
+        "github-sim"
+      ],
+      "keywordGroups": [
+        [
+          "merge"
+        ],
+        [
+          "can't",
+          "cant",
+          "cannot",
+          "not",
+          "why",
+          "disabled",
+          "blocked"
+        ]
+      ],
       "answer": "A pull request can only be merged once it contains a committed change. Commit your edit on the branch, open the pull request, then the merge button becomes available."
+    },
+    {
+      "id": "git-why-stage",
+      "simulators": [
+        "git-sim"
+      ],
+      "keywordGroups": [
+        [
+          "stage",
+          "staging",
+          "git add"
+        ],
+        [
+          "why",
+          "what",
+          "before"
+        ]
+      ],
+      "answer": "Staging lets you choose exactly what goes into the next commit. You might change three files but only want two in this snapshot — git add picks them, git commit saves them with one message. git status shows what's staged."
+    },
+    {
+      "id": "linux-what-command",
+      "simulators": [
+        "linux-sim"
+      ],
+      "keywordGroups": [
+        [
+          "command",
+          "does",
+          "mean"
+        ],
+        [
+          "what",
+          "how",
+          "explain"
+        ]
+      ],
+      "answer": "Type man followed by the command name (for example man grep) to read what it does and which options it takes. In this practice shell, help lists every command available."
+    },
+    {
+      "id": "octave-dot",
+      "simulators": [
+        "octave-sim"
+      ],
+      "keywordGroups": [
+        [
+          "dot",
+          ".*",
+          ".^",
+          "element"
+        ],
+        [
+          "when",
+          "why",
+          "what",
+          "need"
+        ]
+      ],
+      "answer": "Without a dot, * and ^ are matrix operations: they follow the rules of linear algebra, so the sizes must fit. With a dot (.* ./ .^) the operation is done element by element on matching positions. For lists of numbers you usually want the dot."
+    },
+    {
+      "id": "python-error",
+      "simulators": [
+        "python-sim"
+      ],
+      "keywordGroups": [
+        [
+          "error",
+          "traceback",
+          "typeerror",
+          "nameerror",
+          "syntaxerror"
+        ]
+      ],
+      "answer": "Read a Python error from the bottom up. The last line names the error type and what went wrong — for example TypeError: can only concatenate str (not \"int\") to str means you tried to join text and a number; wrap the number in str()."
+    },
+    {
+      "id": "c-compiler-error",
+      "simulators": [
+        "c-sim"
+      ],
+      "keywordGroups": [
+        [
+          "error",
+          "compiler",
+          "gcc"
+        ],
+        [
+          "read",
+          "mean",
+          "what",
+          "how"
+        ]
+      ],
+      "answer": "gcc errors look like file:line:column: error: message. Go to that line first. A missing semicolon is often reported at the start of the next statement, so also check the end of the line above."
+    },
+    {
+      "id": "arduino-setup-loop",
+      "simulators": [
+        "arduino-sim"
+      ],
+      "keywordGroups": [
+        [
+          "setup",
+          "loop"
+        ]
+      ],
+      "answer": "setup() runs once when the board powers up or resets — use it to configure pins and start Serial. loop() then runs over and over for as long as the board has power, so it holds the behaviour you want repeated."
+    },
+    {
+      "id": "kicad-footprint",
+      "simulators": [
+        "kicad-sim"
+      ],
+      "keywordGroups": [
+        [
+          "footprint"
+        ]
+      ],
+      "answer": "A symbol says what a part does in the circuit; a footprint is the exact copper pads and holes it gets soldered to on the board. The same resistor symbol can use many footprints depending on the package you buy."
+    },
+    {
+      "id": "web-html-css-js",
+      "simulators": [
+        "web-sim"
+      ],
+      "keywordGroups": [
+        [
+          "html",
+          "css",
+          "javascript",
+          "js"
+        ],
+        [
+          "together",
+          "difference",
+          "fit",
+          "what"
+        ]
+      ],
+      "answer": "HTML says what things are (a heading, a list, a button). CSS says how they look (colour, spacing, layout). JavaScript says what happens when people interact (a click updates a number). Keeping them in separate files keeps each one simple."
+    },
+    {
+      "id": "security-real",
+      "simulators": [
+        "security-sim"
+      ],
+      "keywordGroups": [
+        [
+          "real",
+          "actually",
+          "happen",
+          "attack"
+        ]
+      ],
+      "answer": "These flaws appear in real applications and lists like the OWASP Top 10 track them. This lab is a made-up app that only runs inside the page. Only test systems you own or have written permission to test."
+    },
+    {
+      "id": "blender-modifier",
+      "simulators": [
+        "blender-sim"
+      ],
+      "keywordGroups": [
+        [
+          "modifier"
+        ]
+      ],
+      "answer": "A modifier changes how an object looks without changing its original mesh. You can adjust it, reorder it or remove it at any time — Bevel rounds edges, Subdivision smooths the shape, Mirror copies one half to the other."
     }
   ]
 }

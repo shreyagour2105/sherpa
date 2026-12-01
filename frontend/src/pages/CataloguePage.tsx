@@ -38,8 +38,8 @@ export function CataloguePage() {
       <main className="mx-auto max-w-6xl px-6 pb-20 pt-6">
         <h1 className="font-serif text-4xl tracking-tight sm:text-5xl">Explore courses</h1>
         <p className="mt-3 max-w-2xl text-[#252923]/75">
-          3D CAD is fully interactive today. The other courses show their syllabus and open resources while their simulators are
-          built.
+          Every course runs in its own practice simulator, with Ecto pointing the way. Pick a tool and start with lesson 1 — no
+          account needed.
         </p>
 
         <div className="mt-8 space-y-3">
@@ -52,7 +52,7 @@ export function CataloguePage() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search courses, e.g. “pointers” or “branch”"
+              placeholder="Search courses, e.g. “gcc” or “branch”"
               className="w-full max-w-md rounded-md border border-[#252923]/20 bg-white px-3 py-2 text-sm outline-none focus-visible:border-[#56764B] focus-visible:ring-2 focus-visible:ring-[#56764B]/30"
             />
           </div>
@@ -66,16 +66,19 @@ export function CataloguePage() {
               </button>
             ))}
           </div>
+          {/* Only worth showing while some courses are still being built. */}
+          {STATUSES.filter((s) => COURSES.some((c) => c.status === s)).length > 1 && (
           <div role="group" aria-label="Filter by availability" className="flex flex-wrap gap-2">
             <button type="button" aria-pressed={status === 'all'} onClick={() => setStatus('all')} className={chip(status === 'all')}>
               Any status
             </button>
-            {STATUSES.map((s) => (
+            {STATUSES.filter((s) => COURSES.some((c) => c.status === s)).map((s) => (
               <button key={s} type="button" aria-pressed={status === s} onClick={() => setStatus(s)} className={chip(status === s)}>
                 {STATUS_LABEL[s]} <span className="opacity-70">{COURSES.filter((c) => c.status === s).length}</span>
               </button>
             ))}
           </div>
+          )}
         </div>
 
         <p className="mt-6 text-sm text-[#252923]/70" aria-live="polite">

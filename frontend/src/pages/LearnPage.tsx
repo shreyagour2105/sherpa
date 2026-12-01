@@ -3,6 +3,8 @@ import { SiteFooter, SiteHeader } from '../components/SiteHeader'
 import { findLesson } from '../features/lessons/lessonRegistry'
 import { CadLessonPlayer } from '../features/workspace/CadLessonPlayer'
 import { GithubLessonPlayer } from '../features/workspace/GithubLessonPlayer'
+import { PracticeLessonPlayer } from '../features/workspace/PracticeLessonPlayer'
+import { PRACTICE_SIMS } from '../simulators/practice/registry'
 
 function NotPlayable({ title, body }: { title: string; body: string }) {
   return (
@@ -39,6 +41,10 @@ export function LearnPage() {
   }
   if (found.lesson.tool === 'github-sim') {
     return <GithubLessonPlayer key={found.lesson.id} lesson={found.lesson} />
+  }
+  const practice = PRACTICE_SIMS[found.lesson.tool as keyof typeof PRACTICE_SIMS]
+  if (practice) {
+    return <PracticeLessonPlayer key={found.lesson.id} lesson={found.lesson} sim={practice} />
   }
   if (found.lesson.tool !== 'onshape-sim') {
     return <NotPlayable title={found.lesson.title} body="This lesson needs a simulator that isn’t ready yet, so it can’t be played." />

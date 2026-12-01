@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { REVIEWED_LESSON_IDS } from '../lessons/lessonRegistry'
+import { REVIEWED_LESSON_IDS, findLesson } from '../lessons/lessonRegistry'
 import { COURSES } from './courses'
 
 describe('course registry', () => {
@@ -21,26 +21,24 @@ describe('course registry', () => {
     expect(new Set(COURSES.map((c) => c.id)).size).toBe(12)
   })
 
-  it('marks CAD and GitHub interactive, backed by reviewed lessons', () => {
-    const available = COURSES.filter((c) => c.status === 'available')
-    expect(available.map((c) => c.id)).toEqual(['cad-fundamentals', 'github-collaboration'])
-    for (const id of available[1].lessonIds) expect(REVIEWED_LESSON_IDS).toContain(id)
-    expect(available[0].lessonIds).toEqual([
-      'cad-orientation',
-      'cad-sketch-extrude',
-      'cad-front-plane-plate',
-      'cad-edit-sketch',
-      'cad-build-to-spec',
-    ])
-    for (const id of available[0].lessonIds) expect(REVIEWED_LESSON_IDS).toContain(id)
+  it('makes every course interactive, backed by reviewed lessons on its own simulator', () => {
+    for (const c of COURSES) {
+      expect(c.status, c.id).toBe('available')
+      expect(c.lessonIds.length, c.id).toBeGreaterThanOrEqual(3)
+      for (const id of c.lessonIds) {
+        expect(REVIEWED_LESSON_IDS).toContain(id)
+        const found = findLesson(id)
+        expect(found.kind === 'reviewed' && found.lesson.tool, id).toBe(c.simulator)
+      }
+    }
+    expect(COURSES[0].lessonIds).toEqual(['cad-orientation', 'cad-sketch-extrude', 'cad-front-plane-plate', 'cad-edit-sketch', 'cad-build-to-spec'])
   })
 
-  it('keeps everything else upcoming, with no playable lessons', () => {
-    for (const c of COURSES.filter((c) => c.status !== 'available')) {
-      expect(c.lessonIds).toEqual([])
-      expect(c.modules.length).toBeGreaterThan(0)
+  it('gives every course a short title and one module per lesson or more', () => {
+    for (const c of COURSES) {
+      expect(c.shortTitle.length).toBeGreaterThan(0)
+      expect(c.modules.length).toBeGreaterThanOrEqual(Math.min(3, c.lessonIds.length))
     }
-    expect(COURSES.filter((c) => c.status === 'upcoming')).toHaveLength(10)
   })
 
   it('gives every course the syllabus fields and https-only resources', () => {

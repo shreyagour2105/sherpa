@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "id": "c-compile-run",
+  "tool": "c-sim",
+  "title": "Compile and run your first C program",
+  "description": "C source code has to be compiled into a program before it can run. Build hello.c with gcc, run it, change it, and see why you must rebuild after every edit.",
+  "difficulty": "beginner",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for this practice simulator. No third-party text or assets were copied."
+    },
+    {
+      "title": "C reference (cppreference.com)",
+      "url": "https://en.cppreference.com/w/c",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "cppreference.com contributors",
+      "licence": "CC BY-SA 3.0"
+    },
+    {
+      "title": "GCC online documentation",
+      "url": "https://gcc.gnu.org/onlinedocs/",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "Free Software Foundation"
+    }
+  ],
+  "steps": [
+    {
+      "id": "ls",
+      "title": "Look at the folder",
+      "target": "c.term.input",
+      "narration": "Type ls in the terminal. There’s only hello.c: source code a person can read, but not yet a program the computer can run.",
+      "ghostAction": {
+        "type": "type",
+        "target": "c.term.input",
+        "value": "ls"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "lastCommand",
+        "value": "ls"
+      },
+      "hint": "Click the terminal at the bottom, type ls, then press Enter.",
+      "commonMistake": "Expecting hello.c to run on its own. C needs compiling first.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "compile",
+      "title": "Compile it",
+      "target": "c.term.input",
+      "narration": "Type gcc hello.c -o hello. gcc is the compiler; -o hello names the program it makes. No news is good news: gcc prints nothing when it works.",
+      "ghostAction": {
+        "type": "type",
+        "target": "c.term.input",
+        "value": "gcc hello.c -o hello"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "build.status",
+        "value": "ok"
+      },
+      "hint": "Type gcc hello.c -o hello and press Enter.",
+      "commonMistake": "Leaving out -o hello. gcc then calls the program a.out.",
+      "emotion": "curious",
+      "cliExplanation": "Add -Wall to ask gcc for extra warnings — a good habit."
+    },
+    {
+      "id": "run",
+      "title": "Run the program",
+      "target": "c.term.input",
+      "narration": "Type ./hello. The ./ means “the program in this folder” — the shell won’t look here otherwise.",
+      "ghostAction": {
+        "type": "type",
+        "target": "c.term.input",
+        "value": "./hello"
+      },
+      "completion": {
+        "op": "inRange",
+        "field": "run.count",
+        "min": 1,
+        "max": 1000000000.0
+      },
+      "hint": "Type ./hello with the dot and slash.",
+      "commonMistake": "Typing hello on its own. Without ./ the shell searches the system and doesn’t find it."
+    },
+    {
+      "id": "edit",
+      "title": "Change the message",
+      "target": "c.editor",
+      "narration": "In the editor, change the text inside printf’s quotes to your own message. Keep the \\n at the end: it starts a new line.",
+      "ghostAction": {
+        "type": "type",
+        "target": "c.editor",
+        "value": "Hello, C!"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "source.edited",
+            "value": true
+          },
+          {
+            "op": "notEquals",
+            "field": "source.message",
+            "value": null
+          },
+          {
+            "op": "notEquals",
+            "field": "source.message",
+            "value": "Hello, Sherpa!"
+          }
+        ]
+      },
+      "hint": "Click inside the quotes on line 4 and replace Hello, Sherpa! with any text.",
+      "commonMistake": "Deleting a quote mark. The text must stay between two double quotes.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "rebuild",
+      "title": "Rebuild and run",
+      "target": "c.term.input",
+      "narration": "Run ./hello now and you’ll still see the old message — the program on disk is the old build. Compile again with gcc, then run ./hello.",
+      "ghostAction": {
+        "type": "type",
+        "target": "c.term.input",
+        "value": "gcc hello.c -o hello"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "run.upToDate",
+            "value": true
+          },
+          {
+            "op": "equals",
+            "field": "source.edited",
+            "value": true
+          }
+        ]
+      },
+      "hint": "Type gcc hello.c -o hello, then ./hello.",
+      "commonMistake": "Forgetting to rebuild. Every change to the source needs a new compile.",
+      "mistakes": [
+        {
+          "when": {
+            "op": "all",
+            "conditions": [
+              {
+                "op": "equals",
+                "field": "build.upToDate",
+                "value": false
+              },
+              {
+                "op": "equals",
+                "field": "run.upToDate",
+                "value": false
+              },
+              {
+                "op": "inRange",
+                "field": "run.count",
+                "min": 2,
+                "max": 1000000000.0
+              }
+            ]
+          },
+          "feedback": "That printed the old result: ./program runs the last build, not your edited file. Run gcc again first, then run the program."
+        }
+      ],
+      "emotion": "celebrating"
+    }
+  ]
+}

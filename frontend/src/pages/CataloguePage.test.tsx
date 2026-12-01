@@ -9,17 +9,19 @@ afterEach(cleanup)
 const list = () => screen.getByRole('list', { name: 'Course list' })
 
 describe('CataloguePage', () => {
-  it('shows 12 courses and start links only for interactive courses (CAD and GitHub)', () => {
+  it('shows 12 courses, each with a start link to its first lesson', () => {
     render(<CataloguePage />, { wrapper: MemoryRouter })
     expect(within(list()).getAllByRole('listitem')).toHaveLength(12)
     const start = within(list()).getAllByRole('link', { name: 'Start learning' })
-    expect(start.map((a) => a.getAttribute('href'))).toEqual(['/learn/cad-orientation', '/learn/github-repo-tour'])
+    expect(start).toHaveLength(12)
+    expect(start[0]).toHaveAttribute('href', '/learn/cad-orientation')
+    expect(start.map((a) => a.getAttribute('href'))).toContain('/learn/kicad-schematic')
     expect(within(list()).getByRole('link', { name: 'Blender' })).toHaveAttribute('href', '/courses/blender')
   })
 
   it('searches course text and shows an empty state', async () => {
     render(<CataloguePage />, { wrapper: MemoryRouter })
-    await userEvent.type(screen.getByRole('searchbox', { name: 'Search courses' }), 'pointers')
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search courses' }), 'gcc')
     expect(within(list()).getAllByRole('listitem')).toHaveLength(1)
     expect(within(list()).getByText('C Programming')).toBeInTheDocument()
     await userEvent.type(screen.getByRole('searchbox'), 'zzz')
@@ -33,8 +35,8 @@ describe('CataloguePage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Electronics' }))
     expect(within(list()).getAllByRole('listitem')).toHaveLength(2)
     await userEvent.click(screen.getByRole('button', { name: 'All categories' }))
-    await userEvent.click(screen.getByRole('button', { name: /^Interactive/ }))
-    expect(within(list()).getAllByRole('listitem')).toHaveLength(2)
-    expect(screen.getByRole('button', { name: /^Interactive/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(within(list()).getAllByRole('listitem')).toHaveLength(12)
+    // Every course is interactive, so an availability filter would have nothing to do.
+    expect(screen.queryByRole('group', { name: 'Filter by availability' })).toBeNull()
   })
 })

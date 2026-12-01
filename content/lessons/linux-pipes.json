@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "id": "linux-pipes",
+  "tool": "linux-sim",
+  "title": "Search logs with grep, pipes and redirection",
+  "description": "Find the errors in a server log, count them by piping one command into another, and save the result to a file.",
+  "difficulty": "beginner",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for this practice simulator. No third-party text or assets were copied."
+    },
+    {
+      "title": "GNU Coreutils manual",
+      "url": "https://www.gnu.org/software/coreutils/manual/coreutils.html",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "Free Software Foundation"
+    },
+    {
+      "title": "The Linux Command Line",
+      "url": "https://linuxcommand.org/tlcl.php",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "William Shotts",
+      "licence": "CC BY-NC-ND 4.0"
+    }
+  ],
+  "steps": [
+    {
+      "id": "man",
+      "title": "Read the manual",
+      "target": "linux.term.input",
+      "narration": "Every command has a manual page. Type man grep to read what grep does and which options it takes.",
+      "ghostAction": {
+        "type": "type",
+        "target": "linux.term.input",
+        "value": "man grep"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "man.lastPage",
+        "value": "grep"
+      },
+      "hint": "Type man grep and press Enter.",
+      "commonMistake": "Searching the web first. man is offline, exact and matches the version you have.",
+      "emotion": "curious"
+    },
+    {
+      "id": "grep",
+      "title": "Find the error lines",
+      "target": "linux.term.input",
+      "narration": "grep prints the lines that contain a word. Type grep ERROR logs/app.log to pull just the errors out of the server log.",
+      "ghostAction": {
+        "type": "type",
+        "target": "linux.term.input",
+        "value": "grep ERROR logs/app.log"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "cmd.first",
+            "value": "grep"
+          },
+          {
+            "op": "equals",
+            "field": "output.lines",
+            "value": 4
+          }
+        ]
+      },
+      "hint": "Type grep ERROR logs/app.log — ERROR in capitals, like in the log.",
+      "commonMistake": "Searching for “error” in lowercase. grep is case-sensitive unless you add -i.",
+      "mistakes": [
+        {
+          "when": {
+            "op": "all",
+            "conditions": [
+              {
+                "op": "equals",
+                "field": "cmd.first",
+                "value": "grep"
+              },
+              {
+                "op": "equals",
+                "field": "output.lines",
+                "value": 0
+              },
+              {
+                "op": "equals",
+                "field": "lastCommandOk",
+                "value": true
+              }
+            ]
+          },
+          "feedback": "No lines matched. The log writes ERROR in capitals — grep is case-sensitive. Try grep ERROR logs/app.log, or add -i."
+        }
+      ]
+    },
+    {
+      "id": "pipe",
+      "title": "Count them with a pipe",
+      "target": "linux.term.input",
+      "narration": "A pipe | sends one command’s output into the next. Type grep ERROR logs/app.log | wc -l and wc counts the lines grep found.",
+      "ghostAction": {
+        "type": "type",
+        "target": "linux.term.input",
+        "value": "grep ERROR logs/app.log | wc -l"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "pipe.used",
+            "value": true
+          },
+          {
+            "op": "equals",
+            "field": "cmd.first",
+            "value": "grep"
+          },
+          {
+            "op": "equals",
+            "field": "cmd.last",
+            "value": "wc"
+          },
+          {
+            "op": "equals",
+            "field": "lastCommandOk",
+            "value": true
+          }
+        ]
+      },
+      "hint": "Add | wc -l to the end of the last command. Press ↑ to bring it back.",
+      "commonMistake": "Putting the file after wc. With a pipe, wc reads grep’s output instead of a file.",
+      "emotion": "encouraging",
+      "cliExplanation": "grep -c ERROR logs/app.log counts matches too; pipes work for any pair of commands."
+    },
+    {
+      "id": "redirect",
+      "title": "Save the errors to a file",
+      "target": "linux.term.input",
+      "narration": "Redirect with > to save output instead of printing it. Type grep ERROR logs/app.log > errors.txt. Nothing prints — it went into the file.",
+      "ghostAction": {
+        "type": "type",
+        "target": "linux.term.input",
+        "value": "grep ERROR logs/app.log > errors.txt"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "errorsFile.lines",
+        "value": 4
+      },
+      "hint": "Type grep ERROR logs/app.log > errors.txt and press Enter.",
+      "commonMistake": "Using > on a file you want to keep. > replaces the whole file; >> adds to the end."
+    },
+    {
+      "id": "cat",
+      "title": "Check the file",
+      "target": "linux.term.input",
+      "narration": "Type cat errors.txt to confirm the four error lines were saved. You can now send that file to a teammate.",
+      "ghostAction": {
+        "type": "type",
+        "target": "linux.term.input",
+        "value": "cat errors.txt"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "cat.lastFile",
+        "value": "~/errors.txt"
+      },
+      "hint": "Type cat errors.txt and press Enter.",
+      "commonMistake": "Assuming the file is right without looking. One cat catches most mistakes.",
+      "emotion": "celebrating"
+    }
+  ]
+}

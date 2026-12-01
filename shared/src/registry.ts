@@ -3,12 +3,15 @@ import { validateLessonCompatibility, type CompatibilityIssue } from './capabili
 import { LessonSchema, type Lesson, type SimulatorId } from './lesson'
 import { GITHUB_CAPABILITIES } from './simulators/github-sim'
 import { CAD_CAPABILITIES } from './simulators/onshape-sim'
+import { PRACTICE_CAPABILITIES } from './simulators/practice'
 
 /** Capability registry. GitHub and Git simulators register here once implemented. */
 export const SIMULATOR_REGISTRY: Partial<Record<SimulatorId, SimulatorCapabilities>> = {
   'onshape-sim': CAD_CAPABILITIES,
   // Added on feat/frontend-ux (Member 2). Needs team sign-off: it changes the shared contract.
   'github-sim': GITHUB_CAPABILITIES,
+  // Added on exp/all-courses (Member 2): one practice simulator per course. Needs team sign-off.
+  ...PRACTICE_CAPABILITIES,
 }
 
 export type LessonCheckResult =

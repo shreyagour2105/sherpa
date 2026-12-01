@@ -1,0 +1,264 @@
+{
+  "schemaVersion": 1,
+  "id": "kicad-schematic",
+  "tool": "kicad-sim",
+  "title": "Draw your first schematic",
+  "description": "A schematic is the circuit diagram a board is built from. Place a battery, a resistor and an LED, wire them in a loop and let the electrical rules check confirm it.",
+  "difficulty": "beginner",
+  "estimatedDuration": 7,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for this practice simulator. No third-party text or assets were copied."
+    },
+    {
+      "title": "KiCad Documentation",
+      "url": "https://docs.kicad.org/",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "The KiCad project",
+      "licence": "CC BY 3.0"
+    }
+  ],
+  "steps": [
+    {
+      "id": "library",
+      "title": "Open the symbol chooser",
+      "target": "kc.sch.add-symbol",
+      "narration": "Parts on a schematic are symbols: drawings that stand for real components. Click Add symbol to open the library.",
+      "ghostAction": {
+        "type": "click",
+        "target": "kc.sch.add-symbol"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "library.open",
+        "value": true
+      },
+      "hint": "Add symbol is the first button in the toolbar.",
+      "commonMistake": "Drawing parts by hand. Symbols carry pins and values the rest of the design needs.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "battery",
+      "title": "Place the battery",
+      "target": "kc.lib.battery",
+      "narration": "Click Battery. BT1 appears on the sheet: a 3 V coin cell that powers the circuit. The longer plate is the + side.",
+      "ghostAction": {
+        "type": "click",
+        "target": "kc.lib.battery"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "sym.battery",
+        "value": true
+      },
+      "hint": "Click Battery in the list that opened.",
+      "commonMistake": "Mixing up + and −. LEDs only work one way round.",
+      "allowedTargets": [
+        "kc.sch.add-symbol"
+      ]
+    },
+    {
+      "id": "parts",
+      "title": "Place the resistor and the LED",
+      "target": "kc.lib.resistor",
+      "narration": "Add the Resistor and the LED too. The 220 Ω resistor limits the current so the LED doesn’t burn out.",
+      "ghostAction": {
+        "type": "click",
+        "target": "kc.lib.resistor"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "sym.resistor",
+            "value": true
+          },
+          {
+            "op": "equals",
+            "field": "sym.led",
+            "value": true
+          }
+        ]
+      },
+      "hint": "Click Resistor, then LED, in the same list.",
+      "commonMistake": "Leaving out the resistor. Without it the LED draws too much current.",
+      "allowedTargets": [
+        "kc.lib.led",
+        "kc.sch.add-symbol"
+      ],
+      "emotion": "curious"
+    },
+    {
+      "id": "wire-tool",
+      "title": "Pick the wire tool",
+      "target": "kc.sch.wire",
+      "narration": "Wires join pins into nets: everything on one net is electrically connected. Click Wire.",
+      "ghostAction": {
+        "type": "click",
+        "target": "kc.sch.wire"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "wireTool.active",
+        "value": true
+      },
+      "hint": "Wire is the second toolbar button.",
+      "commonMistake": "Letting lines cross and assuming they connect. Only wires that end on a pin connect.",
+      "allowedTargets": [
+        "kc.sch.add-symbol"
+      ]
+    },
+    {
+      "id": "w1",
+      "title": "Wire the battery to the resistor",
+      "target": "kc.pin.bt1-pos",
+      "narration": "Click the + pin at the top of BT1, then the left pin of R1. A green wire joins them.",
+      "ghostAction": {
+        "type": "click",
+        "target": "kc.pin.bt1-pos"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "net.bt1ToR1",
+        "value": true
+      },
+      "hint": "Click the small circle at the top of the battery, then the circle at R1’s left end.",
+      "commonMistake": "Starting a wire in empty space. Click exactly on the pin circles.",
+      "allowedTargets": [
+        "kc.pin.bt1-pos",
+        "kc.pin.bt1-neg",
+        "kc.pin.r1-1",
+        "kc.pin.r1-2",
+        "kc.pin.d1-a",
+        "kc.pin.d1-k",
+        "kc.sch.wire"
+      ],
+      "mistakes": [
+        {
+          "when": {
+            "op": "inRange",
+            "field": "wire.wrong",
+            "min": 1,
+            "max": 1000000000.0
+          },
+          "feedback": "That wire doesn’t match the circuit. Click Restart step to remove it, then connect the two pins Ecto points at."
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "title": "Wire the resistor to the LED",
+      "target": "kc.pin.r1-2",
+      "narration": "Now R1’s right pin to the LED’s anode, marked A at the top. Current flows into an LED through its anode.",
+      "ghostAction": {
+        "type": "click",
+        "target": "kc.pin.r1-2"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "net.r1ToD1",
+        "value": true
+      },
+      "hint": "Click R1’s right pin, then D1’s top pin (A).",
+      "commonMistake": "Wiring to the cathode first. The LED would be backwards and stay dark.",
+      "allowedTargets": [
+        "kc.pin.bt1-pos",
+        "kc.pin.bt1-neg",
+        "kc.pin.r1-1",
+        "kc.pin.r1-2",
+        "kc.pin.d1-a",
+        "kc.pin.d1-k",
+        "kc.sch.wire"
+      ],
+      "mistakes": [
+        {
+          "when": {
+            "op": "inRange",
+            "field": "wire.wrong",
+            "min": 1,
+            "max": 1000000000.0
+          },
+          "feedback": "That wire doesn’t match the circuit. Click Restart step to remove it, then connect the two pins Ecto points at."
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "title": "Close the loop",
+      "target": "kc.pin.d1-k",
+      "narration": "Finish the circuit: the LED’s cathode (K, at the bottom) back to the battery’s − pin. Current needs a complete loop to flow.",
+      "ghostAction": {
+        "type": "click",
+        "target": "kc.pin.d1-k"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "net.d1ToBt1",
+        "value": true
+      },
+      "hint": "Click D1’s bottom pin (K), then the bottom pin of BT1.",
+      "commonMistake": "Leaving the loop open. No complete path, no current.",
+      "allowedTargets": [
+        "kc.pin.bt1-pos",
+        "kc.pin.bt1-neg",
+        "kc.pin.r1-1",
+        "kc.pin.r1-2",
+        "kc.pin.d1-a",
+        "kc.pin.d1-k",
+        "kc.sch.wire"
+      ],
+      "mistakes": [
+        {
+          "when": {
+            "op": "inRange",
+            "field": "wire.wrong",
+            "min": 1,
+            "max": 1000000000.0
+          },
+          "feedback": "That wire doesn’t match the circuit. Click Restart step to remove it, then connect the two pins Ecto points at."
+        }
+      ],
+      "emotion": "encouraging"
+    },
+    {
+      "id": "erc",
+      "title": "Run the electrical rules check",
+      "target": "kc.sch.erc",
+      "narration": "Click ERC. It looks for unconnected pins and obvious mistakes like shorts — the schematic equivalent of a spell-check.",
+      "ghostAction": {
+        "type": "click",
+        "target": "kc.sch.erc"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "erc.status",
+        "value": "pass"
+      },
+      "hint": "ERC is in the toolbar, after Wire.",
+      "commonMistake": "Skipping the check. A mistake found here is free; one found on a manufactured board isn’t.",
+      "allowedTargets": [
+        "kc.pin.bt1-pos",
+        "kc.pin.bt1-neg",
+        "kc.pin.r1-1",
+        "kc.pin.r1-2",
+        "kc.pin.d1-a",
+        "kc.pin.d1-k",
+        "kc.sch.wire"
+      ],
+      "mistakes": [
+        {
+          "when": {
+            "op": "equals",
+            "field": "erc.status",
+            "value": "fail"
+          },
+          "feedback": "ERC found a problem — read the report under the sheet. Restart the step to undo stray wires."
+        }
+      ],
+      "emotion": "celebrating"
+    }
+  ]
+}

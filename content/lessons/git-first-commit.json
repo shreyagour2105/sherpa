@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "id": "git-first-commit",
+  "tool": "git-sim",
+  "title": "Your first repository and commit",
+  "description": "Turn a plain folder into a Git repository, check its status, stage a file and save your first commit — the snapshot every project history starts from.",
+  "difficulty": "beginner",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for this practice simulator. No third-party text or assets were copied."
+    },
+    {
+      "title": "Git reference documentation",
+      "url": "https://git-scm.com/docs",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01"
+    },
+    {
+      "title": "Software Carpentry: Version Control with Git",
+      "url": "https://swcarpentry.github.io/git-novice/",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "The Carpentries",
+      "licence": "CC BY 4.0"
+    }
+  ],
+  "steps": [
+    {
+      "id": "init",
+      "title": "Start a repository",
+      "target": "git.term.input",
+      "narration": "This folder has two files but Git isn’t tracking anything yet. Type git init and press Enter. It creates a hidden .git folder where the whole history will live.",
+      "ghostAction": {
+        "type": "type",
+        "target": "git.term.input",
+        "value": "git init"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "repo.initialized",
+        "value": true
+      },
+      "hint": "Click the terminal, type git init, then press Enter.",
+      "commonMistake": "Running git init inside the wrong folder. The prompt shows where you are: ~/project.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "status",
+      "title": "Ask Git what it sees",
+      "target": "git.term.input",
+      "narration": "git status is the command you’ll run most. Type it now. Both files are listed as untracked: they’re in the folder, but Git isn’t following them yet.",
+      "ghostAction": {
+        "type": "type",
+        "target": "git.term.input",
+        "value": "git status"
+      },
+      "completion": {
+        "op": "inRange",
+        "field": "status.runs",
+        "min": 1,
+        "max": 1000000000.0
+      },
+      "hint": "Type git status and press Enter.",
+      "commonMistake": "Guessing what Git will do. Run git status before and after each command until it feels familiar.",
+      "emotion": "curious"
+    },
+    {
+      "id": "add",
+      "title": "Stage notes.md",
+      "target": "git.term.input",
+      "narration": "Committing is a two-step move. First you stage: choose exactly what goes into the next snapshot. Type git add notes.md. The badge beside notes.md turns to A.",
+      "ghostAction": {
+        "type": "type",
+        "target": "git.term.input",
+        "value": "git add notes.md"
+      },
+      "completion": {
+        "op": "inRange",
+        "field": "staged.count",
+        "min": 1,
+        "max": 1000000000.0
+      },
+      "hint": "Type git add notes.md — the file name must match exactly.",
+      "commonMistake": "Expecting git add to save anything. It only picks what goes into the next commit.",
+      "cliExplanation": "git add . stages every change in the folder at once."
+    },
+    {
+      "id": "commit",
+      "title": "Commit with a clear message",
+      "target": "git.term.input",
+      "narration": "Now save the snapshot: git commit -m \"Add project notes\". The message says why the change exists, so write it for a teammate reading the history next year.",
+      "ghostAction": {
+        "type": "type",
+        "target": "git.term.input",
+        "value": "git commit -m \"Add project notes\""
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "inRange",
+            "field": "commit.total",
+            "min": 1,
+            "max": 1000000000.0
+          },
+          {
+            "op": "equals",
+            "field": "lastCommit.hasMessage",
+            "value": true
+          }
+        ]
+      },
+      "hint": "Type git commit -m \"Add project notes\" with the quotes.",
+      "commonMistake": "Messages like “fix” or “stuff”. Say what changed and why in a short sentence.",
+      "mistakes": [
+        {
+          "when": {
+            "op": "all",
+            "conditions": [
+              {
+                "op": "inRange",
+                "field": "commit.total",
+                "min": 1,
+                "max": 1000000000.0
+              },
+              {
+                "op": "equals",
+                "field": "lastCommit.hasMessage",
+                "value": false
+              }
+            ]
+          },
+          "feedback": "Committed — but that message is too short to help anyone. Rewrite it with git commit --amend -m \"Add project notes\"."
+        }
+      ],
+      "emotion": "encouraging"
+    },
+    {
+      "id": "log",
+      "title": "Read the history",
+      "target": "git.term.input",
+      "narration": "Type git log. Each commit shows a short id, the author and your message. That id is how Git — and your team — refers to this exact snapshot.",
+      "ghostAction": {
+        "type": "type",
+        "target": "git.term.input",
+        "value": "git log"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "log.viewed",
+        "value": true
+      },
+      "hint": "Type git log and press Enter.",
+      "commonMistake": "Thinking app.py was saved too. Run git status: it’s still untracked because you only staged notes.md.",
+      "emotion": "celebrating"
+    }
+  ]
+}

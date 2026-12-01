@@ -19,3 +19,12 @@ describe('offline fallback', () => {
     expect(offlineLesson('github-sim')).toBeNull()
   })
 })
+
+describe('practice-simulator starter questions', () => {
+  it('every suggested starter has a reviewed offline answer', async () => {
+    const { STARTER } = await import('../features/tutor/suggestedQuestions')
+    for (const [sim, q] of Object.entries(STARTER)) {
+      expect(matchFaq(q!, sim as never), `${sim}: ${q}`).toBeDefined()
+    }
+  })
+})
