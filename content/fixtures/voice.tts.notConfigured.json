@@ -1,0 +1,13 @@
+{
+  "request": {
+    "text": "hi"
+  },
+  "status": 503,
+  "response": {
+    "error": {
+      "code": "UPSTREAM_UNAVAILABLE",
+      "message": "Voice narration is not configured. Showing the text instead.",
+      "retryable": false
+    }
+  }
+}

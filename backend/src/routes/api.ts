@@ -18,7 +18,8 @@ export function createApiRouter(d: Deps): Router {
       version: d.config.version,
       time: new Date().toISOString(),
       integrations: {
-        bedrock: d.llm ? 'configured' : 'not_configured',
+        // Honest: reports Bedrock only. A Gemini backup does not count as Bedrock.
+        bedrock: d.llm && d.config.llmProvider === 'bedrock' ? 'configured' : 'not_configured',
         elevenlabs: d.voice ? 'configured' : 'not_configured',
       },
     }

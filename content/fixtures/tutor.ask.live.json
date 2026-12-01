@@ -1,0 +1,38 @@
+{
+  "request": {
+    "question": "Why is my extrusion not working?",
+    "context": {
+      "lessonId": "cad-sketch-extrude",
+      "lessonTitle": "Sketch a rectangle and extrude a block",
+      "simulator": "onshape-sim",
+      "stepId": "extrude-block",
+      "stepIndex": 2,
+      "stepCount": 3,
+      "stepTitle": "Extrude 20 mm",
+      "stepNarration": "Choose Extrude, select the profile and enter 20 mm.",
+      "stepHint": "Click Extrude, pick the rectangle profile, type 20, then confirm.",
+      "commonMistake": "Leaving the depth empty or at zero.",
+      "lessonStatus": "in_progress",
+      "simulatorState": {
+        "mode": "sketch",
+        "sketch.active": true,
+        "sketch.plane": "top",
+        "profile.count": 0
+      },
+      "lastAction": {
+        "type": "select_tool",
+        "target": "cad.toolbar.extrude",
+        "ok": false,
+        "message": "Finish the sketch before extruding."
+      },
+      "lastValidationFailure": null,
+      "incorrectAttempts": 0
+    }
+  },
+  "status": 200,
+  "response": {
+    "answer": "Your sketch isn't finished yet, so there's no profile to extrude. Click Finish sketch, then choose Extrude again.",
+    "source": "live",
+    "suggestedTarget": "cad.toolbar.finish-sketch"
+  }
+}

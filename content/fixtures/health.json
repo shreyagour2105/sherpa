@@ -1,0 +1,14 @@
+{
+  "request": null,
+  "status": 200,
+  "response": {
+    "status": "ok",
+    "service": "sherpa-api",
+    "version": "0.1.0",
+    "time": "2026-12-01T07:51:51.355Z",
+    "integrations": {
+      "bedrock": "not_configured",
+      "elevenlabs": "not_configured"
+    }
+  }
+}

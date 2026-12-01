@@ -1,0 +1,24 @@
+{
+  "request": {
+    "tool": "photoshop",
+    "topic": "x"
+  },
+  "status": 422,
+  "response": {
+    "error": {
+      "code": "VALIDATION_FAILED",
+      "message": "Request body failed validation.",
+      "retryable": false,
+      "details": [
+        {
+          "path": "tool",
+          "message": "Invalid option: expected one of \"onshape-sim\"|\"github-sim\"|\"git-sim\""
+        },
+        {
+          "path": "topic",
+          "message": "Too small: expected string to have >=3 characters"
+        }
+      ]
+    }
+  }
+}
