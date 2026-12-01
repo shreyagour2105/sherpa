@@ -1,0 +1,33 @@
+import type { SimulatorCapabilities } from './capabilities'
+import { validateLessonCompatibility, type CompatibilityIssue } from './capabilities'
+import { LessonSchema, type Lesson, type SimulatorId } from './lesson'
+import { CAD_CAPABILITIES } from './simulators/onshape-sim'
+
+/** Capability registry. GitHub and Git simulators register here once implemented. */
+export const SIMULATOR_REGISTRY: Partial<Record<SimulatorId, SimulatorCapabilities>> = {
+  'onshape-sim': CAD_CAPABILITIES,
+}
+
+export type LessonCheckResult =
+  | { ok: true; lesson: Lesson }
+  | { ok: false; issues: CompatibilityIssue[] }
+
+/**
+ * Full gate for any lesson (static JSON or AI-generated): schema validation
+ * followed by simulator capability compatibility.
+ */
+export function parseAndCheckLesson(input: unknown): LessonCheckResult {
+  const parsed = LessonSchema.safeParse(input)
+  if (!parsed.success) {
+    return {
+      ok: false,
+      issues: parsed.error.issues.slice(0, 30).map((issue) => ({ path: issue.path.join('.'), message: issue.message })),
+    }
+  }
+  const caps = SIMULATOR_REGISTRY[parsed.data.tool]
+  if (!caps) {
+    return { ok: false, issues: [{ path: 'tool', message: `Simulator "${parsed.data.tool}" is not implemented yet` }] }
+  }
+  const issues = validateLessonCompatibility(parsed.data, caps)
+  return issues.length > 0 ? { ok: false, issues } : { ok: true, lesson: parsed.data }
+}

@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "id": "cad-sketch-extrude",
+  "tool": "onshape-sim",
+  "title": "Sketch a rectangle and extrude a block",
+  "description": "Create your first solid: start a sketch on the Top plane, draw a 60 × 40 mm rectangle, and extrude it 20 mm into a block.",
+  "difficulty": "beginner",
+  "estimatedDuration": 3,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for this practice simulator. The sketch → dimension → extrude sequence is the standard parametric CAD workflow; no third-party text or assets were copied."
+    }
+  ],
+  "steps": [
+    {
+      "id": "start-sketch-top",
+      "title": "Start a sketch on the Top plane",
+      "target": "cad.toolbar.sketch",
+      "narration": "Every solid part starts as a flat 2D sketch on a reference plane. Click Sketch in the toolbar, then choose the Top plane — the horizontal one — to draw on.",
+      "ghostAction": { "type": "click", "target": "cad.toolbar.sketch" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "mode", "value": "sketch" },
+          { "op": "equals", "field": "sketch.plane", "value": "top" }
+        ]
+      },
+      "allowedTargets": [
+        "cad.tree.plane.top",
+        "cad.tree.plane.front",
+        "cad.tree.plane.right",
+        "cad.viewport.plane.top",
+        "cad.viewport.plane.front",
+        "cad.viewport.plane.right",
+        "cad.toolbar.cancel-sketch"
+      ],
+      "mistakes": [
+        {
+          "when": { "op": "oneOf", "field": "sketch.plane", "values": ["front", "right"] },
+          "feedback": "That plane is vertical, so the block would stand upright. Click the Top plane instead — you can change planes until you start drawing."
+        }
+      ],
+      "hint": "Click Sketch, then click Top — either the horizontal square in the viewport or “Top plane” in the feature tree on the left.",
+      "commonMistake": "Choosing the Front or Right plane. Both are vertical, so the rectangle would stand up instead of lying flat on the ground.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "draw-rectangle",
+      "title": "Draw a 60 × 40 mm rectangle",
+      "target": "cad.toolbar.rectangle",
+      "narration": "Pick the Rectangle tool and drag across the plane to draw it. Exact size comes from dimensions: set the width to 60 mm and the height to 40 mm, then click Finish sketch.",
+      "ghostAction": { "type": "click", "target": "cad.toolbar.rectangle" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "profile.count", "value": 1 },
+          { "op": "equals", "field": "profile.plane", "value": "top" },
+          { "op": "inRange", "field": "profile.width", "min": 60, "max": 60 },
+          { "op": "inRange", "field": "profile.height", "min": 40, "max": 40 }
+        ]
+      },
+      "allowedTargets": [
+        "cad.viewport",
+        "cad.props.place-rectangle",
+        "cad.props.width",
+        "cad.props.height",
+        "cad.toolbar.finish-sketch",
+        "cad.toolbar.cancel-sketch",
+        "cad.toolbar.sketch",
+        "cad.tree.plane.top",
+        "cad.viewport.plane.top",
+        "cad.tree.sketch.edit"
+      ],
+      "mistakes": [
+        {
+          "when": {
+            "op": "all",
+            "conditions": [
+              { "op": "equals", "field": "profile.count", "value": 1 },
+              {
+                "op": "not",
+                "condition": {
+                  "op": "all",
+                  "conditions": [
+                    { "op": "inRange", "field": "profile.width", "min": 60, "max": 60 },
+                    { "op": "inRange", "field": "profile.height", "min": 40, "max": 40 }
+                  ]
+                }
+              }
+            ]
+          },
+          "feedback": "The sketch was finished at a different size. Click Edit next to Sketch 1, set width 60 mm and height 40 mm, then finish again."
+        }
+      ],
+      "hint": "After drawing, type 60 in Width and 40 in Height in the Properties panel, press Enter after each, then click Finish sketch.",
+      "commonMistake": "Finishing the sketch straight after dragging. Hand-drawn sizes are approximate — dimensions make them exact.",
+      "emotion": "curious"
+    },
+    {
+      "id": "extrude-block",
+      "title": "Extrude the profile 20 mm",
+      "target": "cad.toolbar.extrude",
+      "narration": "Extrude pushes a flat profile into a solid. Click Extrude, select the rectangle profile, set the depth to 20 mm, and confirm.",
+      "ghostAction": { "type": "click", "target": "cad.toolbar.extrude" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "solid.count", "value": 1 },
+          { "op": "inRange", "field": "solid.depth", "min": 20, "max": 20 }
+        ]
+      },
+      "allowedTargets": [
+        "cad.viewport.profile",
+        "cad.tree.sketch",
+        "cad.props.extrude-profile",
+        "cad.props.depth",
+        "cad.props.extrude-confirm",
+        "cad.props.extrude-cancel"
+      ],
+      "mistakes": [
+        {
+          "when": {
+            "op": "all",
+            "conditions": [
+              { "op": "equals", "field": "extrude.active", "value": true },
+              { "op": "actionPerformed", "action": "set_extrude_depth" },
+              { "op": "not", "condition": { "op": "inRange", "field": "extrude.depth", "min": 20, "max": 20 } }
+            ]
+          },
+          "feedback": "The depth isn't 20 mm yet. Type 20 in Depth and press Enter before confirming."
+        },
+        {
+          "when": {
+            "op": "all",
+            "conditions": [
+              { "op": "equals", "field": "solid.count", "value": 1 },
+              { "op": "not", "condition": { "op": "inRange", "field": "solid.depth", "min": 20, "max": 20 } }
+            ]
+          },
+          "feedback": "The block was extruded to a different depth. Use Restart step, then enter 20 mm before confirming."
+        }
+      ],
+      "hint": "Click Extrude, click the shaded rectangle (or Sketch 1 in the tree), type 20 in Depth, press Enter, then click Confirm.",
+      "commonMistake": "Confirming before selecting the profile — Extrude needs to know which closed shape to push.",
+      "emotion": "celebrating"
+    }
+  ]
+}
