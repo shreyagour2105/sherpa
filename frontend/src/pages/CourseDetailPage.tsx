@@ -1,13 +1,52 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import type { Course } from '../features/catalogue/courses'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { SiteFooter, SiteHeader } from '../components/SiteHeader'
+import { AppShell } from '../components/AppShell'
 import { StatusTag } from '../features/catalogue/CourseCard'
 import { courseMinutes, courseProgress } from '../features/catalogue/courseProgress'
 import { findCourse } from '../features/catalogue/courses'
 import { QuizPanel } from '../features/quiz/QuizPanel'
 import { getQuizForCourse } from '../features/quiz/quizLoader'
 import { recordActivity } from '../features/learning/activity'
+import { CourseActivityCards } from '../features/learning/CourseActivityCards'
 import { CourseContents } from '../features/learning/CourseContents'
+import { skillBadgeStatus } from '../features/learning/skillBadge'
+import { useItemDone } from '../features/learning/useItemDone'
+
+/** Duration, difficulty and real progress, with a single Resume Learning action. */
+function OverviewStats({ course, minutes }: { course: Course; minutes: number | null }) {
+  const isDone = useItemDone()
+  const skill = skillBadgeStatus(course, isDone)
+  const progress = courseProgress(course)
+  const pct = skill.total ? Math.round((skill.done / skill.total) * 100) : 0
+  return (
+    <div className="mt-6 max-w-2xl rounded-lg border border-[var(--ink)]/15 bg-[var(--surface)] p-4">
+      <dl className="grid grid-cols-3 gap-3 text-sm">
+        <div><dt className="text-[var(--ink)]/70">Duration</dt><dd className="font-medium">{minutes ? `About ${minutes} min of lessons` : 'Self-paced'}</dd></div>
+        <div><dt className="text-[var(--ink)]/70">Difficulty</dt><dd className="font-medium">{course.difficulty}</dd></div>
+        <div><dt className="text-[var(--ink)]/70">Progress</dt><dd className="font-medium">{pct}%</dd></div>
+      </dl>
+      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--ink)]/10" role="progressbar" aria-label="Course progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><div className="h-full bg-[var(--accent)]" style={{ width: `${pct}%` }} /></div>
+      <p className="mt-2 text-xs text-[var(--ink)]/75">{skill.done} of {skill.total} required activities complete</p>
+      {progress.nextLessonId && skill.lessonsLeft > 0 && (
+        <Link to={`/learn/${progress.nextLessonId}`} className="mt-3 inline-block rounded-md bg-[var(--ink)] px-4 py-2 text-sm font-medium text-[var(--paper)] hover:bg-[var(--ink-hover)]">{progress.started ? 'Resume learning' : 'Start learning'}</Link>
+      )}
+    </div>
+  )
+}
+
+/** The full syllabus, collapsed or expanded by the learner. */
+function ContentsDropdown({ course }: { course: Course }) {
+  const [open, setOpen] = useState(true)
+  return (
+    <div className="mt-3">
+      <button type="button" aria-expanded={open} aria-controls="contents-panel" onClick={() => setOpen((o) => !o)} className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-[var(--ink)]/20 bg-[var(--surface)] px-3.5 py-2 text-sm font-medium hover:bg-[var(--surface-2)]">
+        Contents <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+      </button>
+      {open && <div id="contents-panel" className="mt-3"><CourseContents course={course} /></div>}
+    </div>
+  )
+}
 import { assessmentId } from '../features/learning/courseContents'
 
 
@@ -24,29 +63,25 @@ export function CourseDetailPage() {
 
   if (!course) {
     return (
-      <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
-        <SiteHeader />
-        <main className="mx-auto max-w-2xl px-6 py-20">
+      <AppShell>
+        <div className="max-w-2xl py-12">
           <h1 className="font-serif text-4xl tracking-tight">Course not found</h1>
           <p className="mt-3 text-[var(--ink)]/75">That course doesn’t exist. It may have been renamed.</p>
           <Link to="/courses" className="mt-6 inline-block rounded-md bg-[var(--ink)] px-4 py-2.5 font-medium text-[var(--paper)]">
             Back to all courses
           </Link>
-        </main>
-        <SiteFooter />
-      </div>
+        </div>
+      </AppShell>
     )
   }
 
   const playable = course.status === 'available'
-  const progress = playable ? courseProgress(course) : null
   const minutes = courseMinutes(course)
   const quizQuestions = getQuizForCourse(course.id)
 
   return (
-    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
-      <SiteHeader />
-      <main className="mx-auto max-w-6xl px-6 pb-20 pt-4">
+    <AppShell title={course.title}>
+      <div>
         <Link to="/courses" className="text-sm text-[var(--accent-strong)] hover:underline">
           ← All courses
         </Link>
@@ -60,6 +95,8 @@ export function CourseDetailPage() {
             </div>
             <h1 className="mt-3 font-serif text-4xl tracking-tight sm:text-5xl">{course.title}</h1>
             <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[var(--ink)]/80">{course.description}</p>
+
+            {playable && <OverviewStats course={course} minutes={minutes} />}
 
             {!playable && (
               <div className="mt-6 max-w-2xl rounded-lg border border-[var(--ink)]/15 bg-[var(--surface)] p-4 text-sm leading-relaxed">
@@ -94,10 +131,9 @@ export function CourseDetailPage() {
               <h2 id="modules" className="font-serif text-2xl">
                 {playable ? 'Course contents' : 'Planned modules'}
               </h2>
-              <div className="mt-3">
-                <CourseContents course={course} />
-              </div>
+              <ContentsDropdown course={course} />
             </section>
+            {playable && <CourseActivityCards course={course} />}
 
             {playable && quizQuestions.length > 0 && (
               <QuizPanel
@@ -109,19 +145,6 @@ export function CourseDetailPage() {
           </div>
 
           <aside className="space-y-6 lg:pt-10">
-            {playable && progress?.nextLessonId && (
-              <div className="rounded-lg border border-[var(--ink)]/20 bg-[var(--surface)] p-5">
-                <p className="text-sm text-[var(--ink)]/70">
-                  {progress.started ? `${progress.completedLessons} of ${progress.totalLessons} lessons completed` : minutes ? `About ${minutes} minutes in total` : ''}
-                </p>
-                <Link
-                  to={`/learn/${progress.nextLessonId}`}
-                  className="mt-3 block rounded-md bg-[var(--ink)] px-4 py-2.5 text-center font-medium text-[var(--paper)] hover:bg-[var(--ink-hover)]"
-                >
-                  {progress.completedLessons === progress.totalLessons ? 'Practice again' : progress.started ? 'Continue learning' : 'Start learning'}
-                </Link>
-              </div>
-            )}
             <section aria-labelledby="prereqs">
               <h2 id="prereqs" className="text-sm font-semibold uppercase tracking-wider text-[var(--ink)]/70">
                 Prerequisites
@@ -153,8 +176,7 @@ export function CourseDetailPage() {
             </section>
           </aside>
         </div>
-      </main>
-      <SiteFooter />
-    </div>
+      </div>
+    </AppShell>
   )
 }

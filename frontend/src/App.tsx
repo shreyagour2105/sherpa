@@ -1,3 +1,7 @@
+import { PathsPage } from './pages/PathsPage'
+import { MyLearningPage } from './pages/MyLearningPage'
+import { BadgesPage } from './pages/BadgesPage'
+import { SettingsPage } from './pages/SettingsPage'
 import type React from 'react'
 import { BrowserRouter, MemoryRouter, Navigate, Route, Routes, useParams } from 'react-router-dom'
 import { AboutPage } from './pages/AboutPage'
@@ -45,6 +49,10 @@ export function App() {
         <Route path="/lab/:lessonId" element={<LabPage />} />
         <Route path="/practice/:courseId" element={<PracticePage />} />
         <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/paths" element={<PathsPage />} />
+        <Route path="/my-learning" element={<MyLearningPage />} />
+        <Route path="/badges" element={<BadgesPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
         <Route path="/lessons/:lessonId" element={<LegacyLessonRedirect />} />
         <Route path="/generate" element={<GeneratePage />} />
         <Route path="/about" element={<AboutPage />} />

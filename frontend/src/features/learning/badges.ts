@@ -1,6 +1,7 @@
 import { COURSES } from '../catalogue/courses'
 import { loadLessonProgress } from '../../engine/progressStorage'
 import { type ActivityEvent, DAILY_GOAL, lessonsPerDay, streakInfo } from './activity'
+import { skillBadgeStatus } from './skillBadge'
 import { PRACTICE_SETS, allContentItems, capstoneShortTitle } from './courseContents'
 
 /** Skill badges. Each is earned from the activity log or saved lesson progress, never granted by hand. */
@@ -44,6 +45,19 @@ export function computeBadges(events: readonly ActivityEvent[], now = new Date()
     const total = course.lessonIds.length
     const lastAt = done === total ? sorted.filter((e) => e.courseId === course.id && e.kind === 'lesson').at(-1)?.at : undefined
     badges.push({ id: `course-${course.id}`, title: `${course.title} graduate`, category: 'Course', criteria: `Complete all ${total} guided lessons in ${course.title}.`, earned: done === total, earnedAt: lastAt, progress: { done, total }, courseId: course.id })
+
+    const isDone = (id: string) => sorted.some((e) => e.refId === id) || loadLessonProgress(id)?.status === 'completed'
+    const skill = skillBadgeStatus(course, isDone)
+    badges.push({
+      id: `skill-${course.id}`,
+      title: `${course.title} skill badge`,
+      category: 'Skill',
+      criteria: `Finish every lesson, the challenge lab and the final project in ${course.title}.`,
+      earned: skill.earned,
+      earnedAt: skill.earned ? sorted.filter((e) => e.courseId === course.id).at(-1)?.at : undefined,
+      progress: { done: skill.done, total: skill.total },
+      courseId: course.id,
+    })
 
     for (const item of allContentItems(course)) {
       if (item.kind !== 'lab' && item.kind !== 'project' && item.kind !== 'assessment') continue

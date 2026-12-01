@@ -49,18 +49,26 @@ export function CourseCard({ course }: { course: Course }) {
           {course.title}
         </Link>
       </h2>
-      <p className="mt-2 flex-1 text-sm leading-relaxed text-[var(--ink)]/75">{course.description}</p>
-      <div className="mt-5 flex items-center justify-between gap-3 text-sm">
-        {playable && progress?.nextLessonId ? (
-          <Link
-            to={`/learn/${progress.nextLessonId}`}
-            className="relative z-10 rounded-md bg-[var(--ink)] px-3.5 py-2 font-medium text-[var(--paper)] hover:bg-[var(--ink-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-          >
-            {progress.completedLessons === progress.totalLessons ? 'Practice again' : progress.started ? 'Continue' : 'Start learning'}
-          </Link>
-        ) : (
-          <span className="font-medium text-[var(--accent-strong)]">View syllabus →</span>
-        )}
+      <p className="mt-2 text-sm leading-relaxed text-[var(--ink)]/75">{course.description}</p>
+      {course.objectives.length > 0 && (
+        <ul aria-label="Skills you will gain" className="mt-3 flex-1 space-y-1 text-xs text-[var(--ink)]/75">
+          {course.objectives.slice(0, 2).map((o) => (
+            <li key={o} className="flex gap-1.5">
+              <span aria-hidden="true" className="text-[var(--accent)]">—</span>
+              {o}
+            </li>
+          ))}
+        </ul>
+      )}
+      {playable && progress && progress.totalLessons > 0 && (
+        <div className="mt-4">
+          <div className="h-1.5 overflow-hidden rounded-full bg-[var(--ink)]/10" role="progressbar" aria-label={`${course.title} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((progress.completedLessons / progress.totalLessons) * 100)}>
+            <div className="h-full bg-[var(--accent)]" style={{ width: `${(progress.completedLessons / progress.totalLessons) * 100}%` }} />
+          </div>
+        </div>
+      )}
+      <div className="mt-4 flex items-center justify-between gap-3 text-sm">
+        <span className="font-medium text-[var(--accent-strong)]">{playable ? (progress?.started ? 'Open course →' : 'View course →') : 'View syllabus →'}</span>
         {meta && <span className="text-xs text-[var(--ink)]/70">{meta}</span>}
       </div>
     </article>
