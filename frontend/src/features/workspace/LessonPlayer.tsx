@@ -281,7 +281,8 @@ export function LessonPlayer<TState extends { revision: number }, TAction extend
         targetId={inProgress && tutorPhase === 'idle' ? pointTarget : null}
         action={inProgress ? pointAction : null}
         replayKey={engine.ghostDemoVersion}
-        bubble={inProgress ? step.title : null}
+        // No speech bubble beside the cursor: learners read the step in the caption bar instead.
+        bubble={null}
         avoidTargetIds={inProgress ? (step.allowedTargets ?? []) : []}
         actionLabel={inProgress ? (guide ? 'open this first' : (ghostLabel?.(step) ?? null)) : null}
       />
