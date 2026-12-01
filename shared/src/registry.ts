@@ -7,7 +7,7 @@ import { CAD_CAPABILITIES } from './simulators/onshape-sim'
 /** Capability registry. GitHub and Git simulators register here once implemented. */
 export const SIMULATOR_REGISTRY: Partial<Record<SimulatorId, SimulatorCapabilities>> = {
   'onshape-sim': CAD_CAPABILITIES,
-  // EXPERIMENT: registered on the local experiment/github-course branch only.
+  // Added on feat/frontend-ux (Member 2). Needs team sign-off: it changes the shared contract.
   'github-sim': GITHUB_CAPABILITIES,
 }
 

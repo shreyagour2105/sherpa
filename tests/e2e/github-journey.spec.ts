@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 /**
- * EXPERIMENT: every GitHub lesson walked the way a learner follows the narration,
+ * Every GitHub lesson walked the way a learner follows the narration,
  * starting each step from wherever the previous one left the page. At every step
  * Ecto must be pointing at something visible, and nothing may leave the learner stuck.
  */

@@ -6,7 +6,7 @@ import type { SimulatorCapabilities, TargetSpec } from '../capabilities'
  * It is not affiliated with GitHub, never contacts github.com and never
  * writes anywhere: every branch, commit, pull request and issue is local state.
  *
- * EXPERIMENT (local branch experiment/github-course): not yet agreed by the team.
+ * Added on feat/frontend-ux (Member 2). This is a shared-contract change: please review.
  */
 
 export const GH_TARGET_IDS = {

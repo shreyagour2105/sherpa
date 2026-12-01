@@ -21,7 +21,7 @@ describe('course registry', () => {
     expect(new Set(COURSES.map((c) => c.id)).size).toBe(12)
   })
 
-  it('marks CAD and (in this experiment) GitHub interactive, backed by reviewed lessons', () => {
+  it('marks CAD and GitHub interactive, backed by reviewed lessons', () => {
     const available = COURSES.filter((c) => c.status === 'available')
     expect(available.map((c) => c.id)).toEqual(['cad-fundamentals', 'github-collaboration'])
     for (const id of available[1].lessonIds) expect(REVIEWED_LESSON_IDS).toContain(id)

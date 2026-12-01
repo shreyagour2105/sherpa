@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
-/** EXPERIMENT: GitHub Essentials course through the real UI (local branch only). */
+/** GitHub Essentials course through the real UI. */
 const t = (page: Page, id: string) => page.locator(`[data-sherpa-target="${id}"]`).first()
 const heading = (page: Page) => page.locator('section[aria-label=Narration] h2')
 

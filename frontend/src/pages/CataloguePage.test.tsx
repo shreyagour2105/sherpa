@@ -9,7 +9,7 @@ afterEach(cleanup)
 const list = () => screen.getByRole('list', { name: 'Course list' })
 
 describe('CataloguePage', () => {
-  it('shows 12 courses and start links only for interactive courses (CAD, GitHub in this experiment)', () => {
+  it('shows 12 courses and start links only for interactive courses (CAD and GitHub)', () => {
     render(<CataloguePage />, { wrapper: MemoryRouter })
     expect(within(list()).getAllByRole('listitem')).toHaveLength(12)
     const start = within(list()).getAllByRole('link', { name: 'Start learning' })
