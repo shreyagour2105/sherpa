@@ -23,6 +23,11 @@ export const SourceRecordSchema = z
     modifications: z.string().max(400),
     usedBy: z.array(z.string()).default([]),
     notes: z.string().max(600).optional(),
+    repositoryUrl: z.url({ protocol: /^https$/ }).optional(),
+    filePath: z.string().max(200).optional(),
+    revision: z.string().max(80).optional(),
+    checksum: z.string().max(128).optional(),
+    importedAt: z.iso.date().optional(),
   })
   .strict()
 export type SourceRecord = z.infer<typeof SourceRecordSchema>

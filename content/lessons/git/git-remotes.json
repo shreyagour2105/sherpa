@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "git-remotes",
+  "tool": "git-sim",
+  "title": "Working with Remotes",
+  "description": "Connect a local repository to a remote origin, push your commits, and fetch remote updates.",
+  "difficulty": "intermediate",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Git Reference Manual — git-remote & git-push",
+      "url": "https://git-scm.com/docs/git-remote",
+      "author": "Git Community",
+      "licence": "GPL-2.0",
+      "usage": "Concepts verified for accuracy; all Sherpa lesson text is original.",
+      "retrievedAt": "2026-12-01"
+    }
+  ],
+  "steps": [
+    {
+      "id": "init-and-commit",
+      "title": "Initialize and commit locally",
+      "target": "git.terminal.input",
+      "narration": "Initialize your repository (`git init`), save `README.md`, stage (`git add .`), and commit (`git commit -m \"Initial commit\"`).",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git init" },
+      "completion": { "op": "inRange", "field": "git.commitCount", "min": 1, "max": 100 },
+      "allowedTargets": ["git.editor.input", "git.editor.save", "git.editor.new"],
+      "hint": "Run `git init`, save `README.md`, `git add .`, and `git commit -m \"Initial commit\"`.",
+      "commonMistake": "Trying to push before creating at least one local commit.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "add-remote-origin",
+      "title": "Add a remote origin",
+      "target": "git.terminal.input",
+      "narration": "Link your repository to a simulated remote URL with `git remote add origin https://example.com/repo.git`.",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git remote add origin https://example.com/repo.git" },
+      "completion": { "op": "equals", "field": "git.remoteConfigured", "value": true },
+      "hint": "Type `git remote add origin https://example.com/repo.git` and press Enter.",
+      "commonMistake": "Running `git push` before configuring a remote with `git remote add origin <url>`.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "push-to-origin",
+      "title": "Push main to origin",
+      "target": "git.terminal.input",
+      "narration": "Upload your `main` branch to the remote using `git push origin main`.",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git push origin main" },
+      "completion": { "op": "inRange", "field": "git.pushedCount", "min": 1, "max": 100 },
+      "hint": "Type `git push origin main` and press Enter.",
+      "commonMistake": "Forgetting to specify `origin main` or pushing an empty branch with no commits.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "fetch-remote",
+      "title": "Fetch remote references",
+      "target": "git.terminal.input",
+      "narration": "Run `git fetch` to check and sync remote-tracking references like `origin/main`.",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git fetch" },
+      "completion": { "op": "equals", "field": "git.fetched", "value": true },
+      "hint": "Type `git fetch` and press Enter.",
+      "commonMistake": "Confusing `git fetch` with `git push` — `fetch` downloads remote metadata without modifying your working files.",
+      "emotion": "celebrating"
+    }
+  ]
+}

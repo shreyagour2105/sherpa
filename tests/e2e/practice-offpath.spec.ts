@@ -16,7 +16,7 @@ async function run(page: Page, id: string, cmd: string) {
   await t(page, id).press('Enter')
 }
 
-const FIRST_LESSONS = ['git-first-commit', 'linux-navigate', 'octave-command-window', 'python-values', 'c-compile-run', 'arduino-blink', 'kicad-schematic', 'web-structure', 'sec-sql-injection', 'blender-objects']
+const FIRST_LESSONS = ['linux-navigate', 'python-values', 'c-compile-run', 'arduino-blink', 'kicad-schematic', 'web-structure', 'sec-sql-injection', 'blender-objects']
 
 test.describe('Practice simulators: accessibility', () => {
   for (const id of FIRST_LESSONS) {
@@ -33,25 +33,6 @@ test.describe('Practice simulators: accessibility', () => {
 })
 
 test.describe('Practice simulators: off-path learners still finish', () => {
-  test('Git: a typo and a missing -m are explained, then the lesson continues', async ({ page }) => {
-    await page.goto('/learn/git-first-commit')
-    await run(page, 'git.term.input', 'git innit')
-    await expect(feedback(page)).toContainText('isn’t a Git command')
-    await run(page, 'git.term.input', 'git init')
-    await expect(heading(page)).toHaveText('Ask Git what it sees')
-    await run(page, 'git.term.input', 'git status')
-    await run(page, 'git.term.input', 'git add notes.md')
-    await expect(heading(page)).toHaveText('Commit with a clear message')
-    await run(page, 'git.term.input', 'git commit')
-    await expect(feedback(page)).toContainText('-m')
-    await run(page, 'git.term.input', 'git commit -m "x"')
-    await expect(feedback(page)).toContainText('--amend')
-    await run(page, 'git.term.input', 'git commit --amend -m "Add project notes"')
-    await expect(heading(page)).toHaveText('Read the history')
-    await run(page, 'git.term.input', 'git log')
-    await expect(page.getByRole('region', { name: 'Lesson complete' })).toBeVisible()
-  })
-
   test('Python: the TypeError is explained and ↑ brings the line back to fix', async ({ page }) => {
     await page.goto('/learn/python-values')
     for (const line of ['name = "Ada"', 'print("Hello,", name)', 'age = 36', 'age + 1']) await run(page, 'py.repl.input', line)

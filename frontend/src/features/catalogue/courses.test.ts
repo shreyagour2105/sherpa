@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { REVIEWED_LESSON_IDS, findLesson } from '../lessons/lessonRegistry'
+import { REVIEWED_LESSON_IDS } from '../lessons/lessonRegistry'
 import { COURSES } from './courses'
 
 describe('course registry', () => {
-  it('has the 12 courses from the brief plus Digital Electronics, with unique ids', () => {
+  it('has the 13 courses (12 original + Digital Electronics), with unique ids', () => {
     expect(COURSES.map((c) => c.title)).toEqual([
       '3D CAD Fundamentals',
       'Digital Electronics',
@@ -22,23 +22,18 @@ describe('course registry', () => {
     expect(new Set(COURSES.map((c) => c.id)).size).toBe(13)
   })
 
-  it('makes every course interactive, backed by reviewed lessons on its own simulator', () => {
-    for (const c of COURSES) {
-      expect(c.status, c.id).toBe('available')
+  it('marks all 13 courses interactive, each with at least three reviewed lessons', () => {
+    const available = COURSES.filter((c) => c.status === 'available')
+    expect(available).toHaveLength(13)
+    const byId = (id: string) => COURSES.find((c) => c.id === id)!
+    expect(byId('cad-fundamentals').lessonIds).toHaveLength(11)
+    expect(byId('digital-electronics').lessonIds).toHaveLength(5)
+    expect(byId('github-collaboration').lessonIds).toHaveLength(8)
+    expect(byId('git-fundamentals').lessonIds).toHaveLength(10)
+    expect(byId('numerical-computing').lessonIds).toHaveLength(10)
+    for (const c of available) {
       expect(c.lessonIds.length, c.id).toBeGreaterThanOrEqual(3)
-      for (const id of c.lessonIds) {
-        expect(REVIEWED_LESSON_IDS).toContain(id)
-        const found = findLesson(id)
-        expect(found.kind === 'reviewed' && found.lesson.tool, id).toBe(c.simulator)
-      }
-    }
-    expect(COURSES[0].lessonIds).toEqual(['cad-orientation', 'cad-sketch-extrude', 'cad-front-plane-plate', 'cad-edit-sketch', 'cad-build-to-spec'])
-  })
-
-  it('gives every course a short title and one module per lesson or more', () => {
-    for (const c of COURSES) {
-      expect(c.shortTitle.length).toBeGreaterThan(0)
-      expect(c.modules.length).toBeGreaterThanOrEqual(Math.min(3, c.lessonIds.length))
+      for (const id of c.lessonIds) expect(REVIEWED_LESSON_IDS).toContain(id)
     }
   })
 

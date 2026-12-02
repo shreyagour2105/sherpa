@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "id": "cad-chamfers",
+  "tool": "onshape-sim",
+  "title": "Chamfers and edge finishing",
+  "description": "Make a 40 \u00d7 30 \u00d7 12 mm block, then cut a 3 mm chamfer along its front top edge. A chamfer is a flat 45\u00b0 bevel, not a curve.",
+  "difficulty": "beginner",
+  "estimatedDuration": 6,
+  "sources": [
+    {
+      "title": "Sherpa team \u2014 original lesson",
+      "usage": "Written by the Sherpa team for the 3D CAD practice viewport."
+    }
+  ],
+  "steps": [
+    {
+      "id": "chamfer-block",
+      "title": "Sketch 40 \u00d7 30 mm and extrude 12 mm",
+      "target": "cad.toolbar.sketch",
+      "narration": "Sketch a 40 \u00d7 30 mm rectangle on the Top plane and extrude it 12 mm.",
+      "ghostAction": {
+        "type": "click",
+        "target": "cad.toolbar.sketch"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "solid.count",
+            "value": 1
+          },
+          {
+            "op": "inRange",
+            "field": "solid.width",
+            "min": 40,
+            "max": 40
+          },
+          {
+            "op": "inRange",
+            "field": "solid.height",
+            "min": 30,
+            "max": 30
+          },
+          {
+            "op": "inRange",
+            "field": "solid.depth",
+            "min": 12,
+            "max": 12
+          }
+        ]
+      },
+      "allowedTargets": [
+        "cad.tree.plane.top",
+        "cad.viewport.plane.top",
+        "cad.toolbar.sketch",
+        "cad.toolbar.rectangle",
+        "cad.viewport",
+        "cad.props.place-rectangle",
+        "cad.props.width",
+        "cad.props.height",
+        "cad.toolbar.finish-sketch",
+        "cad.toolbar.extrude",
+        "cad.viewport.profile",
+        "cad.tree.sketch",
+        "cad.props.extrude-profile",
+        "cad.props.depth",
+        "cad.props.extrude-confirm"
+      ],
+      "hint": "Sketch on Top \u2192 Rectangle 40 \u00d7 30 \u2192 Finish \u2192 Extrude 12.",
+      "commonMistake": "Using the wrong depth: the block is 12 mm tall.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "chamfer-edge",
+      "title": "Chamfer the front top edge 3 mm",
+      "target": "cad.toolbar.chamfer",
+      "narration": "Choose the Chamfer tool, click the front top edge of the block, set the distance to 3 mm and confirm.",
+      "ghostAction": {
+        "type": "click",
+        "target": "cad.toolbar.chamfer"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "chamfer.count",
+            "value": 1
+          },
+          {
+            "op": "inRange",
+            "field": "chamfer.appliedDistance",
+            "min": 3,
+            "max": 3
+          }
+        ]
+      },
+      "allowedTargets": [
+        "cad.viewport.edge",
+        "cad.viewport",
+        "cad.props.chamfer-distance",
+        "cad.props.chamfer-confirm",
+        "cad.props.chamfer-cancel",
+        "cad.tree.chamfer"
+      ],
+      "hint": "Chamfer \u2192 click an edge \u2192 Distance 3 \u2192 Confirm.",
+      "commonMistake": "Forgetting to confirm, so the bevel is only a preview.",
+      "emotion": "encouraging"
+    }
+  ]
+}

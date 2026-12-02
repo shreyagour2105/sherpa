@@ -1,8 +1,8 @@
 import type { TutorContext } from '@sherpa/shared'
 
+/** Contextual starters: they depend on the simulator, the step and the learner's last mistake. */
 /** One reviewed starter per practice simulator; each has an offline FAQ answer. */
 export const STARTER: Partial<Record<TutorContext['simulator'], string>> = {
-  'git-sim': 'Why do I stage before committing?',
   'linux-sim': 'What does this command do?',
   'octave-sim': 'When do I need the dot in .* ?',
   'python-sim': 'What does this error mean?',
@@ -14,7 +14,6 @@ export const STARTER: Partial<Record<TutorContext['simulator'], string>> = {
   'blender-sim': 'What is a modifier?',
 }
 
-/** Contextual starters: they depend on the simulator, the step and the learner's last mistake. */
 export function suggestedQuestions(ctx: TutorContext): string[] {
   const out: string[] = []
   if (ctx.lastValidationFailure || ctx.incorrectAttempts > 0) out.push('Why is my action incorrect?')
@@ -25,15 +24,14 @@ export function suggestedQuestions(ctx: TutorContext): string[] {
     if (/sketch|plane/.test(step)) out.push('Why does a part start as a flat sketch?')
     if (/extrude/.test(step)) out.push('What is the difference between extrude and fillet?')
     if (/orbit|pan|zoom|view|camera/.test(step)) out.push('How do I get back to the default view?')
-  } else if (ctx.simulator === 'github-sim') {
-    out.push('Why should I create a Git branch?')
   } else if (ctx.simulator === 'digital-electronics-sim') {
-    // Niharika's starters for the Digital Electronics course.
     const step = `${ctx.stepId} ${ctx.stepTitle}`.toLowerCase()
     if (/half-adder|carry|sum/.test(step)) out.push('How does a Half-Adder compute Sum and Carry?')
     if (/truth-table|table/.test(step)) out.push('How many rows does a truth table have?')
     if (/nand|nor|xor/.test(step)) out.push('What is the difference between OR and XOR?')
     if (/and|or|not/.test(step)) out.push('When does an AND gate output 1?')
+  } else if (ctx.simulator === 'github-sim' || ctx.simulator === 'git-sim') {
+    out.push('Why should I create a Git branch?')
   } else if (STARTER[ctx.simulator]) {
     out.push(STARTER[ctx.simulator]!)
   }

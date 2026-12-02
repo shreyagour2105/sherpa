@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "id": "cad-holes-cutouts",
+  "tool": "onshape-sim",
+  "title": "Holes and cutouts",
+  "description": "Make a 60 × 40 × 10 mm plate, cut an 8 mm through hole, then add a 5 mm blind hole 4 mm deep. Holes are real cuts in the solid.",
+  "difficulty": "beginner",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for the 3D CAD practice viewport."
+    }
+  ],
+  "steps": [
+    {
+      "id": "build-plate",
+      "title": "Sketch 60 × 40 mm and extrude 10 mm",
+      "target": "cad.toolbar.sketch",
+      "narration": "Start a sketch on the Top plane, draw a 60 × 40 mm rectangle, finish the sketch, and extrude it 10 mm to make a plate.",
+      "ghostAction": {
+        "type": "click",
+        "target": "cad.toolbar.sketch"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "solid.count",
+            "value": 1
+          },
+          {
+            "op": "inRange",
+            "field": "solid.width",
+            "min": 60,
+            "max": 60
+          },
+          {
+            "op": "inRange",
+            "field": "solid.height",
+            "min": 40,
+            "max": 40
+          },
+          {
+            "op": "inRange",
+            "field": "solid.depth",
+            "min": 10,
+            "max": 10
+          }
+        ]
+      },
+      "allowedTargets": [
+        "cad.tree.plane.top",
+        "cad.viewport.plane.top",
+        "cad.toolbar.rectangle",
+        "cad.viewport",
+        "cad.props.place-rectangle",
+        "cad.props.width",
+        "cad.props.height",
+        "cad.toolbar.finish-sketch",
+        "cad.toolbar.extrude",
+        "cad.viewport.profile",
+        "cad.tree.sketch",
+        "cad.props.extrude-profile",
+        "cad.props.depth",
+        "cad.props.extrude-confirm"
+      ],
+      "hint": "Sketch on Top → Rectangle → 60 × 40 mm → Finish sketch → Extrude 10 mm.",
+      "commonMistake": "Using the wrong depth: the plate is 10 mm thick.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "cut-through-hole",
+      "title": "Cut an 8 mm through hole",
+      "target": "cad.toolbar.hole",
+      "narration": "Choose the Hole tool, set the diameter to 8 mm with Through all ticked, and cut the hole. A through hole goes all the way through the plate.",
+      "ghostAction": {
+        "type": "click",
+        "target": "cad.toolbar.hole"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "hole.count",
+            "value": 1
+          },
+          {
+            "op": "equals",
+            "field": "hole.throughCount",
+            "value": 1
+          },
+          {
+            "op": "inRange",
+            "field": "hole.maxDiameter",
+            "min": 8,
+            "max": 8
+          }
+        ]
+      },
+      "allowedTargets": [
+        "cad.props.hole-x",
+        "cad.props.hole-y",
+        "cad.props.hole-diameter",
+        "cad.props.hole-depth",
+        "cad.props.hole-through",
+        "cad.props.hole-confirm",
+        "cad.viewport"
+      ],
+      "hint": "Hole → Diameter 8 → leave Through all ticked → Cut hole.",
+      "commonMistake": "Forgetting to confirm with Cut hole, so nothing is cut yet.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "cut-blind-hole",
+      "title": "Add a 5 mm blind hole, 4 mm deep",
+      "target": "cad.toolbar.hole",
+      "narration": "Add a second hole. Untick Through all, set the diameter to 5 mm and the depth to 4 mm, move it away from the first hole, then cut it. A blind hole stops partway through the plate.",
+      "ghostAction": {
+        "type": "click",
+        "target": "cad.toolbar.hole"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "hole.count",
+            "value": 2
+          },
+          {
+            "op": "equals",
+            "field": "hole.blindCount",
+            "value": 1
+          },
+          {
+            "op": "inRange",
+            "field": "hole.minDiameter",
+            "min": 5,
+            "max": 5
+          },
+          {
+            "op": "inRange",
+            "field": "hole2.depth",
+            "min": 4,
+            "max": 4
+          }
+        ]
+      },
+      "allowedTargets": [
+        "cad.props.hole-x",
+        "cad.props.hole-y",
+        "cad.props.hole-diameter",
+        "cad.props.hole-depth",
+        "cad.props.hole-through",
+        "cad.props.hole-confirm",
+        "cad.viewport"
+      ],
+      "hint": "Hole → move the centre → Diameter 5 → untick Through all → Depth 4 → Cut hole.",
+      "commonMistake": "Placing the second hole on top of the first. Holes must be at least 1 mm apart.",
+      "emotion": "celebrating"
+    }
+  ]
+}

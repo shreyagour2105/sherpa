@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "github-issues",
+  "tool": "github-sim",
+  "title": "Track bugs and tasks with Issues",
+  "description": "Open structured GitHub issues with clear titles, descriptions, and triage labels.",
+  "difficulty": "beginner",
+  "estimatedDuration": 3,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for the GitHub practice simulator."
+    }
+  ],
+  "steps": [
+    {
+      "id": "open-issues-tab",
+      "title": "Switch to Issues",
+      "target": "github.tab.issues",
+      "narration": "Click the Issues tab to view and file tasks for this repository.",
+      "ghostAction": { "type": "click", "target": "github.tab.issues" },
+      "completion": { "op": "equals", "field": "repo.activeTab", "value": "issues" },
+      "hint": "Click Issues in the top navigation bar.",
+      "commonMistake": "Opening Pull requests instead of Issues.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "file-bug-issue",
+      "title": "File a labeled bug report",
+      "target": "github.issue.submit",
+      "allowedTargets": [
+        "github.issue.title",
+        "github.issue.body",
+        "github.issue.label-bug",
+        "github.issue.label-docs"
+      ],
+      "narration": "Enter a title and description, select the bug label, and click Submit new issue.",
+      "ghostAction": { "type": "click", "target": "github.issue.submit" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "inRange", "field": "repo.issueCount", "min": 1, "max": 1000 },
+          { "op": "inRange", "field": "repo.issueLabelCount", "min": 1, "max": 1000 }
+        ]
+      },
+      "hint": "Fill in Issue title, click the bug label pill, and click Submit new issue.",
+      "commonMistake": "Submitting the issue without selecting a label.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "file-docs-issue",
+      "title": "File a documentation task",
+      "target": "github.issue.submit",
+      "allowedTargets": [
+        "github.issue.title",
+        "github.issue.body",
+        "github.issue.label-bug",
+        "github.issue.label-docs"
+      ],
+      "narration": "Now file a second issue tagged with documentation to track a README improvement.",
+      "ghostAction": { "type": "click", "target": "github.issue.submit" },
+      "completion": { "op": "inRange", "field": "repo.issueCount", "min": 2, "max": 1000 },
+      "hint": "Enter a title, click documentation, and click Submit new issue.",
+      "commonMistake": "Leaving the issue title empty.",
+      "emotion": "curious"
+    },
+    {
+      "id": "back-to-code",
+      "title": "Return to the Code tab",
+      "target": "github.tab.code",
+      "narration": "Nice work organizing the backlog! Return to the Code tab.",
+      "ghostAction": { "type": "click", "target": "github.tab.code" },
+      "completion": { "op": "equals", "field": "repo.activeTab", "value": "code" },
+      "hint": "Click Code in the repository navigation bar.",
+      "commonMistake": "Staying on the Issues tab.",
+      "emotion": "celebrating"
+    }
+  ]
+}

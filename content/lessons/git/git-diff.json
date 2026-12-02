@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "git-diff",
+  "tool": "git-sim",
+  "title": "Comparing Changes with git diff",
+  "description": "Make an initial commit, edit a tracked file, and inspect line-by-line changes with git diff before staging.",
+  "difficulty": "beginner",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "Git Reference Manual — git-diff",
+      "url": "https://git-scm.com/docs/git-diff",
+      "author": "Git Community",
+      "licence": "GPL-2.0",
+      "usage": "Concepts verified for accuracy; all Sherpa lesson text is original.",
+      "retrievedAt": "2026-12-01"
+    }
+  ],
+  "steps": [
+    {
+      "id": "init-and-commit",
+      "title": "Create an initial commit",
+      "target": "git.terminal.input",
+      "narration": "Initialize the repo (`git init`), save `README.md`, stage it (`git add .`), and make your first commit (`git commit -m \"Initial commit\"`).",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git init" },
+      "completion": { "op": "inRange", "field": "git.commitCount", "min": 1, "max": 100 },
+      "allowedTargets": ["git.editor.input", "git.editor.save", "git.editor.new"],
+      "hint": "Run `git init`, save `README.md`, run `git add .`, then `git commit -m \"Initial commit\"`.",
+      "commonMistake": "Trying to run `git diff` on an untracked file — `git diff` compares tracked files.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "modify-tracked-file",
+      "title": "Modify the tracked file",
+      "target": "git.editor.save",
+      "narration": "Change the text inside `README.md` in the editor and click Save. Now the working tree differs from your last commit.",
+      "ghostAction": { "type": "click", "target": "git.editor.save" },
+      "completion": { "op": "inRange", "field": "git.modifiedCount", "min": 1, "max": 100 },
+      "allowedTargets": ["git.editor.input"],
+      "hint": "Edit the text in `README.md` so it is different from before, then click Save.",
+      "commonMistake": "Saving without changing the file content — Git won't see any modification.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "inspect-diff",
+      "title": "View the diff",
+      "target": "git.terminal.input",
+      "narration": "Run `git diff` to see the exact lines added (`+`) and removed (`-`) in your working tree.",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git diff" },
+      "completion": { "op": "equals", "field": "git.diffChecked", "value": true },
+      "hint": "Type `git diff` in the terminal and press Enter.",
+      "commonMistake": "Running `git add .` before `git diff` — once staged, plain `git diff` is empty unless you pass `--staged`.",
+      "cliExplanation": "`git diff` compares your working tree against the staging area (or HEAD).",
+      "emotion": "celebrating"
+    }
+  ]
+}

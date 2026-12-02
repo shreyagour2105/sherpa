@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "git-log",
+  "tool": "git-sim",
+  "title": "Exploring History with git log",
+  "description": "Build a multi-commit history and inspect commit IDs, branch pointers, and messages with git log.",
+  "difficulty": "beginner",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "Git Reference Manual — git-log",
+      "url": "https://git-scm.com/docs/git-log",
+      "author": "Git Community",
+      "licence": "GPL-2.0",
+      "usage": "Concepts verified for accuracy; all Sherpa lesson text is original.",
+      "retrievedAt": "2026-12-01"
+    }
+  ],
+  "steps": [
+    {
+      "id": "make-first-commit",
+      "title": "Create the first commit",
+      "target": "git.terminal.input",
+      "narration": "Initialize the repo (`git init`), save `README.md`, stage it (`git add .`), and commit (`git commit -m \"Initial commit\"`).",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git init" },
+      "completion": { "op": "inRange", "field": "git.commitCount", "min": 1, "max": 100 },
+      "allowedTargets": ["git.editor.input", "git.editor.save", "git.editor.new"],
+      "hint": "Run `git init`, save `README.md`, run `git add .`, then `git commit -m \"Initial commit\"`.",
+      "commonMistake": "Running `git log` before any commits exist.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "make-second-commit",
+      "title": "Create a second commit",
+      "target": "git.editor.save",
+      "narration": "Update `README.md` (or add a new file), click Save, then stage (`git add .`) and commit (`git commit -m \"Update docs\"`).",
+      "ghostAction": { "type": "click", "target": "git.editor.save" },
+      "completion": { "op": "inRange", "field": "git.commitCount", "min": 2, "max": 100 },
+      "allowedTargets": ["git.editor.input", "git.editor.new", "git.terminal.input"],
+      "hint": "Modify `README.md`, click Save, then run `git add .` and `git commit -m \"Update docs\"`.",
+      "commonMistake": "Trying to commit without saving and staging a new change first.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "view-commit-log",
+      "title": "Inspect history with git log",
+      "target": "git.terminal.input",
+      "narration": "Run `git log` (or `git log --oneline`) to list your commits from newest to oldest.",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git log" },
+      "completion": { "op": "equals", "field": "git.logChecked", "value": true },
+      "hint": "Type `git log` and press Enter.",
+      "commonMistake": "Looking only at `git status` — `git status` shows current changes, while `git log` shows past commits.",
+      "cliExplanation": "`git log` walks parent links starting from HEAD to display commit history.",
+      "emotion": "celebrating"
+    }
+  ]
+}

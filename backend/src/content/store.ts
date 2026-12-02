@@ -18,8 +18,8 @@ export const DEFAULT_CONTENT_DIR = path.resolve(path.dirname(fileURLToPath(impor
 /** The reviewed hero lesson per simulator, used as the labelled offline fallback. */
 const FALLBACK_LESSON_IDS: Record<string, string> = {
   'onshape-sim': 'cad-sketch-extrude',
-  'github-sim': 'github-repo-tour',
-  'git-sim': 'git-first-commit',
+  'github-sim': 'github-explore-repo',
+  'git-sim': 'git-init',
   'linux-sim': 'linux-navigate',
   'octave-sim': 'octave-command-window',
   'python-sim': 'python-values',
@@ -49,7 +49,8 @@ const readJson = async (file: string): Promise<unknown> => JSON.parse(await read
 export async function loadContent(dir: string = DEFAULT_CONTENT_DIR): Promise<ContentStore> {
   const lessons = new Map<string, Lesson>()
   const lessonDir = path.join(dir, 'lessons')
-  for (const f of (await readdir(lessonDir)).filter((f) => f.endsWith('.json')).sort()) {
+  const files = (await readdir(lessonDir, { recursive: true })).filter((f) => f.endsWith('.json')).sort()
+  for (const f of files) {
     const result = parseAndCheckLesson(await readJson(path.join(lessonDir, f)))
     if (!result.ok) throw new Error(`${f}:\n${result.issues.map((i) => `  ${i.path}: ${i.message}`).join('\n')}`)
     if (lessons.has(result.lesson.id)) throw new Error(`Duplicate lesson id ${result.lesson.id}`)

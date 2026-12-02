@@ -1,0 +1,114 @@
+[
+  {
+    "id": "GH01",
+    "topic": "Repositories",
+    "difficulty": "Easy",
+    "question": "Where does a repository's README usually appear on GitHub?",
+    "options": {
+      "A": "Only in the Settings tab",
+      "B": "On the repository's main page, below the file list",
+      "C": "In the Issues tab",
+      "D": "Only after cloning"
+    },
+    "correct_option": "B",
+    "explanation": "GitHub renders README.md on the repository's home page under the file list."
+  },
+  {
+    "id": "GH02",
+    "topic": "Branches",
+    "difficulty": "Easy",
+    "question": "Why make changes on a new branch instead of directly on main?",
+    "options": {
+      "A": "Branches are faster to download",
+      "B": "It keeps main stable while your work is reviewed",
+      "C": "Main cannot be edited",
+      "D": "Branches hide changes from everyone"
+    },
+    "correct_option": "B",
+    "explanation": "A branch isolates your changes so they can be reviewed and tested before they reach main."
+  },
+  {
+    "id": "GH03",
+    "topic": "Commits",
+    "difficulty": "Easy",
+    "question": "What makes a good commit message?",
+    "options": {
+      "A": "A single word like 'update'",
+      "B": "A short summary of what changed and why",
+      "C": "The full file contents",
+      "D": "Your username"
+    },
+    "correct_option": "B",
+    "explanation": "A concise summary lets reviewers and future readers understand the change without opening every file."
+  },
+  {
+    "id": "GH04",
+    "topic": "Pull requests",
+    "difficulty": "Easy",
+    "question": "What is a pull request?",
+    "options": {
+      "A": "A request to download a repository",
+      "B": "A proposal to merge changes from one branch into another, with discussion and review",
+      "C": "A bug report",
+      "D": "A way to delete a branch"
+    },
+    "correct_option": "B",
+    "explanation": "A pull request proposes merging a branch, shows the diff and collects review comments."
+  },
+  {
+    "id": "GH05",
+    "topic": "Reviews",
+    "difficulty": "Medium",
+    "question": "In a pull request review, what does 'Request changes' signal?",
+    "options": {
+      "A": "The PR is merged",
+      "B": "The reviewer found issues that should be fixed before merging",
+      "C": "The PR is closed permanently",
+      "D": "The reviewer approves"
+    },
+    "correct_option": "B",
+    "explanation": "Request changes blocks approval until the author addresses the comments."
+  },
+  {
+    "id": "GH06",
+    "topic": "Issues",
+    "difficulty": "Easy",
+    "question": "What are GitHub issues mainly used for?",
+    "options": {
+      "A": "Storing large files",
+      "B": "Tracking bugs, tasks and ideas",
+      "C": "Running code",
+      "D": "Hosting websites"
+    },
+    "correct_option": "B",
+    "explanation": "Issues track work items such as bugs, tasks and feature requests, and can be linked to pull requests."
+  },
+  {
+    "id": "GH07",
+    "topic": "Linking",
+    "difficulty": "Medium",
+    "question": "What happens when a merged pull request's description contains 'Closes #12'?",
+    "options": {
+      "A": "Issue #12 is deleted",
+      "B": "Issue #12 is closed automatically",
+      "C": "Issue #12 is assigned to you",
+      "D": "Nothing"
+    },
+    "correct_option": "B",
+    "explanation": "Closing keywords such as 'Closes #12' close the linked issue when the pull request is merged into the default branch."
+  },
+  {
+    "id": "GH08",
+    "topic": "Fork vs clone",
+    "difficulty": "Medium",
+    "question": "What is the difference between a fork and a clone?",
+    "options": {
+      "A": "They are identical",
+      "B": "A fork is your copy of a repository on GitHub; a clone is a copy on your computer",
+      "C": "A clone lives on GitHub; a fork lives on your computer",
+      "D": "Forks cannot be changed"
+    },
+    "correct_option": "B",
+    "explanation": "Forking creates a server-side copy under your account. Cloning downloads a repository to your machine."
+  }
+]

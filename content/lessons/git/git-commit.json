@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "git-commit",
+  "tool": "git-sim",
+  "title": "Recording Snapshots with git commit",
+  "description": "Stage your work and record a permanent snapshot in the commit graph with a clear commit message.",
+  "difficulty": "beginner",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "Git Reference Manual — git-commit",
+      "url": "https://git-scm.com/docs/git-commit",
+      "author": "Git Community",
+      "licence": "GPL-2.0",
+      "usage": "Concepts verified for accuracy; all Sherpa lesson text is original.",
+      "retrievedAt": "2026-12-01"
+    }
+  ],
+  "steps": [
+    {
+      "id": "init-repo",
+      "title": "Initialize repository",
+      "target": "git.terminal.input",
+      "narration": "Initialize the repository with `git init`.",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git init" },
+      "completion": { "op": "equals", "field": "git.initialized", "value": true },
+      "hint": "Type `git init` and press Enter.",
+      "commonMistake": "Trying to commit before initializing a repository.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "save-file",
+      "title": "Create a file",
+      "target": "git.editor.save",
+      "narration": "Write a line in `README.md` and click Save to add it to your working tree.",
+      "ghostAction": { "type": "click", "target": "git.editor.save" },
+      "completion": { "op": "inRange", "field": "git.workingFileCount", "min": 1, "max": 100 },
+      "allowedTargets": ["git.editor.input", "git.editor.new"],
+      "hint": "Click Save in the working file editor.",
+      "commonMistake": "Running `git add .` when no files exist yet.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "stage-file",
+      "title": "Stage the file",
+      "target": "git.terminal.input",
+      "narration": "Stage `README.md` with `git add .` so it is ready to be committed.",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git add ." },
+      "completion": { "op": "inRange", "field": "git.stagedCount", "min": 1, "max": 100 },
+      "hint": "Type `git add .` and press Enter.",
+      "commonMistake": "Running `git commit` without staging first — Git will say 'nothing to commit'.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "commit-snapshot",
+      "title": "Commit with a message",
+      "target": "git.terminal.input",
+      "narration": "Record your first snapshot by running `git commit -m \"Initial commit\"`. Watch the Commit Graph on the right update!",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git commit -m \"Initial commit\"" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "inRange", "field": "git.commitCount", "min": 1, "max": 100 },
+          { "op": "equals", "field": "git.stagedCount", "value": 0 }
+        ]
+      },
+      "hint": "Type `git commit -m \"Initial commit\"` and press Enter.",
+      "commonMistake": "Forgetting `-m` or omitting quotes around a multi-word commit message.",
+      "cliExplanation": "`git commit -m \"...\"` creates a new commit node pointing to its parent and advances the current branch.",
+      "emotion": "celebrating"
+    }
+  ]
+}

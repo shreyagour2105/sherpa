@@ -1,0 +1,46 @@
+services:
+  - type: web
+    name: sherpa
+    runtime: docker
+    dockerfilePath: backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "true"
+      - key: CORS_ORIGINS
+        sync: false
+      - key: SUPABASE_URL
+        value: https://ackkdfdwjzvzoukevurp.supabase.co
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_MODEL
+        value: gemini-3.1-flash-lite
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_FALLBACK_MODEL
+        sync: false
+      - key: AWS_REGION
+        value: us-east-1
+      - key: BEDROCK_MODEL_ID
+        value: us.anthropic.claude-haiku-4-5-20251001-v1:0
+      - key: BEDROCK_TIMEOUT_MS
+        value: "18000"
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: ELEVENLABS_VOICE_ID
+        value: XrExE9yKIg1WjnnlVkGX
+      - key: ELEVENLABS_TTS_MODEL
+        value: eleven_multilingual_v2
+      - key: ELEVENLABS_STT_MODEL
+        value: scribe_v1
+      - key: OBSERVABILITY_ADMIN_TOKEN
+        sync: false
+      - key: OBSERVABILITY_RETENTION_DAYS
+        value: 7
+      - key: OBSERVABILITY_MAX_EVENTS
+        value: 50000

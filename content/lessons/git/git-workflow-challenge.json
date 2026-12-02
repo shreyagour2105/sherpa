@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "id": "git-workflow-challenge",
+  "tool": "git-sim",
+  "title": "Full Git Workflow Challenge",
+  "description": "Put everything together: initialize a repo, commit on main, build a feature on a new branch, merge it back, and push to origin.",
+  "difficulty": "advanced",
+  "estimatedDuration": 7,
+  "sources": [
+    {
+      "title": "Pro Git Book — Distributed Workflows",
+      "url": "https://git-scm.com/book/en/v2",
+      "author": "Scott Chacon & Ben Straub",
+      "licence": "CC BY-NC-SA 3.0",
+      "usage": "Concepts verified for accuracy; all Sherpa lesson text is original.",
+      "retrievedAt": "2026-12-01"
+    }
+  ],
+  "steps": [
+    {
+      "id": "bootstrap-repo",
+      "title": "Initialize and make first commit",
+      "target": "git.terminal.input",
+      "narration": "Initialize the repository (`git init`), save `README.md`, stage it (`git add .`), and commit (`git commit -m \"Initial commit\"`).",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git init" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "git.initialized", "value": true },
+          { "op": "inRange", "field": "git.commitCount", "min": 1, "max": 100 }
+        ]
+      },
+      "allowedTargets": ["git.editor.input", "git.editor.save", "git.editor.new"],
+      "hint": "Run `git init`, save `README.md`, run `git add .`, and `git commit -m \"Initial commit\"`.",
+      "commonMistake": "Trying to branch before making an initial commit.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "feature-branch-commit",
+      "title": "Build a feature on a new branch",
+      "target": "git.terminal.input",
+      "narration": "Create and switch to a branch (`git switch -c feat/ui`), save a change to a file, stage it (`git add .`), and commit it.",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git switch -c feat/ui" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "inRange", "field": "git.branchCount", "min": 2, "max": 50 },
+          { "op": "inRange", "field": "git.commitCount", "min": 2, "max": 100 },
+          { "op": "notEquals", "field": "git.currentBranch", "value": "main" }
+        ]
+      },
+      "allowedTargets": ["git.editor.input", "git.editor.save", "git.editor.new"],
+      "hint": "Run `git switch -c feat/ui`, edit and save a file, then run `git add .` and `git commit -m \"Add feature\"`.",
+      "commonMistake": "Committing on `main` instead of switching to the feature branch first.",
+      "emotion": "curious"
+    },
+    {
+      "id": "merge-to-main",
+      "title": "Switch to main and merge",
+      "target": "git.terminal.input",
+      "narration": "Switch back to `main` (`git switch main`) and merge your feature branch (`git merge feat/ui`).",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git switch main" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "git.currentBranch", "value": "main" },
+          { "op": "inRange", "field": "git.mergedCount", "min": 1, "max": 100 }
+        ]
+      },
+      "hint": "Run `git switch main` followed by `git merge feat/ui`.",
+      "commonMistake": "Attempting to merge while still checked out on the feature branch.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "configure-and-push",
+      "title": "Configure remote and push",
+      "target": "git.terminal.input",
+      "narration": "Add a remote (`git remote add origin https://example.com/app.git`) and push `main` (`git push origin main`).",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git push origin main" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "git.remoteConfigured", "value": true },
+          { "op": "inRange", "field": "git.pushedCount", "min": 1, "max": 100 }
+        ]
+      },
+      "hint": "Run `git remote add origin https://example.com/app.git`, then `git push origin main`.",
+      "commonMistake": "Running `git push` without adding `origin` first.",
+      "emotion": "celebrating"
+    }
+  ]
+}

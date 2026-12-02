@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "octave-matrices",
+  "tool": "octave-sim",
+  "title": "Creating 2D matrices and special constructors",
+  "description": "Construct 2D matrices with bracket notation and standard builders like zeros, ones, eye, and size.",
+  "difficulty": "beginner",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "GNU Octave Manual — Famous Matrices and Constructors",
+      "url": "https://docs.octave.org/latest/Special-Utility-Matrices.html",
+      "usage": "Concepts paraphrased for 2D matrix literals and zeros/ones/eye/size."
+    }
+  ],
+  "steps": [
+    {
+      "id": "matrix-literal",
+      "title": "Build a 2x2 matrix",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "Combine spaces and semicolons to build a 2D matrix. Run A = [1 2; 3 4] and watch it appear in the Matrix Inspector.",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "A = [1 2; 3 4]" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.hasMatrix", "value": true },
+          { "op": "equals", "field": "octave.matrixRows", "value": 2 },
+          { "op": "equals", "field": "octave.matrixCols", "value": 2 }
+        ]
+      },
+      "hint": "Type A = [1 2; 3 4] and run it.",
+      "commonMistake": "Making rows of different lengths inside brackets.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "zeros-matrix",
+      "title": "Create a matrix of zeros",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "zeros(rows, cols) preallocates a matrix filled with 0. Run Z = zeros(2, 3) to create a 2x3 matrix.",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "Z = zeros(2, 3)" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.matrixRows", "value": 2 },
+          { "op": "equals", "field": "octave.matrixCols", "value": 3 }
+        ]
+      },
+      "hint": "Type Z = zeros(2, 3) and press Enter or click Run.",
+      "commonMistake": "Passing only one argument zeros(3), which creates a 3x3 square matrix.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "identity-matrix",
+      "title": "Create an identity matrix",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "eye(n) creates an n-by-n identity matrix with 1s on the main diagonal. Run I = eye(3).",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "I = eye(3)" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.matrixRows", "value": 3 },
+          { "op": "equals", "field": "octave.matrixCols", "value": 3 }
+        ]
+      },
+      "hint": "Type I = eye(3) and run it.",
+      "commonMistake": "Using id(3) instead of eye(3).",
+      "emotion": "neutral"
+    },
+    {
+      "id": "check-size",
+      "title": "Inspect matrix dimensions with size",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "size(Z) returns a 1x2 vector [rows cols] of Z's dimensions. Run size(Z).",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "size(Z)" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.lastResultType", "value": "vector" },
+          { "op": "equals", "field": "octave.matrixCols", "value": 2 }
+        ]
+      },
+      "hint": "Type size(Z) and press Enter or click Run.",
+      "commonMistake": "Using length(Z), which only returns the largest dimension.",
+      "emotion": "celebrating"
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "id": "octave-indexing",
+  "tool": "octave-sim",
+  "title": "1-based indexing and slicing",
+  "description": "Access individual elements, rows, and columns in Octave using 1-based (row, column) indexing and the colon wildcard.",
+  "difficulty": "intermediate",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "GNU Octave Manual — Index Expressions",
+      "url": "https://docs.octave.org/latest/Index-Expressions.html",
+      "usage": "Concepts paraphrased for 1-based matrix indexing and colon slicing."
+    }
+  ],
+  "steps": [
+    {
+      "id": "setup-matrix",
+      "title": "Define a 2x3 matrix",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "Create a 2x3 matrix by running A = [10 20 30; 40 50 60].",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "A = [10 20 30; 40 50 60]" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.matrixRows", "value": 2 },
+          { "op": "equals", "field": "octave.matrixCols", "value": 3 }
+        ]
+      },
+      "hint": "Type A = [10 20 30; 40 50 60] and run it.",
+      "commonMistake": "Forgetting the semicolon between the two rows.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "index-element",
+      "title": "Read element at row 2, column 3",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "Octave uses 1-based indexing with parentheses. Run A(2, 3) to extract the bottom-right element (60).",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "A(2, 3)" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.lastResultScalar", "value": 60 },
+          { "op": "inRange", "field": "octave.indexedCount", "min": 1, "max": 100 }
+        ]
+      },
+      "hint": "Type A(2, 3) and press Enter or click Run.",
+      "commonMistake": "Using 0-based indexing like A(1, 2) or square brackets A[2, 3].",
+      "emotion": "neutral"
+    },
+    {
+      "id": "slice-row",
+      "title": "Extract an entire row with :",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "A colon : means all indices along that dimension. Run A(1, :) to extract the first row [10 20 30].",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "A(1, :)" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.matrixRows", "value": 1 },
+          { "op": "equals", "field": "octave.matrixCols", "value": 3 },
+          { "op": "inRange", "field": "octave.indexedCount", "min": 2, "max": 100 }
+        ]
+      },
+      "hint": "Type A(1, :) and run the command.",
+      "commonMistake": "Swapping row and column positions as A(:, 1).",
+      "emotion": "curious"
+    },
+    {
+      "id": "slice-col",
+      "title": "Extract an entire column with :",
+      "target": "octave.command.input",
+      "allowedTargets": ["octave.command.input", "octave.command.run"],
+      "narration": "Now extract the second column as a 2x1 column vector by running A(:, 2).",
+      "ghostAction": { "type": "type", "target": "octave.command.input", "value": "A(:, 2)" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "octave.matrixRows", "value": 2 },
+          { "op": "equals", "field": "octave.matrixCols", "value": 1 },
+          { "op": "inRange", "field": "octave.indexedCount", "min": 3, "max": 100 }
+        ]
+      },
+      "hint": "Type A(:, 2) and press Enter or click Run.",
+      "commonMistake": "Forgetting the comma between : and 2.",
+      "emotion": "celebrating"
+    }
+  ]
+}

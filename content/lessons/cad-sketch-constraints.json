@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "id": "cad-sketch-constraints",
+  "tool": "onshape-sim",
+  "title": "Sketch constraints and precision",
+  "description": "Use Equal sides and Centred constraints so a square stays square and sits on the origin when you resize it, then extrude it 12 mm.",
+  "difficulty": "beginner",
+  "estimatedDuration": 6,
+  "sources": [
+    {
+      "title": "Sherpa team \u2014 original lesson",
+      "usage": "Written by the Sherpa team for the 3D CAD practice viewport."
+    }
+  ],
+  "steps": [
+    {
+      "id": "equal-sides",
+      "title": "Constrain the sides equal",
+      "target": "cad.toolbar.sketch",
+      "narration": "Sketch a rectangle on the Top plane, apply Equal sides, then set the width to 36 mm. The height follows because the constraint keeps the shape square.",
+      "ghostAction": {
+        "type": "click",
+        "target": "cad.toolbar.sketch"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "mode",
+            "value": "sketch"
+          },
+          {
+            "op": "equals",
+            "field": "sketch.hasEqual",
+            "value": true
+          },
+          {
+            "op": "equals",
+            "field": "sketch.isSquare",
+            "value": true
+          },
+          {
+            "op": "inRange",
+            "field": "sketch.width",
+            "min": 36,
+            "max": 36
+          }
+        ]
+      },
+      "allowedTargets": [
+        "cad.tree.plane.top",
+        "cad.viewport.plane.top",
+        "cad.toolbar.sketch",
+        "cad.toolbar.rectangle",
+        "cad.viewport",
+        "cad.props.place-rectangle",
+        "cad.props.constraint-equal",
+        "cad.props.width",
+        "cad.props.height"
+      ],
+      "hint": "Rectangle \u2192 Equal sides \u2192 Width 36.",
+      "commonMistake": "Typing both dimensions by hand: the constraint does the matching for you.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "centre-sketch",
+      "title": "Centre it on the origin",
+      "target": "cad.props.constraint-centered",
+      "narration": "Apply the Centred constraint so the square sits symmetrically about the origin.",
+      "ghostAction": {
+        "type": "click",
+        "target": "cad.props.constraint-centered"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "sketch.hasEqual",
+            "value": true
+          },
+          {
+            "op": "equals",
+            "field": "sketch.hasCentered",
+            "value": true
+          },
+          {
+            "op": "equals",
+            "field": "sketch.centered",
+            "value": true
+          },
+          {
+            "op": "inRange",
+            "field": "sketch.width",
+            "min": 36,
+            "max": 36
+          }
+        ]
+      },
+      "allowedTargets": [
+        "cad.props.constraint-centered",
+        "cad.props.constraint-equal",
+        "cad.props.width"
+      ],
+      "hint": "Click Centred in the Constraints list.",
+      "commonMistake": "Moving the shape by eye: constraints are exact.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "extrude-constrained",
+      "title": "Extrude the constrained square 12 mm",
+      "target": "cad.toolbar.finish-sketch",
+      "narration": "Finish the sketch and extrude it 12 mm. The solid keeps the constrained 36 \u00d7 36 mm profile.",
+      "ghostAction": {
+        "type": "click",
+        "target": "cad.toolbar.finish-sketch"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "solid.count",
+            "value": 1
+          },
+          {
+            "op": "inRange",
+            "field": "solid.width",
+            "min": 36,
+            "max": 36
+          },
+          {
+            "op": "inRange",
+            "field": "solid.height",
+            "min": 36,
+            "max": 36
+          },
+          {
+            "op": "inRange",
+            "field": "solid.depth",
+            "min": 12,
+            "max": 12
+          },
+          {
+            "op": "equals",
+            "field": "profile.constraintCount",
+            "value": 2
+          }
+        ]
+      },
+      "allowedTargets": [
+        "cad.toolbar.finish-sketch",
+        "cad.toolbar.extrude",
+        "cad.viewport.profile",
+        "cad.tree.sketch",
+        "cad.props.extrude-profile",
+        "cad.props.depth",
+        "cad.props.extrude-confirm"
+      ],
+      "hint": "Finish sketch \u2192 Extrude \u2192 12 \u2192 Confirm.",
+      "commonMistake": "Cancelling the sketch loses the constraints; finish it instead.",
+      "emotion": "encouraging"
+    }
+  ]
+}

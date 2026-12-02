@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "git-init",
+  "tool": "git-sim",
+  "title": "Initializing a Git Repository",
+  "description": "Turn an ordinary project folder into a tracked Git repository with git init, create your first file, and inspect its status.",
+  "difficulty": "beginner",
+  "estimatedDuration": 3,
+  "sources": [
+    {
+      "title": "Git Reference Manual — git-init",
+      "url": "https://git-scm.com/docs/git-init",
+      "author": "Git Community",
+      "licence": "GPL-2.0",
+      "usage": "Concepts verified for accuracy; all Sherpa lesson text is original.",
+      "retrievedAt": "2026-12-01"
+    }
+  ],
+  "steps": [
+    {
+      "id": "run-git-init",
+      "title": "Initialize the repository",
+      "target": "git.terminal.input",
+      "narration": "A folder isn't tracked by Git until you initialize it. Type `git init` in the terminal and press Enter to create a new repository.",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git init" },
+      "completion": { "op": "equals", "field": "git.initialized", "value": true },
+      "hint": "Type `git init` in the terminal input at the bottom left and press Enter.",
+      "commonMistake": "Running `git status` before `git init` — Git will report that the folder is not a repository yet.",
+      "cliExplanation": "`git init` creates a hidden `.git` directory that stores your commit history and branches.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "create-first-file",
+      "title": "Save a file to the working tree",
+      "target": "git.editor.save",
+      "narration": "Now let's add some content to `README.md` in the working tree. Write a line in the editor and click Save.",
+      "ghostAction": { "type": "click", "target": "git.editor.save" },
+      "completion": { "op": "inRange", "field": "git.workingFileCount", "min": 1, "max": 100 },
+      "allowedTargets": ["git.editor.input", "git.editor.new"],
+      "hint": "Edit `README.md` in the top-left editor and click the Save button.",
+      "commonMistake": "Forgetting to click Save after typing in the editor.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "check-initial-status",
+      "title": "Inspect repository status",
+      "target": "git.terminal.input",
+      "narration": "Run `git status` to see how Git sees your new file. Notice it appears as an untracked file.",
+      "ghostAction": { "type": "type", "target": "git.terminal.input", "value": "git status" },
+      "completion": { "op": "equals", "field": "git.statusChecked", "value": true },
+      "hint": "Type `git status` in the terminal and press Enter.",
+      "commonMistake": "Expecting `git init` to automatically track existing or newly saved files.",
+      "cliExplanation": "`git status` reports the current branch, staged changes, modified files, and untracked files.",
+      "emotion": "celebrating"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { C_T } from '@sherpa/shared'
 import { CodeEditor } from '../practice/CodeEditor'
-import { Terminal } from '../practice/Terminal'
+import { Terminal } from '../practice/TerminalView'
 import type { PracticeViewProps } from '../practice/types'
 import { SimFrame } from '../practice/ui'
 import { PROMPT, type CState } from './cModel'

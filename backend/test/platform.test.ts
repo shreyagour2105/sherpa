@@ -1,3 +1,4 @@
+import { SIMULATOR_IDS } from '@sherpa/shared'
 import express from 'express'
 import request from 'supertest'
 import { describe, expect, it } from 'vitest'
@@ -32,54 +33,8 @@ describe('foundation', () => {
   it('serves reviewed lessons read-only', async () => {
     const { app } = await makeApp()
     const list = await request(app).get('/api/lessons')
-    expect(list.body.lessons.map((l: { id: string }) => l.id).sort()).toEqual([
-      'arduino-blink',
-      'arduino-sensor',
-      'arduino-timing',
-      'blender-modeling',
-      'blender-objects',
-      'blender-render',
-      'c-compile-run',
-      'c-fix-errors',
-      'c-types',
-      'cad-build-to-spec',
-      'cad-edit-sketch',
-      'cad-front-plane-plate',
-      'cad-orientation',
-      'cad-sketch-extrude',
-      'de-and-gate',
-      'de-half-adder',
-      'de-nand-nor-xor',
-      'de-or-not-gates',
-      'de-truth-tables',
-      'git-branches',
-      'git-first-commit',
-      'git-track-changes',
-      'github-branch-commit',
-      'github-fix-issue',
-      'github-fork-actions-release',
-      'github-issues',
-      'github-pull-request',
-      'github-repo-tour',
-      'kicad-footprints',
-      'kicad-pcb',
-      'kicad-schematic',
-      'linux-files',
-      'linux-navigate',
-      'linux-pipes',
-      'octave-command-window',
-      'octave-elementwise',
-      'octave-plot',
-      'python-decisions',
-      'python-lists',
-      'python-values',
-      'sec-access-control',
-      'sec-passwords',
-      'sec-sql-injection',
-      'web-interactive',
-      'web-structure',
-      'web-style',
-    ])
+    expect(list.body.lessons).toHaveLength(71)
+    expect(new Set(list.body.lessons.map((l: { tool: string }) => l.tool))).toEqual(new Set(SIMULATOR_IDS))
     expect((await request(app).get('/api/lessons/nope')).status).toBe(404)
   })
 

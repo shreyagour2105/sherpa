@@ -27,6 +27,23 @@ export interface CourseModule {
   summary: string
 }
 
+export interface CurriculumItem {
+  id: string
+  title: string
+  lessonId?: string
+  /** Opens a challenge-lab style independent assessment (see features/learning/assessments.ts). */
+  assessmentId?: string
+  status: 'available' | 'upcoming'
+  note?: string
+}
+
+export interface CurriculumModule {
+  id: string
+  title: string
+  summary: string
+  items: CurriculumItem[]
+}
+
 export interface Course {
   id: string
   title: string
@@ -38,6 +55,7 @@ export interface Course {
   prerequisites: string[]
   objectives: string[]
   modules: CourseModule[]
+  curriculum?: CurriculumModule[]
   resources: CourseResource[]
   status: CourseStatus
   simulator?: SimulatorId
@@ -62,27 +80,79 @@ const INPUTS: CourseInput[] = [
     title: '3D CAD Fundamentals',
     category: 'Engineering',
     description:
-      'Move around a 3D workspace, sketch on a reference plane, set exact dimensions and extrude a flat drawing into a solid part.',
+      'Move around a 3D workspace, sketch on a reference plane, set exact dimensions, extrude solids, round edges with fillets, and build a practical bracket.',
     difficulty: 'Beginner',
     prerequisites: ['None. A mouse or trackpad helps for orbiting the view.'],
     objectives: [
       'Orbit, pan, zoom and reset a 3D view',
       'Choose the right reference plane for how a part will face',
       'Draw a rectangle and give it exact dimensions',
-      'Extrude a closed profile into a solid',
-      'Edit a finished sketch instead of redrawing it',
-      'Build a part from a written spec and check it',
+      'Extrude a closed profile into a solid and apply a fillet',
     ],
     modules: [
-      { title: 'Finding your way around', summary: 'Camera controls and the three reference planes.' },
-      { title: 'Sketch and extrude', summary: 'From a dimensioned 60 × 40 mm rectangle to a 20 mm solid block.' },
-      { title: 'Pick the right plane', summary: 'An upright 80 × 50 × 6 mm wall plate sketched on the Front plane.' },
-      { title: 'Edit a sketch', summary: 'Change a finished draft to a new 90 × 30 mm spec, then extrude it.' },
-      { title: 'Build to a spec', summary: 'A 120 × 80 × 25 mm base plate with less guidance, checked at the end.' },
+      { title: 'Getting Started', summary: 'Viewport orientation, camera controls, and reference planes.' },
+      { title: 'Sketching Fundamentals', summary: 'Rectangle sketching and exact millimetre dimensioning.' },
+      { title: '3D Modelling', summary: 'Extrusion, solid creation, and rounded edge fillets.' },
+      { title: 'Practical Projects', summary: 'Independent bracket modelling challenge.' },
+    ],
+    curriculum: [
+      {
+        id: 'mod-getting-started',
+        title: 'Module 1: Getting Started',
+        summary: 'Viewport navigation and reference planes.',
+        items: [
+          { id: 'cad-orientation', title: 'Finding your way around 3D CAD', lessonId: 'cad-orientation', status: 'available' },
+          { id: 'cad-camera-controls', title: 'Camera controls: orbit, pan, zoom and reset', lessonId: 'cad-camera-controls', status: 'available' },
+          { id: 'cad-sketch-planes', title: 'Understanding Top, Front and Right sketch planes', lessonId: 'cad-sketch-planes', status: 'available' },
+        ],
+      },
+      {
+        id: 'mod-sketching',
+        title: 'Module 2: Sketching Fundamentals',
+        summary: '2D profiles and dimensional precision.',
+        items: [
+          { id: 'cad-sketch-extrude', title: 'Sketch a rectangle and extrude a block', lessonId: 'cad-sketch-extrude', status: 'available' },
+          { id: 'cad-sketch-circles', title: 'Drawing and dimensioning circles', lessonId: 'cad-sketch-circles', status: 'available' },
+          { id: 'cad-sketch-constraints', title: 'Sketch constraints and precision', lessonId: 'cad-sketch-constraints', status: 'available' },
+        ],
+      },
+      {
+        id: 'mod-modelling',
+        title: 'Module 3: 3D Modelling',
+        summary: 'Solids and edge finishing.',
+        items: [
+          { id: 'cad-extrusion-solids', title: 'Extrusion and solid creation', lessonId: 'cad-extrusion-solids', status: 'available' },
+          { id: 'cad-fillets-edges', title: 'Fillets and rounded edges', lessonId: 'cad-fillets-edges', status: 'available' },
+          { id: 'cad-holes-cutouts', title: 'Creating holes and cutouts', lessonId: 'cad-holes-cutouts', status: 'available' },
+          { id: 'cad-chamfers', title: 'Chamfers and edge finishing', lessonId: 'cad-chamfers', status: 'available' },
+        ],
+      },
+      {
+        id: 'mod-projects',
+        title: 'Module 4: Practical Projects',
+        summary: 'Apply your skills independently.',
+        items: [
+          { id: 'cad-name-tag', title: 'Design a 3D printable name tag', assessmentId: 'cad-name-tag', status: 'available', note: 'Independent project: plate, key-ring hole and label recess' },
+          { id: 'cad-mounting-bracket', title: 'Design a mounting bracket', lessonId: 'cad-mounting-bracket', status: 'available' },
+          { id: 'cad-independent-challenge', title: 'Independent modelling challenge', assessmentId: 'cad-independent-challenge', status: 'available', note: 'Independent project: a mounting plate with five holes' },
+        ],
+      },
     ],
     resources: [{ title: 'FreeCAD Documentation', url: 'https://wiki.freecad.org/', note: 'Concepts checked against; no text copied' }],
     simulator: 'onshape-sim',
-    plannedLessonIds: ['cad-orientation', 'cad-sketch-extrude', 'cad-front-plane-plate', 'cad-edit-sketch', 'cad-build-to-spec'],
+    plannedLessonIds: [
+      'cad-orientation',
+      'cad-camera-controls',
+      'cad-sketch-planes',
+      'cad-sketch-extrude',
+      'cad-extrusion-solids',
+      'cad-fillets-edges',
+      'cad-holes-cutouts',
+      'cad-sketch-circles',
+      'cad-sketch-constraints',
+      'cad-chamfers',
+      'cad-mounting-bracket',
+    ],
   },
   {
     id: 'digital-electronics',
@@ -114,35 +184,65 @@ const INPUTS: CourseInput[] = [
     title: 'GitHub Essentials',
     category: 'Developer tools',
     description:
-      'Work like a real team in a practice repository: read a project, branch and commit, review and merge pull requests, track work in issues, and publish a release. Nothing is pushed to real GitHub.',
+      'Branch, edit Markdown, commit, open and review pull requests, track issues and merge changes in a simulated practice repository.',
     difficulty: 'Beginner',
-    prerequisites: ['None. Git Fundamentals helps but isn’t required.'],
+    prerequisites: ['None'],
     objectives: [
-      'Read a repository: README, files, history and clone address',
-      'Make changes safely on a branch with clear commits',
-      'Open, review, comment on and merge a pull request',
-      'Write, label, assign and close issues',
-      'Link a pull request so merging closes an issue',
-      'Fork a project, read an Actions run and publish a release',
+      'Explore repository files, branches, and Markdown documentation',
+      'Create a branch, edit a file, and commit changes',
+      'Open, review, comment on, and approve a pull request',
+      'Track issues with labels and merge reviewed changes into main',
     ],
     modules: [
-      { title: 'Find your way around', summary: 'README, history, clone, issues, stars and watching.' },
-      { title: 'Branches and commits', summary: 'Fix a typo on a branch and commit it with a clear message.' },
-      { title: 'Pull requests', summary: 'Review a teammate’s branch: diff, checks, comment, merge, delete.' },
-      { title: 'Issues', summary: 'A specific title, labels, an assignee, and closing with a note.' },
-      { title: 'Fix an issue end to end', summary: 'Branch, fix, “Fixes #1”, check CI and merge — with less guidance.' },
-      { title: 'Forks, Actions and releases', summary: 'Fork, read a workflow run, and publish v1.0.0.' },
-      { title: 'Not covered yet', summary: 'Projects, Discussions, Wiki, Codespaces, branch protection and settings.' },
+      { title: 'Repository orientation', summary: 'Navigate repository structure and edit Markdown documentation.' },
+      { title: 'Collaboration', summary: 'Branch, commit, open a pull request, and review diffs.' },
+      { title: 'Project participation', summary: 'Track issues and merge reviewed pull requests safely.' },
     ],
-    resources: [{ title: 'GitHub Docs', url: 'https://docs.github.com/', note: 'Content licensed CC BY 4.0' }],
+    curriculum: [
+      {
+        id: 'gh-mod-orientation',
+        title: 'Module 1: Repository orientation',
+        summary: 'Explore files, branches, and Markdown documentation.',
+        items: [
+          { id: 'github-explore-repo', title: 'Explore a repository', lessonId: 'github-explore-repo', status: 'available' },
+          { id: 'github-markdown-docs', title: 'Markdown documentation', lessonId: 'github-markdown-docs', status: 'available' },
+        ],
+      },
+      {
+        id: 'gh-mod-collaboration',
+        title: 'Module 2: Collaboration',
+        summary: 'Branching, committing, pull requests, and code review.',
+        items: [
+          { id: 'github-branches', title: 'Create and switch branches', lessonId: 'github-branches', status: 'available' },
+          { id: 'github-edit-commit', title: 'Edit and commit changes', lessonId: 'github-edit-commit', status: 'available' },
+          { id: 'github-first-pr', title: 'Your first pull request', lessonId: 'github-first-pr', status: 'available' },
+          { id: 'github-review-pr', title: 'Review a pull request', lessonId: 'github-review-pr', status: 'available' },
+        ],
+      },
+      {
+        id: 'gh-mod-participation',
+        title: 'Module 3: Project participation',
+        summary: 'Issues, labels, and merging contributions.',
+        items: [
+          { id: 'github-issues', title: 'Issues and project collaboration', lessonId: 'github-issues', status: 'available' },
+          { id: 'github-merge-pr', title: 'Merge your first contribution', lessonId: 'github-merge-pr', status: 'available' },
+        ],
+      },
+    ],
+    resources: [
+      { title: 'GitHub Skills', url: 'https://skills.github.com/', note: 'MIT License' },
+      { title: 'GitHub Docs', url: 'https://docs.github.com/', note: 'Content licensed CC BY 4.0' },
+    ],
     simulator: 'github-sim',
     plannedLessonIds: [
-      'github-repo-tour',
-      'github-branch-commit',
-      'github-pull-request',
+      'github-explore-repo',
+      'github-markdown-docs',
+      'github-branches',
+      'github-edit-commit',
+      'github-first-pr',
+      'github-review-pr',
       'github-issues',
-      'github-fix-issue',
-      'github-fork-actions-release',
+      'github-merge-pr',
     ],
   },
   {
@@ -150,51 +250,141 @@ const INPUTS: CourseInput[] = [
     title: 'Git Fundamentals',
     category: 'Developer tools',
     description:
-      'Track changes from the command line in a practice terminal: init, status, add, commit, diff, log, branches and merging. Nothing runs on your computer.',
+      'Track changes from the command line: init, status, add, commit, diff, log, branch, switch, merge and simulated remotes.',
     difficulty: 'Beginner',
     prerequisites: ['None. Comfort typing commands helps but isn’t required.'],
     objectives: [
-      'Turn a folder into a repository and read git status',
-      'Stage and commit changes with clear messages',
-      'See exactly what changed with git diff',
-      'Read the history with git log',
-      'Create a branch, commit on it and merge it back',
+      'Initialise a repository and inspect untracked, modified, and staged files',
+      'Stage and commit snapshots with clear commit messages',
+      'Inspect changes and history with diff, log, and HEAD',
+      'Branch, switch, merge, and collaborate with simulated remotes',
     ],
     modules: [
-      { title: 'Your first commit', summary: 'git init, status, add, commit and log.' },
-      { title: 'Track a change', summary: 'Edit a file, read the diff, stage and commit it.' },
-      { title: 'Branches', summary: 'Work on a branch, switch back to main and merge.' },
+      { title: 'Getting started', summary: 'Initialise a repository, inspect status, stage, and commit.' },
+      { title: 'Working with history', summary: 'Inspect diffs, read commit logs, branch, and merge.' },
+      { title: 'Practical collaboration', summary: 'Simulate remotes and complete an end-to-end Git workflow.' },
+    ],
+    curriculum: [
+      {
+        id: 'git-mod-start',
+        title: 'Module 1: Getting started',
+        summary: 'Repository initialisation, working tree status, staging, and commits.',
+        items: [
+          { id: 'git-init', title: 'Understanding version control', lessonId: 'git-init', status: 'available' },
+          { id: 'git-status', title: 'Inspect repository status', lessonId: 'git-status', status: 'available' },
+          { id: 'git-add', title: 'Staging changes', lessonId: 'git-add', status: 'available' },
+          { id: 'git-commit', title: 'Making your first commit', lessonId: 'git-commit', status: 'available' },
+        ],
+      },
+      {
+        id: 'git-mod-history',
+        title: 'Module 2: Working with history',
+        summary: 'Diffs, commit history, HEAD, branching, and merging.',
+        items: [
+          { id: 'git-diff', title: 'Inspect changes', lessonId: 'git-diff', status: 'available' },
+          { id: 'git-log', title: 'Understanding commit history', lessonId: 'git-log', status: 'available' },
+          { id: 'git-branching', title: 'Branching', lessonId: 'git-branching', status: 'available' },
+          { id: 'git-merging', title: 'Merging', lessonId: 'git-merging', status: 'available' },
+        ],
+      },
+      {
+        id: 'git-mod-collab',
+        title: 'Module 3: Practical collaboration',
+        summary: 'Simulated remotes and an independent Git workflow challenge.',
+        items: [
+          { id: 'git-remotes', title: 'Remote repository concepts', lessonId: 'git-remotes', status: 'available' },
+          { id: 'git-workflow-challenge', title: 'Complete Git workflow challenge', lessonId: 'git-workflow-challenge', status: 'available' },
+        ],
+      },
     ],
     resources: [
-      { title: 'Git reference documentation', url: 'https://git-scm.com/docs' },
+      { title: 'Software Carpentry: Version Control with Git', url: 'https://swcarpentry.github.io/git-novice/', note: 'CC BY 4.0' },
+      { title: 'Learn Git Branching', url: 'https://learngitbranching.js.org/', note: 'MIT License' },
       { title: 'Pro Git (book)', url: 'https://git-scm.com/book/en/v2', note: 'CC BY-NC-SA; linked only' },
-      { title: 'Software Carpentry: Version Control with Git', url: 'https://swcarpentry.github.io/git-novice/' },
     ],
     simulator: 'git-sim',
-    plannedLessonIds: ['git-first-commit', 'git-track-changes', 'git-branches'],
+    plannedLessonIds: [
+      'git-init',
+      'git-status',
+      'git-add',
+      'git-commit',
+      'git-diff',
+      'git-log',
+      'git-branching',
+      'git-merging',
+      'git-remotes',
+      'git-workflow-challenge',
+    ],
   },
   {
     id: 'numerical-computing',
     title: 'MATLAB and GNU Octave',
     category: 'Engineering',
     description:
-      'Use a numerical computing Command Window to store variables, work on whole vectors at once, avoid the matrix-vs-element-wise trap and plot a labelled function.',
+      'Use an Octave-inspired numerical computing environment to build vectors, manipulate matrices, solve linear systems and plot waveforms.',
     difficulty: 'Beginner',
     prerequisites: ['High-school algebra'],
     objectives: [
-      'Create variables, vectors and matrices',
-      'Use element-wise operations (.* ./ .^) correctly',
-      'Summarise data with functions like mean and sum',
-      'Plot a function and label the axes',
+      'Evaluate arithmetic expressions and store workspace variables',
+      'Create vectors and matrices using 1-based indexing and colon ranges',
+      'Perform matrix and element-wise operations and solve linear systems',
+      'Evaluate math functions and plot labelled engineering waveforms',
     ],
     modules: [
-      { title: 'The Command Window', summary: 'Variables, vectors and the workspace.' },
-      { title: 'Element-wise operations', summary: 'The dot that changes everything, and a first matrix.' },
-      { title: 'Plotting', summary: 'linspace, sin, plot, xlabel and title.' },
+      { title: 'Numerical computing fundamentals', summary: 'Command window arithmetic, variables, and vectors.' },
+      { title: 'Matrices', summary: 'Matrix creation, 1-based indexing, operations, and linear equations.' },
+      { title: 'Engineering visualisation', summary: 'Mathematical functions, plotting, and a signal mini-project.' },
     ],
-    resources: [{ title: 'GNU Octave documentation', url: 'https://docs.octave.org/latest/' }],
+    curriculum: [
+      {
+        id: 'oct-mod-fundamentals',
+        title: 'Module 1: Numerical computing fundamentals',
+        summary: 'Command window, variables, and vectors.',
+        items: [
+          { id: 'octave-command-window', title: 'Command window and arithmetic', lessonId: 'octave-command-window', status: 'available' },
+          { id: 'octave-variables', title: 'Variables and expressions', lessonId: 'octave-variables', status: 'available' },
+          { id: 'octave-vectors', title: 'Vectors', lessonId: 'octave-vectors', status: 'available' },
+        ],
+      },
+      {
+        id: 'oct-mod-matrices',
+        title: 'Module 2: Matrices',
+        summary: 'Matrices, 1-based indexing, operations, and linear equations.',
+        items: [
+          { id: 'octave-matrices', title: 'Matrix creation', lessonId: 'octave-matrices', status: 'available' },
+          { id: 'octave-indexing', title: 'Matrix indexing', lessonId: 'octave-indexing', status: 'available' },
+          { id: 'octave-matrix-ops', title: 'Matrix operations', lessonId: 'octave-matrix-ops', status: 'available' },
+          { id: 'octave-linear-equations', title: 'Linear equations', lessonId: 'octave-linear-equations', status: 'available' },
+        ],
+      },
+      {
+        id: 'oct-mod-vis',
+        title: 'Module 3: Engineering visualisation',
+        summary: 'Math functions, plotting, and sinusoidal signal project.',
+        items: [
+          { id: 'octave-math-functions', title: 'Mathematical functions', lessonId: 'octave-math-functions', status: 'available' },
+          { id: 'octave-plotting', title: 'Plotting functions', lessonId: 'octave-plotting', status: 'available' },
+          { id: 'octave-signal-project', title: 'Engineering mini-project', lessonId: 'octave-signal-project', status: 'available' },
+        ],
+      },
+    ],
+    resources: [
+      { title: 'GNU Octave documentation', url: 'https://docs.octave.org/latest/' },
+      { title: 'Math.js', url: 'https://mathjs.org/', note: 'Apache-2.0 License' },
+    ],
     simulator: 'octave-sim',
-    plannedLessonIds: ['octave-command-window', 'octave-elementwise', 'octave-plot'],
+    plannedLessonIds: [
+      'octave-command-window',
+      'octave-variables',
+      'octave-vectors',
+      'octave-matrices',
+      'octave-indexing',
+      'octave-matrix-ops',
+      'octave-linear-equations',
+      'octave-math-functions',
+      'octave-plotting',
+      'octave-signal-project',
+    ],
   },
   {
     id: 'python-for-engineers',
@@ -395,7 +585,6 @@ const INPUTS: CourseInput[] = [
 const SHORT_TITLE: Record<string, string> = {
   'cad-fundamentals': '3D CAD',
   'github-collaboration': 'GitHub',
-  'digital-electronics': 'Digital logic',
   'git-fundamentals': 'Git',
   'numerical-computing': 'MATLAB / Octave',
   'python-for-engineers': 'Python',

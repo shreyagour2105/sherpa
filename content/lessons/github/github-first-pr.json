@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "id": "github-first-pr",
+  "tool": "github-sim",
+  "title": "Open your first pull request",
+  "description": "Branch off main, commit a documentation update, and open a pull request to propose your changes.",
+  "difficulty": "intermediate",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for the GitHub practice simulator."
+    }
+  ],
+  "steps": [
+    {
+      "id": "create-pr-branch",
+      "title": "Create a feature branch",
+      "target": "github.branch.create",
+      "allowedTargets": ["github.branch.input"],
+      "narration": "Start by creating a new branch from main, such as docs/add-watering-tip.",
+      "ghostAction": { "type": "click", "target": "github.branch.create" },
+      "completion": { "op": "inRange", "field": "repo.branchCount", "min": 3, "max": 100 },
+      "hint": "Enter a branch name in the New branch name box and click Create branch.",
+      "commonMistake": "Making changes directly on main.",
+      "emotion": "encouraging",
+      "cliExplanation": "git checkout -b docs/add-watering-tip"
+    },
+    {
+      "id": "edit-readme-for-pr",
+      "title": "Edit README.md",
+      "target": "github.editor.textarea",
+      "allowedTargets": ["github.editor.toggle", "github.file.readme"],
+      "narration": "Click Edit file on README.md and add a helpful note about watering frequency.",
+      "ghostAction": { "type": "type", "target": "github.editor.textarea", "value": "Check soil weekly." },
+      "completion": { "op": "equals", "field": "repo.editedFile", "value": true },
+      "hint": "Click Edit file, then type your update in the editor.",
+      "commonMistake": "Forgetting to change the text inside the editor.",
+      "emotion": "neutral",
+      "path": "README.md"
+    },
+    {
+      "id": "commit-pr-changes",
+      "title": "Commit your update",
+      "target": "github.commit.submit",
+      "allowedTargets": ["github.commit.message"],
+      "narration": "Write a clear commit message and click Commit changes.",
+      "ghostAction": { "type": "click", "target": "github.commit.submit" },
+      "completion": { "op": "inRange", "field": "repo.commitCount", "min": 3, "max": 1000 },
+      "hint": "Enter a commit message and click Commit changes.",
+      "commonMistake": "Opening a pull request before committing your edits.",
+      "emotion": "curious",
+      "cliExplanation": "git commit -am \"docs: add watering tip to README\""
+    },
+    {
+      "id": "go-to-pulls-tab",
+      "title": "Open the Pull requests tab",
+      "target": "github.tab.pulls",
+      "narration": "Switch to the Pull requests tab to propose merging your branch into main.",
+      "ghostAction": { "type": "click", "target": "github.tab.pulls" },
+      "completion": { "op": "equals", "field": "repo.activeTab", "value": "pulls" },
+      "hint": "Click Pull requests in the top repository navigation.",
+      "commonMistake": "Clicking Issues instead of Pull requests.",
+      "emotion": "neutral"
+    },
+    {
+      "id": "submit-new-pr",
+      "title": "Create the pull request",
+      "target": "github.pr.submit",
+      "allowedTargets": [
+        "github.pr.new",
+        "github.pr.base",
+        "github.pr.compare",
+        "github.pr.title",
+        "github.pr.body"
+      ],
+      "narration": "Click New pull request, choose main as base and your new branch as compare, enter a title, and click Create pull request.",
+      "ghostAction": { "type": "click", "target": "github.pr.submit" },
+      "completion": { "op": "inRange", "field": "repo.prCount", "min": 2, "max": 1000 },
+      "hint": "Click New pull request, fill in the title, and click Create pull request.",
+      "commonMistake": "Leaving base and compare set to the same branch.",
+      "emotion": "celebrating"
+    }
+  ]
+}

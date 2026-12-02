@@ -33,7 +33,7 @@ describe('POST /api/lessons/generate', () => {
   })
 
   it('rejects invented targets, unsupported ghost actions and expression-string completion checks', async () => {
-    const invented = { ...goodLesson, steps: [{ ...goodLesson.steps[0], target: 'cad.toolbar.fillet' }] }
+    const invented = { ...goodLesson, steps: [{ ...goodLesson.steps[0], target: 'cad.toolbar.loft' }] }
     const evalish = { ...goodLesson, steps: [{ ...goodLesson.steps[0], completion: "fields['mode'] === 'sketch'" }] }
     const llm = new FakeLlm().queue(json(invented), json(evalish))
     const { app } = await makeApp({ llm })
@@ -81,11 +81,11 @@ describe('POST /api/lessons/generate', () => {
   })
 
   it('refuses simulators that do not exist', async () => {
-    // Every simulator in the contract is now implemented, so use an id outside it.
+    // Use an id outside the simulator contract.
     const { app } = await makeApp({ llm: new FakeLlm() })
-    const res = await request(app).post('/api/lessons/generate').send({ ...gen, tool: 'photoshop-sim' })
-    expect(res.status).toBeGreaterThanOrEqual(400)
-    expect(res.status).toBeLessThan(500)
+    const res = await request(app).post('/api/lessons/generate').send({ ...gen, tool: 'nonexistent-sim' })
+    expect(res.status).toBe(422)
+    expect(res.body.error.code).toBeTruthy()
   })
 })
 
@@ -122,7 +122,8 @@ describe('POST /api/tutor/ask', () => {
     expect(faq.body.answer).toMatch(/finished sketch profile/)
     const none = await request(app).post('/api/tutor/ask').send({ ...ask, question: 'Explain quaternions in depth' })
     expect(none.body.source).toBe('fallback')
-    expect(none.body.answer).toMatch(/can't reach/)
+    expect(none.body.answer).toMatch(/reviewed offline answer/)
+    expect(none.body.notice).toMatchObject({ category: 'not_configured', offlineAnswerAvailable: false })
   })
 
   it('falls back when the model output is invalid twice', async () => {
@@ -130,7 +131,7 @@ describe('POST /api/tutor/ask', () => {
     const { app } = await makeApp({ llm })
     const res = await request(app).post('/api/tutor/ask').send({ ...ask, question: 'What is the difference between a sketch and a solid?' })
     expect(res.body.source).toBe('fallback')
-    expect(res.body.answer).toMatch(/flat 2D drawing/)
+    expect(res.body.answer).toMatch(/two-dimensional shape/)
   })
 
   it('wraps the question as untrusted data', async () => {
@@ -167,7 +168,7 @@ describe('POST /api/tutor/hint', () => {
       .post('/api/tutor/hint')
       .send({ context: ctx({ lastAction: { type: 'confirm_extrude', target: 'cad.props.extrude-confirm', ok: false, message: 'Select a profile first.' } }) })
     expect(TutorHintResponseSchema.parse(fb.body)).toMatchObject({ hint: 'Select a profile first.', source: 'fallback' })
-    const state = await request(app).post('/api/tutor/hint').send({ context: ctx() })
+    const state = await request(app).post('/api/tutor/hint').send({ context: ctx({ stepId: 'extrude-solid' }) })
     expect(state.body).toMatchObject({ hint: expect.stringMatching(/Finish sketch/), suggestedTarget: 'cad.toolbar.finish-sketch' })
     expect(llm.calls).toHaveLength(0)
   })

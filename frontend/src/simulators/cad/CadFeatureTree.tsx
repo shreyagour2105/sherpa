@@ -1,5 +1,5 @@
 import { CAD_TARGET_IDS, type CadAction, type CadPlane, type CadState } from '@sherpa/shared'
-import { getExtrude, getSketch } from './cadReducer'
+import { getChamfer, getExtrude, getFillet, getHoles, getSketch } from './cadReducer'
 
 interface CadFeatureTreeProps {
   state: CadState
@@ -16,6 +16,9 @@ const PLANES: Array<{ id: CadPlane; label: string; target: string }> = [
 export function CadFeatureTree({ state, onAction, highlightedTarget }: CadFeatureTreeProps) {
   const sketch = getSketch(state)
   const extrude = getExtrude(state)
+  const fillet = getFillet(state)
+  const chamfer = getChamfer(state)
+  const holes = getHoles(state)
 
   const itemClass = (targetId: string, selected: boolean) =>
     [
@@ -116,6 +119,43 @@ export function CadFeatureTree({ state, onAction, highlightedTarget }: CadFeatur
               <span className="text-[10px] text-neutral-500">{extrude.depth} mm</span>
             </button>
           )}
+
+          {fillet && (
+            <button
+              type="button"
+              data-sherpa-target={CAD_TARGET_IDS.treeFillet}
+              className={itemClass(CAD_TARGET_IDS.treeFillet, state.selection?.kind === 'edge')}
+              onClick={() =>
+                onAction({
+                  type: 'select_edge',
+                  target: CAD_TARGET_IDS.treeFillet,
+                  edgeId: fillet.edgeId,
+                })
+              }
+            >
+              <span>{fillet.name}</span>
+              <span className="text-[10px] text-neutral-500">R{fillet.radius} mm</span>
+            </button>
+          )}
+
+          {chamfer && (
+            <button
+              type="button"
+              data-sherpa-target={CAD_TARGET_IDS.treeChamfer}
+              className={itemClass(CAD_TARGET_IDS.treeChamfer, state.selection?.kind === 'edge')}
+              onClick={() => onAction({ type: 'select_edge', target: CAD_TARGET_IDS.treeChamfer, edgeId: chamfer.edgeId })}
+            >
+              <span>{chamfer.name}</span>
+              <span className="text-[10px] text-neutral-500">{chamfer.distance} mm</span>
+            </button>
+          )}
+
+          {holes.map((h) => (
+            <div key={h.id} data-sherpa-target={h.id === holes[0]?.id ? CAD_TARGET_IDS.treeHole : undefined} className="flex items-center justify-between rounded px-2 py-1.5 text-xs text-[#252923]">
+              <span>{h.name}</span>
+              <span className="text-[10px] text-neutral-500">Ø{h.diameter} {h.through ? 'through' : `${h.depth} mm`}</span>
+            </div>
+          ))}
 
           {!state.activeSketch && !sketch && !extrude && (
             <p className="text-xs text-neutral-500 px-1">No features yet. Start a sketch to begin.</p>

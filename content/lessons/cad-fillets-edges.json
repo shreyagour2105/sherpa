@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "cad-fillets-edges",
+  "tool": "onshape-sim",
+  "title": "Fillets and rounded edges",
+  "description": "Create a 40 × 40 × 20 mm cube-like block, select a top edge in 3D, and apply a 4 mm fillet.",
+  "difficulty": "beginner",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for the 3D CAD practice viewport."
+    }
+  ],
+  "steps": [
+    {
+      "id": "build-base-block",
+      "title": "Sketch 40 × 40 mm and extrude 20 mm",
+      "target": "cad.toolbar.sketch",
+      "narration": "Start a sketch on the Top plane, draw a 40 × 40 mm square, finish the sketch, and extrude it 20 mm.",
+      "ghostAction": { "type": "click", "target": "cad.toolbar.sketch" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "solid.count", "value": 1 },
+          { "op": "inRange", "field": "solid.width", "min": 40, "max": 40 },
+          { "op": "inRange", "field": "solid.height", "min": 40, "max": 40 },
+          { "op": "inRange", "field": "solid.depth", "min": 20, "max": 20 }
+        ]
+      },
+      "allowedTargets": [
+        "cad.tree.plane.top",
+        "cad.viewport.plane.top",
+        "cad.toolbar.rectangle",
+        "cad.viewport",
+        "cad.props.place-rectangle",
+        "cad.props.width",
+        "cad.props.height",
+        "cad.toolbar.finish-sketch",
+        "cad.toolbar.extrude",
+        "cad.viewport.profile",
+        "cad.tree.sketch",
+        "cad.props.extrude-profile",
+        "cad.props.depth",
+        "cad.props.extrude-confirm"
+      ],
+      "hint": "Sketch on Top → Rectangle → 40 × 40 mm → Finish sketch → Extrude 20 mm.",
+      "commonMistake": "Using 60 × 40 instead of 40 × 40 mm.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "pick-fillet-edge",
+      "title": "Select a 3D edge on the block",
+      "target": "cad.viewport.edge",
+      "narration": "Hover over the top perimeter of your 3D block and click an edge to select it for filleting.",
+      "ghostAction": { "type": "click", "target": "cad.viewport.edge" },
+      "completion": { "op": "equals", "field": "selection.kind", "value": "edge" },
+      "hint": "Click any highlighted top edge on the 3D solid.",
+      "commonMistake": "Clicking the center face instead of a top edge.",
+      "emotion": "curious"
+    },
+    {
+      "id": "apply-4mm-fillet",
+      "title": "Apply a 4 mm fillet",
+      "target": "cad.toolbar.fillet",
+      "narration": "Click Fillet, set Radius to 4 mm, and click Confirm to round the block.",
+      "ghostAction": { "type": "click", "target": "cad.toolbar.fillet" },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          { "op": "equals", "field": "fillet.count", "value": 1 },
+          { "op": "inRange", "field": "fillet.appliedRadius", "min": 4, "max": 4 }
+        ]
+      },
+      "allowedTargets": [
+        "cad.props.fillet-edge",
+        "cad.props.fillet-radius",
+        "cad.props.fillet-confirm",
+        "cad.viewport.edge"
+      ],
+      "hint": "Click Fillet, enter 4 in Radius, press Enter, and click Confirm.",
+      "commonMistake": "Setting a radius of 10 mm or more, which exceeds half the 20 mm height.",
+      "emotion": "celebrating"
+    }
+  ]
+}

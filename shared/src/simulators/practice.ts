@@ -51,7 +51,7 @@ export const GIT_T = {
   editNotes: 'git.files.edit-notes',
   editApp: 'git.files.edit-app',
 } as const
-export const GIT_CAPABILITIES = caps(
+export const PRACTICE_GIT_CAPABILITIES = caps(
   'git-sim',
   'Git terminal practice simulator',
   [typed(GIT_T.input, 'Terminal'), dom(GIT_T.fileNotes, 'notes.md'), dom(GIT_T.fileApp, 'app.py'), dom(GIT_T.editNotes, 'Edit notes.md'), dom(GIT_T.editApp, 'Edit app.py')],
@@ -110,7 +110,7 @@ export const LINUX_CAPABILITIES = caps(
 
 // ───────────────────────── MATLAB / Octave ─────────────────────────
 export const OCTAVE_T = { input: 'octave.cmd.input', workspace: 'octave.workspace', figure: 'octave.figure' } as const
-export const OCTAVE_CAPABILITIES = caps(
+export const PRACTICE_OCTAVE_CAPABILITIES = caps(
   'octave-sim',
   'Numerical computing practice simulator',
   [typed(OCTAVE_T.input, 'Command Window'), look(OCTAVE_T.workspace, 'Workspace'), look(OCTAVE_T.figure, 'Figure')],
@@ -528,9 +528,9 @@ export const BLENDER_CAPABILITIES = caps(
 )
 
 export const PRACTICE_CAPABILITIES = {
-  'git-sim': GIT_CAPABILITIES,
+  'git-sim': PRACTICE_GIT_CAPABILITIES,
   'linux-sim': LINUX_CAPABILITIES,
-  'octave-sim': OCTAVE_CAPABILITIES,
+  'octave-sim': PRACTICE_OCTAVE_CAPABILITIES,
   'python-sim': PYTHON_CAPABILITIES,
   'c-sim': C_CAPABILITIES,
   'arduino-sim': ARDUINO_CAPABILITIES,

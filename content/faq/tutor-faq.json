@@ -32,17 +32,55 @@
       ],
       "keywordGroups": [
         [
-          "sketch"
+          "sketch",
+          "2d",
+          "flat"
         ],
         [
           "solid",
           "3d",
           "body",
           "difference",
-          "block"
+          "block",
+          "part",
+          "start",
+          "why",
+          "first"
         ]
       ],
-      "answer": "A sketch is a flat 2D drawing on a plane, with no thickness. A solid is a 3D object with volume that could actually be made. Extrude is what turns a sketch into a solid."
+      "answer": "A sketch defines the two-dimensional shape and dimensions of your part. Extrusion then turns that profile into a three-dimensional solid."
+    },
+    {
+      "id": "cad-reset-view",
+      "simulators": [
+        "onshape-sim"
+      ],
+      "keywordGroups": [
+        [
+          "default",
+          "reset",
+          "back",
+          "starting",
+          "original",
+          "home",
+          "recenter",
+          "center",
+          "restore"
+        ],
+        [
+          "view",
+          "camera",
+          "orientation",
+          "zoom",
+          "lost",
+          "cad",
+          "model",
+          "3d",
+          "screen"
+        ]
+      ],
+      "answer": "Click Reset view to restore the default camera orientation.",
+      "suggestedTarget": "cad.toolbar.reset-view"
     },
     {
       "id": "cad-extrude-not-working",
@@ -89,6 +127,52 @@
       "answer": "Extruding pushes a closed 2D sketch straight out to give it thickness. A 60 by 40 millimetre rectangle extruded 20 millimetres becomes a 60 by 40 by 20 block."
     },
     {
+      "id": "cad-how-extrude",
+      "simulators": [
+        "onshape-sim"
+      ],
+      "keywordGroups": [
+        [
+          "extrude",
+          "extrusion"
+        ],
+        [
+          "how",
+          "do",
+          "make",
+          "solid",
+          "3d",
+          "depth"
+        ]
+      ],
+      "answer": "Click Finish sketch if you are still sketching, then click Extrude, select your closed sketch profile, enter a positive depth, and confirm.",
+      "suggestedTarget": "cad.toolbar.extrude"
+    },
+    {
+      "id": "cad-create-sketch",
+      "simulators": [
+        "onshape-sim"
+      ],
+      "keywordGroups": [
+        [
+          "sketch",
+          "draw",
+          "rectangle",
+          "profile"
+        ],
+        [
+          "create",
+          "start",
+          "make",
+          "new",
+          "begin",
+          "how"
+        ]
+      ],
+      "answer": "Click Sketch in the top toolbar, select a plane such as Top, draw your shape in the viewport, and click Finish sketch when done.",
+      "suggestedTarget": "cad.toolbar.sketch"
+    },
+    {
       "id": "cad-which-plane",
       "simulators": [
         "onshape-sim"
@@ -104,10 +188,14 @@
           "which",
           "why",
           "difference",
-          "choose"
+          "choose",
+          "select",
+          "pick",
+          "where",
+          "how"
         ]
       ],
-      "answer": "Top is the horizontal plane, so a sketch there lies flat like a plate on a table. Front and Right are vertical, so the same sketch would stand upright.",
+      "answer": "Click Top, Front, or Right in the feature tree to select a sketch plane. Top is horizontal like a table, while Front and Right are vertical.",
       "suggestedTarget": "cad.tree.plane.top"
     },
     {
@@ -122,7 +210,7 @@
           "rounded"
         ]
       ],
-      "answer": "A fillet rounds off a sharp edge with a curve of a chosen radius, making parts safer to handle and stronger at corners. This practice simulator doesn't include the Fillet tool yet."
+      "answer": "A fillet rounds off a sharp edge with a curve of a chosen radius, making parts safer to handle and stronger at corners. Select an edge on the solid, choose Fillet, set the radius (such as 3 mm) and confirm."
     },
     {
       "id": "git-why-branch",
@@ -168,6 +256,24 @@
       "answer": "Git is a version-control tool that tracks changes to files on your computer. GitHub is a website that hosts Git repositories online and adds collaboration features like pull requests."
     },
     {
+      "id": "gh-why-pr",
+      "simulators": [
+        "github-sim"
+      ],
+      "keywordGroups": [
+        [
+          "pull request",
+          "pr"
+        ],
+        [
+          "why",
+          "need",
+          "purpose"
+        ]
+      ],
+      "answer": "A pull request proposes your branch changes to the base branch (usually main) so teammates can inspect the diff, leave review comments, and approve before merging."
+    },
+    {
       "id": "gh-cant-merge",
       "simulators": [
         "github-sim"
@@ -186,7 +292,261 @@
           "blocked"
         ]
       ],
-      "answer": "A pull request can only be merged once it contains a committed change. Commit your edit on the branch, open the pull request, then the merge button becomes available."
+      "answer": "A pull request can only be merged once it contains a committed change on the compare branch and is open. Commit your edit on the branch, open the pull request, then click Merge."
+    },
+    {
+      "id": "git-untracked",
+      "simulators": [
+        "git-sim"
+      ],
+      "keywordGroups": [
+        [
+          "untracked"
+        ],
+        [
+          "why",
+          "what",
+          "mean"
+        ]
+      ],
+      "answer": "An untracked file exists in your working directory, but Git has not been told to track it yet. Run git add <filename> to stage it for your next commit."
+    },
+    {
+      "id": "git-head",
+      "simulators": [
+        "git-sim"
+      ],
+      "keywordGroups": [
+        [
+          "head"
+        ],
+        [
+          "what",
+          "mean",
+          "pointer"
+        ]
+      ],
+      "answer": "HEAD is Git's pointer to the branch (or commit) you currently have checked out. When you switch branches or make a commit, HEAD moves with your active branch."
+    },
+    {
+      "id": "git-empty-commit",
+      "simulators": [
+        "git-sim"
+      ],
+      "keywordGroups": [
+        [
+          "commit"
+        ],
+        [
+          "empty",
+          "nothing",
+          "staged",
+          "won't",
+          "fail"
+        ]
+      ],
+      "answer": "git commit only records changes that have been placed in the staging area. Run git add <file> first, then run git commit -m \"your message\"."
+    },
+    {
+      "id": "octave-matrix-mult",
+      "simulators": [
+        "octave-sim"
+      ],
+      "keywordGroups": [
+        [
+          "matrix",
+          "multiplication",
+          "multiply"
+        ],
+        [
+          "fail",
+          "error",
+          "dimension",
+          "element",
+          "element-wise"
+        ]
+      ],
+      "answer": "Matrix multiplication (A * B) requires the number of columns in A to match the number of rows in B. For element-by-element multiplication of same-sized matrices, use .* instead of *."
+    },
+    {
+      "id": "octave-one-based",
+      "simulators": [
+        "octave-sim"
+      ],
+      "keywordGroups": [
+        [
+          "index",
+          "indexing",
+          "one-based"
+        ],
+        [
+          "why",
+          "start",
+          "zero",
+          "one"
+        ]
+      ],
+      "answer": "MATLAB and GNU Octave use 1-based indexing to match standard mathematical notation: the first row and first column of a matrix A is A(1, 1)."
+    },
+    {
+      "id": "octave-plot",
+      "simulators": [
+        "octave-sim"
+      ],
+      "keywordGroups": [
+        [
+          "plot",
+          "graph",
+          "figure"
+        ],
+        [
+          "why",
+          "wrong",
+          "incorrect",
+          "empty",
+          "length"
+        ]
+      ],
+      "answer": "plot(x, y) needs x and y vectors of the exact same length. Generate x with linspace or a colon range, compute y from x, and call plot(x, y)."
+    },
+    {
+      "id": "de-and-output",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "and gate",
+          "and-gate"
+        ],
+        [
+          "output",
+          "when",
+          "one",
+          "high",
+          "true"
+        ]
+      ],
+      "answer": "An AND gate outputs 1 only when every input is 1. With two inputs that is just the row A = 1, B = 1; the other three combinations give 0.",
+      "suggestedTarget": "de.gate.and"
+    },
+    {
+      "id": "de-or-vs-xor",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "xor"
+        ],
+        [
+          "or",
+          "differ",
+          "difference",
+          "versus",
+          "vs"
+        ]
+      ],
+      "answer": "OR outputs 1 when at least one input is 1, including when both are. XOR (exclusive OR) outputs 1 only when the inputs are different, so 1 and 1 gives 0 for XOR but 1 for OR.",
+      "suggestedTarget": "de.gate.xor"
+    },
+    {
+      "id": "de-half-adder",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "half-adder",
+          "half adder"
+        ],
+        [
+          "how",
+          "work",
+          "explain",
+          "sum",
+          "carry",
+          "what"
+        ]
+      ],
+      "answer": "A half-adder adds two bits. Sum = A XOR B, which is 1 when exactly one input is 1. Carry = A AND B, which is 1 only when both are 1. So 1 + 1 gives Sum 0 and Carry 1: binary 10, which is 2.",
+      "suggestedTarget": "de.mode.half-adder"
+    },
+    {
+      "id": "de-nand-universal",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "nand",
+          "nor"
+        ],
+        [
+          "universal",
+          "any",
+          "every",
+          "why",
+          "only"
+        ]
+      ],
+      "answer": "NAND and NOR are called universal gates because any logic function can be built from just one of them. For example, a NAND with both inputs tied together acts as NOT, and NOT after NAND gives AND.",
+      "suggestedTarget": "de.gate.nand"
+    },
+    {
+      "id": "de-truth-table-rows",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "truth table"
+        ],
+        [
+          "rows",
+          "how many",
+          "combinations",
+          "size"
+        ]
+      ],
+      "answer": "A truth table has one row for every combination of inputs: 2 to the power of the number of inputs. Two inputs give 4 rows (00, 01, 10, 11); three inputs give 8.",
+      "suggestedTarget": "de.truth-table.generate"
+    },
+    {
+      "id": "de-xnor",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "xnor"
+        ],
+        [
+          "what",
+          "mean",
+          "when",
+          "output",
+          "does"
+        ]
+      ],
+      "answer": "XNOR is the opposite of XOR: it outputs 1 when both inputs are the same (00 or 11) and 0 when they differ. That makes it an equality checker for single bits.",
+      "suggestedTarget": "de.gate.xnor"
+    },
+    {
+      "id": "git-fetch-vs-pull",
+      "simulators": [
+        "git-sim",
+        "github-sim"
+      ],
+      "keywordGroups": [
+        [
+          "fetch"
+        ],
+        [
+          "pull"
+        ]
+      ],
+      "answer": "git fetch downloads new commits from the remote but doesn't change your branch or files. git pull does a fetch and then merges (or rebases) those commits into your current branch. This practice terminal supports git fetch and git merge, so you can do the two halves of a pull separately and see each one."
     },
     {
       "id": "git-why-stage",
@@ -197,15 +557,156 @@
         [
           "stage",
           "staging",
-          "git add"
+          "git add",
+          "index"
         ],
         [
           "why",
           "what",
+          "purpose",
           "before"
         ]
       ],
-      "answer": "Staging lets you choose exactly what goes into the next commit. You might change three files but only want two in this snapshot — git add picks them, git commit saves them with one message. git status shows what's staged."
+      "answer": "Staging with git add lets you choose exactly which changes go into the next commit. You can edit several files but commit only the ones that belong together, with one clear message. git status shows what is staged."
+    },
+    {
+      "id": "gh-open-pr",
+      "simulators": [
+        "github-sim"
+      ],
+      "keywordGroups": [
+        [
+          "pull request"
+        ],
+        [
+          "open",
+          "create",
+          "make",
+          "how",
+          "start",
+          "new"
+        ]
+      ],
+      "answer": "A pull request proposes merging the commits on one branch into another, usually main. Commit your changes on a branch first, then open the pull request from that branch, describe what changed and why, and ask for a review."
+    },
+    {
+      "id": "gh-fork-vs-clone",
+      "simulators": [
+        "github-sim",
+        "git-sim"
+      ],
+      "keywordGroups": [
+        [
+          "fork"
+        ],
+        [
+          "clone",
+          "difference",
+          "vs",
+          "versus",
+          "why"
+        ]
+      ],
+      "answer": "A fork is your own copy of someone else's repository on GitHub, so you can change it without write access to theirs. A clone is a copy of a repository on your computer. People often fork a project, clone their fork, make changes and then open a pull request back to the original."
+    },
+    {
+      "id": "git-undo-commit",
+      "simulators": [
+        "git-sim",
+        "github-sim"
+      ],
+      "keywordGroups": [
+        [
+          "undo",
+          "revert",
+          "reset"
+        ],
+        [
+          "commit"
+        ]
+      ],
+      "answer": "Use git revert <commit> to safely create a new commit that undoes an earlier commit without rewriting shared history, or git reset --soft HEAD~1 locally to uncommit while keeping staged changes."
+    },
+    {
+      "id": "de-and-gate",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "and"
+        ],
+        [
+          "gate",
+          "output",
+          "when",
+          "high",
+          "true",
+          "truth"
+        ]
+      ],
+      "answer": "An AND gate outputs 1 (HIGH) only when both Input A and Input B are 1. If either input is 0, the output is 0 (LOW).",
+      "suggestedTarget": "de.gate.and"
+    },
+    {
+      "id": "de-output-low",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "output"
+        ],
+        [
+          "low",
+          "zero",
+          "off",
+          "false"
+        ]
+      ],
+      "answer": "Check your active gate and input toggles: for an AND gate, both Input A and Input B must be 1 for the output to go HIGH (1).",
+      "suggestedTarget": "de.input.a"
+    },
+    {
+      "id": "de-half-adder",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "half-adder",
+          "half adder"
+        ],
+        [
+          "how",
+          "work",
+          "explain",
+          "sum",
+          "carry",
+          "what"
+        ]
+      ],
+      "answer": "A half-adder adds two 1-bit inputs A and B using an XOR gate for the Sum (A XOR B) and an AND gate for the Carry (A AND B).",
+      "suggestedTarget": "de.mode.half-adder"
+    },
+    {
+      "id": "de-demorgan",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "morgan",
+          "demorgan"
+        ],
+        [
+          "theorem",
+          "law",
+          "explain",
+          "what"
+        ]
+      ],
+      "answer": "De Morgan's theorem states that NOT (A AND B) equals (NOT A) OR (NOT B), and NOT (A OR B) equals (NOT A) AND (NOT B)."
     },
     {
       "id": "linux-what-command",
@@ -355,74 +856,6 @@
         ]
       ],
       "answer": "A modifier changes how an object looks without changing its original mesh. You can adjust it, reorder it or remove it at any time — Bevel rounds edges, Subdivision smooths the shape, Mirror copies one half to the other."
-    },
-    {
-      "id": "de-half-adder",
-      "simulators": [
-        "digital-electronics-sim"
-      ],
-      "keywordGroups": [
-        [
-          "half-adder",
-          "half adder"
-        ],
-        [
-          "sum",
-          "carry",
-          "how"
-        ]
-      ],
-      "answer": "A half-adder adds two bits. Sum is A XOR B: 1 when exactly one input is 1. Carry is A AND B: 1 only when both are 1. So 1 + 1 gives Sum 0 and Carry 1 — binary 10, which is 2."
-    },
-    {
-      "id": "de-truth-table-rows",
-      "simulators": [
-        "digital-electronics-sim"
-      ],
-      "keywordGroups": [
-        [
-          "truth table"
-        ],
-        [
-          "rows",
-          "how many",
-          "many"
-        ]
-      ],
-      "answer": "A truth table has one row for every combination of inputs: 2 to the power of the number of inputs. Two inputs give 4 rows (00, 01, 10, 11); a single-input NOT gate gives 2."
-    },
-    {
-      "id": "de-or-xor",
-      "simulators": [
-        "digital-electronics-sim"
-      ],
-      "keywordGroups": [
-        [
-          "xor"
-        ],
-        [
-          "or",
-          "difference"
-        ]
-      ],
-      "answer": "OR outputs 1 when at least one input is 1, including when both are. XOR (exclusive OR) outputs 1 only when the inputs are different, so 1 and 1 gives 0."
-    },
-    {
-      "id": "de-and-output",
-      "simulators": [
-        "digital-electronics-sim"
-      ],
-      "keywordGroups": [
-        [
-          "and gate"
-        ],
-        [
-          "output",
-          "when",
-          "one"
-        ]
-      ],
-      "answer": "An AND gate outputs 1 only when every input is 1. With two inputs, that's just the 1, 1 row; every other combination gives 0."
     }
   ]
 }

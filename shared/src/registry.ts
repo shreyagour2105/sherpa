@@ -1,18 +1,21 @@
 import type { SimulatorCapabilities } from './capabilities'
 import { validateLessonCompatibility, type CompatibilityIssue } from './capabilities'
 import { LessonSchema, type Lesson, type SimulatorId } from './lesson'
-import { GITHUB_CAPABILITIES } from './simulators/github-sim'
 import { DIGITAL_ELECTRONICS_CAPABILITIES } from './simulators/digital-electronics-sim'
 import { CAD_CAPABILITIES } from './simulators/onshape-sim'
+import { GITHUB_CAPABILITIES } from './simulators/github-sim'
+import { GIT_CAPABILITIES } from './simulators/git-sim'
+import { OCTAVE_CAPABILITIES } from './simulators/octave-sim'
 import { PRACTICE_CAPABILITIES } from './simulators/practice'
 
-/** Capability registry. GitHub and Git simulators register here once implemented. */
+/** Capability registry for all implemented Sherpa simulators. */
 export const SIMULATOR_REGISTRY: Partial<Record<SimulatorId, SimulatorCapabilities>> = {
-  'onshape-sim': CAD_CAPABILITIES,
-  // Added on feat/frontend-ux (Member 2). Needs team sign-off: it changes the shared contract.
-  'github-sim': GITHUB_CAPABILITIES,
-  // Added on exp/all-courses (Member 2): one practice simulator per course. Needs team sign-off.
+  // Practice simulators for the remaining courses; the dedicated simulators below take precedence.
   ...PRACTICE_CAPABILITIES,
+  'onshape-sim': CAD_CAPABILITIES,
+  'github-sim': GITHUB_CAPABILITIES,
+  'git-sim': GIT_CAPABILITIES,
+  'octave-sim': OCTAVE_CAPABILITIES,
   'digital-electronics-sim': DIGITAL_ELECTRONICS_CAPABILITIES,
 }
 

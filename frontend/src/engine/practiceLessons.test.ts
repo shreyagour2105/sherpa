@@ -8,8 +8,16 @@ import type { PracticeBase } from '../simulators/practice/types'
 import { createLessonEngine, dispatchLessonAction } from './lessonEngine'
 import type { SimulatorAdapter } from './simulatorAdapter'
 
+// Git, Octave, GitHub, CAD and Digital Electronics run on their dedicated engines; these are the practice-simulator courses.
+const PRACTICE_TOOLS = new Set(['linux-sim', 'python-sim', 'c-sim', 'arduino-sim', 'kicad-sim', 'web-sim', 'security-sim', 'blender-sim'])
+
 describe('every practice lesson can be finished by a learner', () => {
-  for (const [lessonId, solution] of Object.entries(PRACTICE_SOLUTIONS)) {
+  const entries = Object.entries(PRACTICE_SOLUTIONS).filter(([id]) => {
+    const f = findLesson(id)
+    return f.kind === 'reviewed' && PRACTICE_TOOLS.has(f.lesson.tool)
+  })
+  it('covers all 24 practice lessons', () => expect(entries.length).toBe(24))
+  for (const [lessonId, solution] of entries) {
     it(lessonId, () => {
       const found = findLesson(lessonId)
       expect(found.kind, `${lessonId} must pass parseAndCheckLesson`).toBe('reviewed')

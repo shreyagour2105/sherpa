@@ -13,19 +13,23 @@ test.describe('Sherpa frontend journeys', () => {
 
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Explore courses' }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Explore courses' })).toBeVisible()
-    await expect(page.getByRole('list', { name: 'Course list' }).getByRole('listitem')).toHaveCount(13)
+    await expect(page.getByRole('list', { name: 'Course list' }).getByRole('article')).toHaveCount(13)
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 
     // Every course is interactive now: its page lists real lessons.
     await page.getByRole('link', { name: 'Blender' }).click()
-    await expect(page.getByRole('link', { name: 'Open lesson' })).toHaveCount(3)
+    await page.getByRole('button', { name: 'Expand all' }).click()
+    await expect(page.locator('#contents-panel').getByRole('link', { name: /^Open lesson: / })).toHaveCount(3)
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
     await page.getByRole('link', { name: '← All courses' }).click()
 
     await page.getByRole('link', { name: '3D CAD Fundamentals' }).click()
-    await page.getByRole('link', { name: 'Open lesson' }).nth(1).click()
+    // Course contents are collapsible (Sherpa 2.0); expand them to see every guided lesson.
+    await page.getByRole('button', { name: 'Expand all' }).click()
+    await expect(page.locator('#contents-panel').getByRole('link', { name: /^Open lesson: / })).toHaveCount(11)
+    await page.locator('#contents-panel a[href="/learn/cad-sketch-extrude"]').click()
     await expect(page).toHaveURL(/\/learn\/cad-sketch-extrude$/)
-    await expect(page.getByRole('heading', { name: 'Start a sketch on the Top plane' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Activate Sketch' })).toBeVisible()
     expect(errors).toEqual([])
   })
 
@@ -41,21 +45,21 @@ test.describe('Sherpa frontend journeys', () => {
 
     // The ghost demonstrates but never completes the step itself
     await page.waitForTimeout(1500)
-    await expect(page.getByRole('heading', { name: 'Start a sketch on the Top plane' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Activate Sketch' })).toBeVisible()
 
     // Clicks pass through the overlay
     await target.click()
     await page.locator('[data-sherpa-target="cad.tree.plane.top"]').click()
-    await expect(page.getByRole('heading', { name: 'Draw a 60 × 40 mm rectangle' })).toBeVisible()
-    await expect(page.locator('[aria-current="step"]')).toContainText('Draw a 60 × 40 mm rectangle')
+    await expect(page.getByRole('heading', { name: 'Draw a rectangle' })).toBeVisible()
+    await expect(page.locator('[aria-current="step"]')).toContainText('Draw a rectangle')
 
     await page.getByRole('button', { name: 'Reset lesson' }).click()
     await expect(page.getByRole('dialog', { name: 'Reset this lesson?' })).toBeVisible()
     await page.getByRole('button', { name: 'Keep going' }).click()
-    await expect(page.getByRole('heading', { name: 'Draw a 60 × 40 mm rectangle' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Draw a rectangle' })).toBeVisible()
     await page.getByRole('button', { name: 'Reset lesson' }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Reset lesson' }).click()
-    await expect(page.getByRole('heading', { name: 'Start a sketch on the Top plane' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Activate Sketch' })).toBeVisible()
   })
 
   test('tutor panel opens from the keyboard and offers contextual questions', async ({ page }) => {
@@ -91,110 +95,30 @@ test.describe('Sherpa frontend journeys', () => {
     await page.goto('/nowhere')
     await expect(page.getByRole('heading', { name: 'This page doesn’t exist' })).toBeVisible()
   })
-})
 
-test('orientation lesson: orbit, pan, zoom, reset view and planes all advance', async ({ page }) => {
-  await page.goto('/learn/cad-orientation')
-  const canvas = page.locator('canvas')
-  await canvas.waitFor()
-  const box = (await canvas.boundingBox())!
-  const cx = box.x + box.width / 2
-  const cy = box.y + box.height / 2
-  const heading = page.locator('section[aria-label=Narration] h2')
-  const drag = async (button: 'left' | 'right') => {
-    await page.mouse.move(cx, cy)
-    await page.mouse.down({ button })
-    await page.mouse.move(cx + 110, cy + 30, { steps: 10 })
-    await page.mouse.up({ button })
-  }
-  await drag('left')
-  await expect(heading).toHaveText('Pan the view')
-  await drag('right')
-  await expect(heading).toHaveText('Zoom in and out')
-  await page.mouse.move(cx, cy)
-  await page.mouse.wheel(0, -300)
-  await expect(heading).toHaveText('Reset the view')
-  await page.locator('[data-sherpa-target="cad.toolbar.reset-view"]').click()
-  await expect(heading).toHaveText('Meet the reference planes')
-  await page.locator('[data-sherpa-target="cad.tree.plane.top"]').click()
-  await expect(page.getByRole('region', { name: 'Lesson complete' })).toBeVisible()
-})
+  test('curriculum sidebar expands modules, navigates next/previous, and runs practical mode without continuous ghost', async ({
+    page,
+  }) => {
+    await page.goto('/learn/cad-orientation')
+    await expect(page.getByRole('button', { name: /Module 1: Getting Started/i })).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.getByRole('button', { name: /Module 2: Sketching Fundamentals/i })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
 
-test.describe('CAD course lessons 3–5 through the real UI', () => {
-  const t = (id: string) => `[data-sherpa-target="${id}"]`
-  const heading = (page: import('@playwright/test').Page) => page.locator('section[aria-label=Narration] h2')
-  const sketchRect = async (page: import('@playwright/test').Page, plane: string, w: string, h: string) => {
-    await page.locator(t('cad.toolbar.sketch')).click()
-    await page.locator(t(`cad.tree.plane.${plane}`)).click()
-    await page.locator(t('cad.toolbar.rectangle')).click()
-    await page.locator(t('cad.props.place-rectangle')).click()
-    await page.locator(t('cad.props.width')).fill(w)
-    await page.locator(t('cad.props.width')).press('Enter')
-    await page.locator(t('cad.props.height')).fill(h)
-    await page.locator(t('cad.props.height')).press('Enter')
-    await page.locator(t('cad.toolbar.finish-sketch')).click()
-  }
-  const extrude = async (page: import('@playwright/test').Page, depth: string) => {
-    await page.locator(t('cad.toolbar.extrude')).click()
-    await page.locator(t('cad.props.extrude-profile')).click()
-    await page.locator(t('cad.props.depth')).fill(depth)
-    await page.locator(t('cad.props.depth')).press('Enter')
-    await page.locator(t('cad.props.extrude-confirm')).click()
-  }
+    // Expand Module 2 and verify upcoming label
+    await page.getByRole('button', { name: /Module 2: Sketching Fundamentals/i }).click()
+    await expect(page.getByText('Drawing and dimensioning circles')).toBeVisible()
 
-  test('lesson 2 leads to lesson 3, which completes on the Front plane', async ({ page }) => {
-    await page.goto('/courses/cad-fundamentals')
-    await expect(page.getByRole('link', { name: 'Open lesson' })).toHaveCount(5)
-    await page.goto('/learn/cad-front-plane-plate')
-    await expect(heading(page)).toHaveText('Start a sketch on the Front plane')
-    await page.locator(t('cad.toolbar.sketch')).click()
-    await page.locator(t('cad.tree.plane.top')).click()
-    await expect(page.getByRole('alert')).toContainText('Top is horizontal')
-    await page.locator(t('cad.tree.plane.front')).click()
-    await expect(heading(page)).toHaveText('Draw an 80 × 50 mm profile')
-    await page.locator(t('cad.toolbar.rectangle')).click()
-    await page.locator(t('cad.props.place-rectangle')).click()
-    await page.locator(t('cad.props.width')).fill('80')
-    await page.locator(t('cad.props.width')).press('Enter')
-    await page.locator(t('cad.props.height')).fill('50')
-    await page.locator(t('cad.props.height')).press('Enter')
-    await page.locator(t('cad.toolbar.finish-sketch')).click()
-    await expect(heading(page)).toHaveText('Extrude the plate 6 mm thick')
-    // wrong thickness, then Restart step
-    await extrude(page, '12')
-    await expect(page.getByRole('alert')).toContainText('different thickness')
-    await page.getByRole('button', { name: 'Restart step' }).click()
-    await extrude(page, '6')
-    await expect(page.getByText('Lesson complete — you built a 80 × 50 × 6 mm solid block.')).toBeVisible()
-    await expect(page.getByRole('link', { name: /Next: Change your mind/ })).toBeVisible()
-  })
+    // Navigate Next -> cad-camera-controls, then Previous -> cad-orientation
+    await page.getByRole('link', { name: 'Next →' }).click()
+    await expect(page).toHaveURL(/\/learn\/cad-camera-controls$/)
+    await page.getByRole('link', { name: '← Previous' }).click()
+    await expect(page).toHaveURL(/\/learn\/cad-orientation$/)
 
-  test('lesson 4: edit the finished sketch, then extrude', async ({ page }) => {
-    await page.goto('/learn/cad-edit-sketch')
-    await page.locator(t('cad.toolbar.sketch')).click()
-    await page.locator(t('cad.tree.plane.top')).click()
-    await page.locator(t('cad.toolbar.rectangle')).click()
-    await page.locator(t('cad.props.place-rectangle')).click()
-    await page.locator(t('cad.toolbar.finish-sketch')).click()
-    await expect(heading(page)).toHaveText('The spec changed: reopen Sketch 1')
-    await page.locator(t('cad.tree.sketch.edit')).click()
-    await expect(heading(page)).toHaveText('Set the width to 90 mm and finish')
-    await page.locator(t('cad.props.width')).fill('90')
-    await page.locator(t('cad.props.width')).press('Enter')
-    await page.locator(t('cad.toolbar.finish-sketch')).click()
-    await expect(heading(page)).toHaveText('Extrude the corrected profile 15 mm')
-    await extrude(page, '15')
-    await expect(page.getByText('Lesson complete — you built a 90 × 30 × 15 mm solid block.')).toBeVisible()
-  })
-
-  test('lesson 5: build to spec and inspect the part', async ({ page }) => {
-    await page.goto('/learn/cad-build-to-spec')
-    await sketchRect(page, 'top', '120', '80')
-    await expect(heading(page)).toHaveText('Give it the 25 mm thickness')
-    await extrude(page, '25')
-    await expect(heading(page)).toHaveText('Select the part and check it')
-    await page.locator(t('cad.tree.extrude')).click()
-    await expect(page.getByText('Lesson complete — you built a 120 × 80 × 25 mm solid block.')).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Explore courses' }).last()).toBeVisible()
+    // Practical exercise: no continuous ghost cursor initially
+    await page.goto('/learn/cad-mounting-bracket')
+    await expect(page.getByRole('heading', { name: 'Create an 80 × 50 mm sketch on the Top plane' })).toBeVisible()
+    await expect(page.getByTestId('ghost-cursor')).toHaveCount(0)
   })
 })
