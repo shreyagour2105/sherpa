@@ -20,7 +20,7 @@ function runSteps(lessonId: string, actions: CadAction[]) {
 }
 
 describe('3D CAD Fundamentals curriculum', () => {
-  it('exposes 4 modules, 7 interactive lessons, 2 independent CAD projects and 4 upcoming lessons', () => {
+  it('exposes 4 modules, 8 interactive lessons, 2 independent CAD projects and 3 upcoming lessons', () => {
     const course = findCourse('cad-fundamentals')
     expect(course).toBeDefined()
     expect(course?.status).toBe('available')
@@ -30,10 +30,10 @@ describe('3D CAD Fundamentals curriculum', () => {
     const available = items.filter((i) => i.status === 'available')
     const upcoming = items.filter((i) => i.status === 'upcoming')
 
-    expect(available).toHaveLength(9)
+    expect(available).toHaveLength(10)
     expect(available.filter((i) => i.assessmentId)).toHaveLength(2)
-    expect(upcoming).toHaveLength(4)
-    expect(course?.lessonIds).toHaveLength(7)
+    expect(upcoming).toHaveLength(3)
+    expect(course?.lessonIds).toHaveLength(8)
   })
 
   it('completes cad-orientation end-to-end', () => {
@@ -119,6 +119,31 @@ describe('3D CAD Fundamentals curriculum', () => {
       { type: 'select_tool', target: ids.toolbarFillet, tool: 'fillet' },
       { type: 'set_fillet_radius', target: ids.propsFilletRadius, value: 4 },
       { type: 'confirm_fillet', target: ids.propsFilletConfirm },
+    ])
+  })
+
+  it('completes cad-holes-cutouts end-to-end', () => {
+    runSteps('cad-holes-cutouts', [
+      { type: 'select_tool', target: ids.toolbarSketch, tool: 'sketch' },
+      { type: 'select_plane', target: ids.viewportPlaneTop, plane: 'top' },
+      { type: 'select_tool', target: ids.toolbarRectangle, tool: 'rectangle' },
+      { type: 'draw_rectangle', target: ids.viewport, x1: -10, y1: -10, x2: 10, y2: 10 },
+      { type: 'set_dimension', target: ids.propsWidth, dimension: 'width', value: 60 },
+      { type: 'set_dimension', target: ids.propsHeight, dimension: 'height', value: 40 },
+      { type: 'finish_sketch', target: ids.toolbarFinishSketch },
+      { type: 'select_tool', target: ids.toolbarExtrude, tool: 'extrude' },
+      { type: 'select_profile', target: ids.viewportProfile },
+      { type: 'set_extrude_depth', target: ids.propsDepth, value: 10 },
+      { type: 'confirm_extrude', target: ids.propsExtrudeConfirm },
+      { type: 'select_tool', target: ids.toolbarHole, tool: 'hole' },
+      { type: 'set_hole', target: ids.propsHoleDiameter, field: 'diameter', value: 8 },
+      { type: 'confirm_hole', target: ids.propsHoleConfirm },
+      { type: 'select_tool', target: ids.toolbarHole, tool: 'hole' },
+      { type: 'set_hole', target: ids.propsHoleX, field: 'x', value: 40 },
+      { type: 'set_hole', target: ids.propsHoleDiameter, field: 'diameter', value: 5 },
+      { type: 'set_hole_through', target: ids.propsHoleThrough, through: false },
+      { type: 'set_hole', target: ids.propsHoleDepth, field: 'depth', value: 4 },
+      { type: 'confirm_hole', target: ids.propsHoleConfirm },
     ])
   })
 

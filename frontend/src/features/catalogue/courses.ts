@@ -123,7 +123,7 @@ const INPUTS: CourseInput[] = [
         items: [
           { id: 'cad-extrusion-solids', title: 'Extrusion and solid creation', lessonId: 'cad-extrusion-solids', status: 'available' },
           { id: 'cad-fillets-edges', title: 'Fillets and rounded edges', lessonId: 'cad-fillets-edges', status: 'available' },
-          { id: 'cad-holes-cutouts', title: 'Creating holes and cutouts', status: 'upcoming', note: 'Requires boolean cut tool' },
+          { id: 'cad-holes-cutouts', title: 'Creating holes and cutouts', lessonId: 'cad-holes-cutouts', status: 'available' },
           { id: 'cad-chamfers', title: 'Chamfers and edge finishing', status: 'upcoming', note: 'Requires chamfer tool' },
         ],
       },
@@ -147,6 +147,7 @@ const INPUTS: CourseInput[] = [
       'cad-sketch-extrude',
       'cad-extrusion-solids',
       'cad-fillets-edges',
+      'cad-holes-cutouts',
       'cad-mounting-bracket',
     ],
   },
