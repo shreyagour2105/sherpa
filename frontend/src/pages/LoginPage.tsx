@@ -266,6 +266,18 @@ export function LoginPage() {
               Continue as guest →
             </button>
           </div>
+
+          <p className="text-center text-xs text-[var(--ink-3)]">
+            By continuing, you agree to our{' '}
+            <Link to="/terms" className="underline hover:text-[var(--ink)]">
+              Terms of Service
+            </Link>{' '}
+            and{' '}
+            <Link to="/privacy" className="underline hover:text-[var(--ink)]">
+              Privacy Policy
+            </Link>
+            .
+          </p>
         </div>
       </section>
     </main>

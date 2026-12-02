@@ -17,6 +17,8 @@ import { AccountPage } from './pages/AccountPage'
 import { AuthCallbackPage } from './pages/AuthCallbackPage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { PrivacyPage } from './pages/PrivacyPage'
+import { TermsPage } from './pages/TermsPage'
 
 /** Old links (/lessons/:id) keep working. */
 function LegacyLessonRedirect() {
@@ -51,6 +53,8 @@ export function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/auth/callback" element={<AuthCallbackPage />} />
           <Route path="/account" element={<AccountPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
           <Route path="/courses" element={<CataloguePage />} />
           <Route path="/courses/:courseId" element={<CourseDetailPage />} />
           <Route path="/learn/:lessonId" element={<LearnPage />} />
