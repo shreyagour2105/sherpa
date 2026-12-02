@@ -91,11 +91,11 @@ npm run test:e2e     # Playwright + Axe Core browser suite
 
 ### Recent Commits
 
+- `8a073e8 unbreak: use single-owner PKCE/implicit OAuth callback processing with detectSessionInUrl disabled`
+- `95652fe scribble: update generated README sections [skip ci]`
 - `2347de1 unbreak: prevent OAuth callback infinite loading with deduplicated PKCE exchange and timeout`
 - `7f1d5e0 scribble: update generated README sections [skip ci]`
 - `f52fbbc unbreak: pass Vite Supabase build args in Docker and support JWKS/runtime auth config`
-- `e692a5d scribble: update generated README sections [skip ci]`
-- `02f20a1 polish: add public /privacy and /terms pages with login and footer links`
 
 ### wHACKiest Commit Prefixes
 
