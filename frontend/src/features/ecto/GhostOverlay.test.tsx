@@ -69,4 +69,26 @@ describe('GhostOverlay reveal areas', () => {
     expect(hole).toHaveAttribute('y', '800')
     expect(hole).toHaveAttribute('height', '100')
   })
+
+  it('automatically dismisses spotlight and cursor after its timeout', async () => {
+    mountTarget('cad.toolbar.sketch')
+    render(<GhostOverlay targetId="cad.toolbar.sketch" action={null} dismissMs={60} />)
+    expect(await screen.findByTestId('ghost-spotlight')).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByTestId('ghost-spotlight')).toBeNull(), { timeout: 1000 })
+    expect(screen.queryByTestId('ghost-cursor')).toBeNull()
+  })
+
+  it('dismisses immediately when the learner interacts and re-shows when target updates', async () => {
+    const sketchBtn = mountTarget('cad.toolbar.sketch')
+    mountTarget('cad.toolbar.extrude')
+    const { rerender } = render(<GhostOverlay targetId="cad.toolbar.sketch" action={null} dismissMs={5000} />)
+    expect(await screen.findByTestId('ghost-spotlight')).toBeInTheDocument()
+
+    await new Promise((r) => setTimeout(r, 90))
+    sketchBtn.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    await waitFor(() => expect(screen.queryByTestId('ghost-spotlight')).toBeNull())
+
+    rerender(<GhostOverlay targetId="cad.toolbar.extrude" action={null} dismissMs={5000} />)
+    expect(await screen.findByTestId('ghost-spotlight')).toBeInTheDocument()
+  })
 })

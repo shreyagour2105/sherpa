@@ -1,6 +1,6 @@
 import type { GhostAction, NormalizedPoint } from '@sherpa/shared'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BUBBLE_HEIGHT, BUBBLE_WIDTH, placeBubble } from './placement'
 import { measureTargets, useRevealRects, useTargetRect, type TargetRect } from './useTargetRect'
 
@@ -11,7 +11,7 @@ export interface GhostOverlayProps {
   action?: GhostAction | null
   /** Increment to replay the demonstration (e.g. the "Show me" button). */
   replayKey?: number
-  /** Dim everything except the target. */
+  /** Show subtle target outline during demonstration. */
   spotlight?: boolean
   /** Short contextual line shown beside (never over) the target. */
   bubble?: string | null
@@ -19,6 +19,8 @@ export interface GhostOverlayProps {
   avoidTargetIds?: readonly string[]
   /** Overrides the cursor's small action label, e.g. "right-drag like this". */
   actionLabel?: string | null
+  /** Auto-dismiss delay in ms (default 2500). */
+  dismissMs?: number
 }
 
 interface Point {
@@ -27,6 +29,7 @@ interface Point {
 }
 
 const SPOT_PADDING = 6
+const DEFAULT_DISMISS_MS = 2500
 const CENTER: NormalizedPoint = { x: 0.5, y: 0.5 }
 
 function pointIn(rect: TargetRect, p: NormalizedPoint): Point {
@@ -35,24 +38,60 @@ function pointIn(rect: TargetRect, p: NormalizedPoint): Point {
 
 /**
  * Spotlight + ghost cursor layer. Everything is `pointer-events: none` and
- * `aria-hidden`: the ghost shows where and how, but the learner still has to
- * perform the action, and the step only advances on a verified learner action.
+ * `aria-hidden`: the ghost shows where and how, auto-dismisses after 2.5 s
+ * or immediately on learner interaction, and never blocks or dims the workspace.
  */
-export function GhostOverlay({ targetId, action, replayKey = 0, spotlight = true, bubble, avoidTargetIds = [], actionLabel }: GhostOverlayProps) {
+export function GhostOverlay({
+  targetId,
+  action,
+  replayKey = 0,
+  spotlight = true,
+  bubble,
+  avoidTargetIds = [],
+  actionLabel,
+  dismissMs = DEFAULT_DISMISS_MS,
+}: GhostOverlayProps) {
   const rect = useTargetRect(targetId)
   const reveal = useRevealRects(spotlight && rect !== null)
   const [lastPoint, setLastPoint] = useState<Point | null>(null)
+  const demoKey = targetId ? `${targetId}:${replayKey}:${actionLabel ?? ''}` : null
+  const [dismissedKey, setDismissedKey] = useState<string | null>(null)
   const demo = action && action.target === targetId ? action : null
+
+  useEffect(() => {
+    if (!demoKey) return
+    const mountedAt = Date.now()
+    const dismiss = () => setDismissedKey(demoKey)
+    const onPointerDown = (ev: PointerEvent) => {
+      if (Date.now() - mountedAt < 80) return
+      if (actionLabel && ev.target instanceof Element && !ev.target.closest(`[data-sherpa-target="${targetId}"]`)) {
+        return
+      }
+      dismiss()
+    }
+    const timer = window.setTimeout(dismiss, dismissMs)
+    window.addEventListener('pointerdown', onPointerDown, true)
+    window.addEventListener('keydown', dismiss, true)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('pointerdown', onPointerDown, true)
+      window.removeEventListener('keydown', dismiss, true)
+    }
+  }, [demoKey, dismissMs, actionLabel, targetId])
+
+  const visible = Boolean(targetId && rect && dismissedKey !== demoKey)
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-40" data-testid="ghost-overlay">
       <AnimatePresence>
-        {spotlight && rect && <Spotlight key="spotlight" rect={rect} reveal={reveal} />}
-        {bubble && rect && <SpeechBubble key={`bubble:${targetId}:${replayKey}`} rect={rect} text={bubble} avoid={measureTargets(avoidTargetIds)} />}
+        {visible && spotlight && rect && <Spotlight key="spotlight" rect={rect} reveal={reveal} />}
+        {visible && bubble && rect && (
+          <SpeechBubble key={`bubble:${demoKey}`} rect={rect} text={bubble} avoid={measureTargets(avoidTargetIds)} />
+        )}
       </AnimatePresence>
-      {rect && targetId && (
+      {visible && rect && targetId && (
         <GhostCursor
-          key={`${targetId}:${replayKey}`}
+          key={demoKey}
           rect={rect}
           action={demo}
           label={actionLabel ?? null}
@@ -69,12 +108,12 @@ function SpeechBubble({ rect, text, avoid }: { rect: TargetRect; text: string; a
   const spot = placeBubble(rect, avoid, viewport)
   return (
     <motion.div
-      className="absolute flex items-center rounded-lg bg-[#252923] px-3 py-2 text-xs leading-snug text-[#F4F2EC] shadow-lg"
+      className="pointer-events-none absolute flex items-center rounded-lg bg-[#252923] px-3 py-2 text-xs leading-snug text-[#F4F2EC] shadow-lg"
       style={{ left: spot.x, top: spot.y, width: BUBBLE_WIDTH, minHeight: BUBBLE_HEIGHT }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.18, delay: 0.35 }}
+      transition={{ duration: 0.18, delay: 0.25 }}
       data-testid="ghost-bubble"
     >
       <span>
@@ -89,29 +128,37 @@ function Spotlight({ rect, reveal }: { rect: TargetRect; reveal: TargetRect[] })
   const hole = {
     x: rect.x - SPOT_PADDING,
     y: rect.y - SPOT_PADDING,
-    width: rect.width + SPOT_PADDING * 2,
-    height: rect.height + SPOT_PADDING * 2,
+    width: Math.max(1, rect.width + SPOT_PADDING * 2),
+    height: Math.max(1, rect.height + SPOT_PADDING * 2),
   }
-  const spring = { type: 'spring', stiffness: 260, damping: 32 } as const
+  const tween = { duration: 0.2, ease: 'easeOut' } as const
 
   return (
     <motion.svg
-      className="absolute inset-0 h-full w-full"
+      className="pointer-events-none absolute inset-0 h-full w-full"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.25 }}
+      transition={{ duration: 0.2 }}
     >
       <defs>
         <mask id="sherpa-spotlight-mask">
           <rect width="100%" height="100%" fill="white" />
-          <motion.rect rx={8} fill="black" initial={false} animate={hole} transition={spring} />
+          <motion.rect rx={8} fill="black" initial={false} animate={hole} transition={tween} />
           {reveal.map((r, i) => (
-            <rect key={i} x={r.x} y={r.y} width={r.width} height={r.height} fill="black" data-testid="ghost-reveal" />
+            <rect key={i} x={r.x} y={r.y} width={Math.max(1, r.width)} height={Math.max(1, r.height)} fill="black" data-testid="ghost-reveal" />
           ))}
         </mask>
       </defs>
-      <rect width="100%" height="100%" fill="rgb(37 41 35 / 0.22)" mask="url(#sherpa-spotlight-mask)" />
+      <motion.rect
+        rx={8}
+        fill="none"
+        stroke="rgb(86 118 75 / 0.28)"
+        strokeWidth={6}
+        initial={false}
+        animate={hole}
+        transition={tween}
+      />
       <motion.rect
         rx={8}
         fill="none"
@@ -119,7 +166,7 @@ function Spotlight({ rect, reveal }: { rect: TargetRect; reveal: TargetRect[] })
         strokeWidth={2}
         initial={false}
         animate={hole}
-        transition={spring}
+        transition={tween}
         data-testid="ghost-spotlight"
       />
     </motion.svg>

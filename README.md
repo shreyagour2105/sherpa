@@ -109,11 +109,11 @@ npm run test:e2e     # Playwright + Axe Core browser suite
 
 ### Recent Commits
 
+- `d7c24dc unbreak: remove persistent spotlight dimming, fix CAD plane-label raycasting, and align voice/bottom controls`
+- `067afef scribble: update generated README sections [skip ci]`
 - `1a56b86 unbreak: harden Safari/cross-device voice playback and finalize production audit`
 - `1026bc0 scribble: update generated README sections [skip ci]`
 - `6b274fa unbreak: validate runtime Supabase auth configuration`
-- `e7f2a72 fix: copy tests/practiceSolutions.ts into the Docker build so tsc -b can type-check frontend tests`
-- `a50a2e5 Merge feat/final-integration into feat/complete-learning-platform`
 
 ### wHACKiest Commit Prefixes
 
