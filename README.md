@@ -91,11 +91,11 @@ npm run test:e2e     # Playwright + Axe Core browser suite
 
 ### Recent Commits
 
+- `02f20a1 polish: add public /privacy and /terms pages with login and footer links`
+- `b226753 scribble: update generated README sections [skip ci]`
 - `dcf6538 scribble: add final production audit report`
 - `49f83e4 polish: add SketchMind split-screen login, Google OAuth callback, and protected account sync`
 - `bd4dcbc blueprint: add shared auth contracts, Supabase RLS migration, and backend JWT/ownership firewall`
-- `dbe65a8 scribble: update generated README sections [skip ci]`
-- `7c19c3d tune: fix merge type errors and tutor test typing`
 
 ### wHACKiest Commit Prefixes
 
