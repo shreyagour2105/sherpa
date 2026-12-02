@@ -12,6 +12,7 @@ import { loadContent } from './content/store'
 import type { Deps } from './deps'
 import { createLogger } from './lib/logger'
 import { requestDeadline } from './middleware'
+import { attachAuth } from './middleware/auth'
 import { createApiRouter } from './routes/api'
 import { AiDiagnostics, UsageGuard } from './services/aiReliability'
 import { AudioCache } from './services/audioCache'
@@ -141,6 +142,16 @@ export function createApp(d: Deps) {
   const long = requestDeadline(GENERATE_DEADLINE_MS)
   app.use('/api', (req, res, next) => (req.originalUrl.startsWith(API_ROUTES.generateLesson.path) ? long : normal)(req, res, next))
 
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff')
+    res.setHeader('X-Frame-Options', 'DENY')
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+    res.setHeader('Permissions-Policy', 'camera=(), geolocation=(), microphone=(self)')
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups')
+    next()
+  })
+
+  app.use('/api', attachAuth(config))
   app.use('/api', createApiRouter(d))
   app.use('/api', (_req, res) => sendError(res, 'NOT_FOUND', 'Unknown API route.'))
 

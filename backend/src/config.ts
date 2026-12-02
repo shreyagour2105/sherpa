@@ -26,6 +26,8 @@ export interface ServerConfig {
   contentDir?: string
   /** Directory holding the built React frontend (frontend/dist). */
   frontendDir?: string
+  supabase: { url?: string; anonKey?: string; jwtSecret?: string; configured: boolean }
+  auth: { googleOAuthConfigured: boolean }
 }
 
 /** Treats empty values and `<placeholder>` values from .env.example as unset. */
@@ -104,5 +106,23 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     github: { token: value(env.GITHUB_TOKEN), tourEnabled: bool(env.GITHUB_TOUR_ENABLED) },
     contentDir: value(env.CONTENT_DIR),
     frontendDir: value(env.FRONTEND_DIR),
+    supabase: (() => {
+      const url = value(env.SUPABASE_URL) ?? value(env.VITE_SUPABASE_URL)
+      const anonKey = value(env.SUPABASE_ANON_KEY) ?? value(env.VITE_SUPABASE_ANON_KEY)
+      const jwtSecret = value(env.SUPABASE_JWT_SECRET)
+      return {
+        url,
+        anonKey,
+        jwtSecret,
+        configured: Boolean(url && (anonKey || jwtSecret)) || Boolean(jwtSecret),
+      }
+    })(),
+    auth: {
+      googleOAuthConfigured:
+        bool(env.GOOGLE_OAUTH_ENABLED) ||
+        bool(env.VITE_GOOGLE_OAUTH_ENABLED) ||
+        present(env.SUPABASE_GOOGLE_CLIENT_ID) ||
+        (present(env.SUPABASE_URL ?? env.VITE_SUPABASE_URL) && present(env.SUPABASE_ANON_KEY ?? env.VITE_SUPABASE_ANON_KEY)),
+    },
   }
 }

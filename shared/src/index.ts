@@ -28,3 +28,4 @@ export {
 export * from './speechNormalize'
 export * from './assessment'
 export * from './simulators/practice'
+export * from './auth'

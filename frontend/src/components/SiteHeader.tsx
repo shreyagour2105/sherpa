@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { useAuth } from '../features/auth/AuthContext'
 import { Ecto } from '../features/ecto/Ecto'
 import { streakInfo, totalXp, useActivity } from '../features/learning/activity'
 import { StreakFlame } from '../features/learning/StreakFlame'
@@ -33,6 +34,7 @@ function ProgressChip() {
 
 export function SiteHeader() {
   const location = useLocation()
+  const { isAuthenticated } = useAuth()
   // The menu belongs to the page it was opened on, so it closes itself after navigation.
   const [openOn, setOpenOn] = useState<string | null>(null)
   const open = openOn === location.pathname
@@ -58,6 +60,12 @@ export function SiteHeader() {
         </NavLink>
         <ProgressChip />
         <ThemeToggle />
+        <Link
+          to={isAuthenticated ? '/account' : '/login'}
+          className="hidden whitespace-nowrap rounded-md border border-[var(--ink)]/20 px-3 py-2 font-medium text-[var(--ink)] hover:border-[var(--accent)] sm:inline-block"
+        >
+          {isAuthenticated ? 'Account' : 'Sign in'}
+        </Link>
         <Link
           to="/learn/cad-orientation"
           className="hidden whitespace-nowrap rounded-md bg-[var(--ink)] px-3.5 py-2 font-medium text-[var(--paper)] hover:bg-[var(--ink-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:inline-block"
@@ -106,7 +114,7 @@ export function SiteFooter() {
           </p>
           <p>Practice simulators are original and not affiliated with Onshape, GitHub or any tool vendor. Every lesson names its sources.</p>
         </div>
-        <nav aria-label="Footer" className="flex gap-4 sm:justify-end">
+        <nav aria-label="Footer" className="flex flex-wrap gap-4 sm:justify-end">
           <Link to="/courses" className="hover:text-[var(--accent)]">
             Courses
           </Link>
@@ -115,6 +123,12 @@ export function SiteFooter() {
           </Link>
           <Link to="/about" className="hover:text-[var(--accent)]">
             About &amp; sources
+          </Link>
+          <Link to="/privacy" className="hover:text-[var(--accent)]">
+            Privacy Policy
+          </Link>
+          <Link to="/terms" className="hover:text-[var(--accent)]">
+            Terms of Service
           </Link>
           <a href="https://github.com/uvcederulo-json/sherpa" className="hover:text-[var(--accent)]">
             Source code
