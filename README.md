@@ -71,12 +71,20 @@ flowchart LR
 
 - **Package**: `sherpa` (v0.1.0)
 - **Workspaces**: `shared`, `backend`, `frontend`
-- **Interactive Lessons**: 43 total
-  - **cad**: 10 lesson(s)
+- **Interactive Lessons**: 68 total
+  - **arduino**: 3 lesson(s)
+  - **blender**: 3 lesson(s)
+  - **c**: 3 lesson(s)
+  - **cad**: 11 lesson(s)
   - **de**: 5 lesson(s)
   - **git**: 10 lesson(s)
   - **github**: 8 lesson(s)
+  - **kicad**: 3 lesson(s)
+  - **linux**: 3 lesson(s)
   - **octave**: 10 lesson(s)
+  - **python**: 3 lesson(s)
+  - **sec**: 3 lesson(s)
+  - **web**: 3 lesson(s)
 - **NPM Scripts**: `dev`, `dev:frontend`, `dev:backend`, `lint`, `typecheck`, `test`, `test:e2e`, `build`, `check`, `build:preview`, `setup`
 - **GitHub Workflows**: `whackiest-commit-readme.yml`
 
@@ -91,11 +99,11 @@ npm run test:e2e     # Playwright + Axe Core browser suite
 
 ### Recent Commits
 
-- `02f20a1 polish: add public /privacy and /terms pages with login and footer links`
-- `b226753 scribble: update generated README sections [skip ci]`
-- `dcf6538 scribble: add final production audit report`
-- `49f83e4 polish: add SketchMind split-screen login, Google OAuth callback, and protected account sync`
-- `bd4dcbc blueprint: add shared auth contracts, Supabase RLS migration, and backend JWT/ownership firewall`
+- `59d866e tune: e2e for practice-course lab and updated CAD lesson count`
+- `ed1fb70 checkpoint: merge latest feat/final-integration (auth, privacy, terms)`
+- `10033cf tune: holes and cutouts lesson, test updates`
+- `c46c189 brainwave: challenge labs and final projects for the eight practice courses; server-trusted assessment derivation`
+- `e692a5d scribble: update generated README sections [skip ci]`
 
 ### wHACKiest Commit Prefixes
 
