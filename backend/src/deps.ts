@@ -7,6 +7,7 @@ import type { VoiceClient } from './services/elevenlabs'
 import type { GithubReader } from './services/github'
 import type { AiDiagnostics } from './services/aiReliability'
 import type { LlmClient } from './services/llm'
+import type { ObservabilityStore } from './observability/store'
 import type { HourlyBudget } from './services/resilience'
 
 /** Everything the routes need. Optional clients are absent when not configured; routes then degrade honestly. */
@@ -26,6 +27,8 @@ export interface Deps {
   ai: AiDiagnostics
   /** When this server process started, and which checkout it runs from (basename only). */
   instance: { startedAt: string; workspace: string }
+  /** Real request/page-view metrics with a file-backed event log. */
+  observability: ObservabilityStore
 }
 
 const MAX_GENERATED = 50

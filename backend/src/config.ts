@@ -1,3 +1,6 @@
+import { randomBytes } from 'node:crypto'
+import path from 'node:path'
+
 /**
  * Server configuration. Secrets are read from the environment only and are
  * never logged or returned to clients — only whether they are configured.
@@ -35,6 +38,18 @@ export interface ServerConfig {
     diagnostic: 'configured' | 'missing' | 'invalid_url' | 'invalid_public_key' | 'project_mismatch'
   }
   auth: { googleOAuthConfigured: boolean }
+  observability: {
+    /** Recording can be switched off for local experiments; it is on by default. */
+    enabled: boolean
+    /** Bearer token for the dashboard API. Absent = dashboard disabled, traffic still recorded. */
+    adminToken?: string
+    /** Append-only JSONL event log directory. */
+    dir: string
+    retentionDays: number
+    maxEvents: number
+    /** HMAC salt for anonymous session IDs; a random per-process salt is used unless set. */
+    sessionSalt: string
+  }
 }
 
 /** Treats empty values and `<placeholder>` values from .env.example as unset. */
@@ -136,6 +151,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
       diagnostic: (!url ? 'missing' : !inspectedUrl.valid ? 'invalid_url' : checked.diagnostic) as ServerConfig['supabase']['diagnostic'],
     }
   })()
+  const adminToken = value(env.OBSERVABILITY_ADMIN_TOKEN)
   return {
     port: Number.isFinite(port) && port >= 0 ? port : 8787,
     corsOrigins: (env.CORS_ORIGINS ?? 'http://localhost:5173')
@@ -196,6 +212,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
         bool(env.VITE_GOOGLE_OAUTH_ENABLED) ||
         present(env.SUPABASE_GOOGLE_CLIENT_ID) ||
         (supabase.diagnostic === 'configured' && Boolean(supabase.url && supabase.anonKey)),
+    },
+    observability: {
+      enabled: env.OBSERVABILITY_ENABLED === undefined || bool(env.OBSERVABILITY_ENABLED),
+      // A short token is treated as unset: it would be trivial to guess.
+      adminToken: adminToken && adminToken.length >= 16 ? adminToken : undefined,
+      dir: value(env.OBSERVABILITY_DIR) ?? path.resolve(process.cwd(), 'data', 'observability'),
+      retentionDays: int(env.OBSERVABILITY_RETENTION_DAYS, 7, 1, 30),
+      maxEvents: int(env.OBSERVABILITY_MAX_EVENTS, 50_000, 1_000, 500_000),
+      sessionSalt: value(env.OBSERVABILITY_SESSION_SALT) ?? randomBytes(32).toString('hex'),
     },
   }
 }

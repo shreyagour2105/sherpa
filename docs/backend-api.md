@@ -30,8 +30,22 @@ The backend works with no keys at all. AI answers then come from reviewed conten
 | `POST /api/github/tour` | Stretch feature. Returns `501 NOT_IMPLEMENTED` until `GITHUB_TOUR_ENABLED=true`. It only makes GET requests, rejects private repos, and reads at most 200 files to depth 3 plus a README truncated to 4,000 characters. If AI is unavailable it falls back to a name-based tour. |
 | `GET /api/lessons`, `GET /api/lessons/:id` | Read-only access to reviewed (and recently generated) lessons. These are additive endpoints. |
 | `GET /audio/<lessonId>/<stepId>.mp3` | Pre-generated narration that matches the `audioUrl` pattern in `LessonStepSchema`. |
+| `GET /api/observability/overview?window=15` | Bearer-protected live aggregate: requests/min, error rate, average/P95 latency, active sessions, charts, error log, recent activity and endpoints. |
+| `POST /api/observability/pageview` | Anonymous page-view beacon (`{ "path": "/courses" }`); validates known learner routes and returns 204. It is not counted as an HTTP request. |
 
 Errors always use `ApiErrorSchema`. Rate limits per IP per minute: 60 overall; 20 for generate, tutor and tour; 30 for voice. If the client disconnects (for example, `AbortController` on a cancelled voice question), the backend stops the upstream Bedrock or ElevenLabs call too.
+
+## Application observability (Brownie Challenge 3)
+
+The dashboard is an extension of the same Express app, not a separate service. Every real request is recorded at response finish with method, normalised path, status and duration. A small anonymous page-view beacon covers client-side navigation. Metrics are derived only from those recorded events.
+
+- Set `OBSERVABILITY_ADMIN_TOKEN` (16+ characters) to enable the dashboard API. Without it, traffic is still recorded and the API returns `503 OBSERVABILITY_DISABLED`.
+- The dashboard route is `/admin/observability`. The token is entered in the browser and kept in session storage; it is not built into the frontend.
+- Events are appended to `data/observability/events-YYYY-MM-DD.jsonl` (gitignored) and loaded into one-minute buckets on startup.
+- `/api/observability/*` requests, the page-view beacon and CORS preflights are excluded from application traffic, so monitoring never counts itself.
+- No request bodies, query strings, raw IPs or learner answers are stored. Session ids are truncated HMACs.
+
+See [`docs/observability.md`](observability.md) for definitions, verification steps and limitations.
 
 ## Proposals for the team (optional fields the backend already accepts)
 

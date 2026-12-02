@@ -1,5 +1,5 @@
 import { PY_T } from '@sherpa/shared'
-import { Terminal } from '../practice/Terminal'
+import { Terminal } from '../practice/TerminalView'
 import type { PracticeViewProps } from '../practice/types'
 import { Panel, SimFrame } from '../practice/ui'
 import { repr, typeName } from './pyLang'

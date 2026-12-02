@@ -130,7 +130,10 @@ export function SiteFooter() {
           <Link to="/terms" className="hover:text-[var(--accent)]">
             Terms of Service
           </Link>
-          <a href="https://github.com/uvcederulo-json/sherpa" className="hover:text-[var(--accent)]">
+          <Link to="/admin/observability" className="hover:text-[#56764B]">
+            Observability
+          </Link>
+          <a href="https://github.com/uvcederulo-json/sherpa" className="hover:text-[#56764B]">
             Source code
           </a>
         </nav>
