@@ -6,6 +6,7 @@ import type { AudioCache } from './services/audioCache'
 import type { VoiceClient } from './services/elevenlabs'
 import type { GithubReader } from './services/github'
 import type { LlmClient } from './services/llm'
+import type { ObservabilityStore } from './observability/store'
 
 /** Everything the routes need. Optional clients are absent when not configured; routes then degrade honestly. */
 export interface Deps {
@@ -19,6 +20,8 @@ export interface Deps {
   github?: GithubReader
   /** Recently generated lessons, so hints/tutor can resolve their steps. */
   generated: Map<string, Lesson>
+  /** Real request/page-view metrics with a file-backed event log. */
+  observability: ObservabilityStore
 }
 
 const MAX_GENERATED = 50

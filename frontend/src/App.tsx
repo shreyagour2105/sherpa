@@ -1,5 +1,6 @@
 import type React from 'react'
 import { BrowserRouter, MemoryRouter, Navigate, Route, Routes, useParams } from 'react-router-dom'
+import { PageViewTracker } from './components/PageViewTracker'
 import { AboutPage } from './pages/AboutPage'
 import { CataloguePage } from './pages/CataloguePage'
 import { CourseDetailPage } from './pages/CourseDetailPage'
@@ -7,6 +8,7 @@ import { GeneratePage } from './pages/GeneratePage'
 import { LandingPage } from './pages/LandingPage'
 import { LearnPage } from './pages/LearnPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { ObservabilityPage } from './pages/ObservabilityPage'
 
 /** Old links (/lessons/:id) keep working. */
 function LegacyLessonRedirect() {
@@ -35,6 +37,7 @@ export function App() {
   return (
     <Router>
       {PREVIEW && <PreviewBanner />}
+      <PageViewTracker />
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/courses" element={<CataloguePage />} />
@@ -43,6 +46,7 @@ export function App() {
         <Route path="/lessons/:lessonId" element={<LegacyLessonRedirect />} />
         <Route path="/generate" element={<GeneratePage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/admin/observability" element={<ObservabilityPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Router>

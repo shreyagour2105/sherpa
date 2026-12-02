@@ -1,3 +1,6 @@
+import { randomBytes } from 'node:crypto'
+import path from 'node:path'
+
 /**
  * Server configuration. Secrets are read from the environment only and are
  * never logged or returned to clients — only whether they are configured.
@@ -19,6 +22,18 @@ export interface ServerConfig {
   github: { token?: string; tourEnabled: boolean }
   /** Directory holding content/ (lessons, sources, audio). */
   contentDir?: string
+  observability: {
+    /** Recording can be switched off for local experiments; it is on by default. */
+    enabled: boolean
+    /** Bearer token for the dashboard API. Absent = dashboard disabled, traffic still recorded. */
+    adminToken?: string
+    /** Append-only JSONL event log directory. */
+    dir: string
+    retentionDays: number
+    maxEvents: number
+    /** HMAC salt for anonymous session IDs; a random per-process salt is used unless set. */
+    sessionSalt: string
+  }
 }
 
 /** Treats empty values and `<placeholder>` values from .env.example as unset. */
@@ -36,6 +51,7 @@ const bool = (v: string | undefined) => v === 'true' || v === '1'
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   const port = Number.parseInt(env.PORT ?? '8787', 10)
   const voiceId = value(env.ELEVENLABS_VOICE_ID)
+  const adminToken = value(env.OBSERVABILITY_ADMIN_TOKEN)
   return {
     port: Number.isFinite(port) && port >= 0 ? port : 8787,
     corsOrigins: (env.CORS_ORIGINS ?? 'http://localhost:5173')
@@ -72,5 +88,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     },
     github: { token: value(env.GITHUB_TOKEN), tourEnabled: bool(env.GITHUB_TOUR_ENABLED) },
     contentDir: value(env.CONTENT_DIR),
+    observability: {
+      enabled: env.OBSERVABILITY_ENABLED === undefined || bool(env.OBSERVABILITY_ENABLED),
+      // A short token is treated as unset: it would be trivial to guess.
+      adminToken: adminToken && adminToken.length >= 16 ? adminToken : undefined,
+      dir: value(env.OBSERVABILITY_DIR) ?? path.resolve(process.cwd(), 'data', 'observability'),
+      retentionDays: int(env.OBSERVABILITY_RETENTION_DAYS, 7, 1, 30),
+      maxEvents: int(env.OBSERVABILITY_MAX_EVENTS, 50_000, 1_000, 500_000),
+      sessionSalt: value(env.OBSERVABILITY_SESSION_SALT) ?? randomBytes(32).toString('hex'),
+    },
   }
 }

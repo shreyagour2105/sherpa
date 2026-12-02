@@ -7,9 +7,13 @@ import { createApp } from '../src/app'
 import { loadConfig } from '../src/config'
 import { loadContent } from '../src/content/store'
 import type { Deps } from '../src/deps'
+import { createObservabilityStore } from '../src/observability/store'
 import { AudioCache } from '../src/services/audioCache'
 import type { VoiceClient } from '../src/services/elevenlabs'
 import type { LlmClient, LlmRequest, LlmResult } from '../src/services/llm'
+
+export const TEST_OBS_TOKEN = 'test-observability-token-123456'
+export const TEST_OBS_SALT = 'test-observability-salt'
 
 type Reply = string | Error | (() => Promise<string>)
 
@@ -49,13 +53,22 @@ export class FakeVoice implements VoiceClient {
 
 export async function makeApp(over: Partial<Deps> & { env?: Record<string, string> } = {}) {
   const { env, ...rest } = over
-  const config = loadConfig({ NODE_ENV: 'test', TRUST_PROXY: 'false', ...env })
+  const config = loadConfig({
+    NODE_ENV: 'test',
+    TRUST_PROXY: 'false',
+    OBSERVABILITY_ADMIN_TOKEN: TEST_OBS_TOKEN,
+    OBSERVABILITY_SESSION_SALT: TEST_OBS_SALT,
+    OBSERVABILITY_DIR: mkdtempSync(path.join(tmpdir(), 'sherpa-test-obs-')),
+    ...env,
+  })
+  const log = pino({ level: 'silent' })
   const deps: Deps = {
     config,
-    log: pino({ level: 'silent' }),
+    log,
     content: await loadContent(),
     runtimeAudio: new AudioCache(mkdtempSync(path.join(tmpdir(), 'sherpa-test-audio-'))),
     generated: new Map(),
+    observability: await createObservabilityStore(config, log),
     ...rest,
   }
   return { app: createApp(deps), deps }

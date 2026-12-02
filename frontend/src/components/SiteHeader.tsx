@@ -54,6 +54,9 @@ export function SiteFooter() {
           <Link to="/about" className="hover:text-[#56764B]">
             About &amp; sources
           </Link>
+          <Link to="/admin/observability" className="hover:text-[#56764B]">
+            Observability
+          </Link>
           <a href="https://github.com/uvcederulo-json/sherpa" className="hover:text-[#56764B]">
             Source code
           </a>

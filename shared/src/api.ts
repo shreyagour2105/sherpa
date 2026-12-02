@@ -32,6 +32,8 @@ export const ERROR_CODES = [
   'UPSTREAM_UNAVAILABLE',
   'UPSTREAM_TIMEOUT',
   'INCOMPATIBLE_LESSON',
+  'UNAUTHORIZED',
+  'OBSERVABILITY_DISABLED',
   'INTERNAL',
 ] as const
 export const ErrorCodeSchema = z.enum(ERROR_CODES)

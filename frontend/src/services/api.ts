@@ -4,12 +4,15 @@ import {
   ApiErrorSchema,
   GenerateLessonResponseSchema,
   HealthResponseSchema,
+  OBSERVABILITY_ROUTES,
+  ObservabilityOverviewSchema,
   SttResponseSchema,
   TutorAnswerSchema,
   TutorHintResponseSchema,
   type GenerateLessonRequest,
   type GenerateLessonResponse,
   type HealthResponse,
+  type ObservabilityOverview,
   type ResponseSource,
   type SttResponse,
   type TutorAnswer,
@@ -37,6 +40,32 @@ function isAbort(error: unknown) {
 }
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
+const VISITOR_KEY = 'sherpa.visitor.v1'
+
+/** Stable, anonymous per-browser id. It is only used to count distinct active devices. */
+function visitorId(): string | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const saved = window.localStorage.getItem(VISITOR_KEY)
+    if (saved && /^[A-Za-z0-9_-]{8,128}$/.test(saved)) return saved
+    if (typeof crypto === 'undefined' || typeof crypto.getRandomValues !== 'function') return null
+    const bytes = new Uint8Array(16)
+    crypto.getRandomValues(bytes)
+    const id = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+    window.localStorage.setItem(VISITOR_KEY, id)
+    return id
+  } catch {
+    // Private mode / storage disabled: the server falls back to a salted IP+UA session.
+    return null
+  }
+}
+
+function withVisitor(headers?: HeadersInit): Headers {
+  const next = new Headers(headers)
+  const id = visitorId()
+  if (id) next.set('x-sherpa-visitor', id)
+  return next
+}
 
 async function request(path: string, init: RequestInit, timeoutMs: number, signal?: AbortSignal): Promise<Response> {
   const controller = new AbortController()
@@ -45,7 +74,7 @@ async function request(path: string, init: RequestInit, timeoutMs: number, signa
   const timer = window.setTimeout(() => controller.abort(new DOMException('timeout', 'TimeoutError')), timeoutMs)
   try {
     const url = path.startsWith('http') ? path : `${API_BASE}${path}`
-    const res = await fetch(url, { ...init, signal: controller.signal })
+    const res = await fetch(url, { ...init, headers: withVisitor(init.headers), signal: controller.signal })
     if (!res.ok) {
       let parsed: z.infer<typeof ApiErrorSchema> | null = null
       try {
@@ -167,4 +196,42 @@ export async function generateLesson(input: GenerateLessonInput, signal?: AbortS
     if (fallback) return fallback
     throw err
   }
+}
+
+/**
+ * Anonymous page-view beacon. Fire-and-forget; it never blocks navigation and is
+ * ignored when the server is unreachable. Dashboard routes are filtered by the caller.
+ */
+export function recordPageView(path: string): void {
+  const id = visitorId()
+  const headers = new Headers({ 'Content-Type': 'application/json' })
+  if (id) headers.set('x-sherpa-visitor', id)
+  try {
+    void fetch(`${API_BASE}${OBSERVABILITY_ROUTES.pageView.path}`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ path }),
+      keepalive: true,
+      credentials: 'omit',
+    }).catch(() => undefined)
+  } catch {
+    // Telemetry must never break the learner experience.
+  }
+}
+
+/** Reads the protected dashboard aggregate. The token is supplied per request and kept in sessionStorage. */
+export async function getObservabilityOverview(
+  windowMinutes: number,
+  token: string,
+  signal?: AbortSignal,
+): Promise<ObservabilityOverview> {
+  const res = await request(
+    `${OBSERVABILITY_ROUTES.overview.path}?window=${encodeURIComponent(String(windowMinutes))}`,
+    { method: 'GET', headers: { Authorization: `Bearer ${token}` } },
+    10_000,
+    signal,
+  )
+  const parsed = ObservabilityOverviewSchema.safeParse(await res.json().catch(() => null))
+  if (!parsed.success) throw new ApiClientError('BAD_RESPONSE', 'The server sent observability data Sherpa could not read.', true)
+  return parsed.data
 }

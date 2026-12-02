@@ -10,7 +10,10 @@ import { loadContent } from './content/store'
 import type { Deps } from './deps'
 import { createLogger } from './lib/logger'
 import { requestDeadline } from './middleware'
+import { observabilityRequestObserver } from './observability/middleware'
+import { createObservabilityStore } from './observability/store'
 import { createApiRouter } from './routes/api'
+import { observabilityRoutes } from './routes/observability'
 import { AudioCache } from './services/audioCache'
 import { ElevenLabsClient } from './services/elevenlabs'
 import { GithubReader } from './services/github'
@@ -39,6 +42,7 @@ export async function buildDeps(config: ServerConfig): Promise<Deps> {
     config,
     log,
     content,
+    observability: await createObservabilityStore(config, log),
     runtimeAudio: new AudioCache(path.join(tmpdir(), 'sherpa-tts-cache')),
     llm,
     voice: config.integrations.elevenlabs
@@ -78,6 +82,9 @@ export function createApp(d: Deps) {
     next()
   })
 
+  // Real traffic capture: every request except the dashboard's own polling routes.
+  app.use(observabilityRequestObserver(d))
+
   app.use(
     cors({
       origin: (origin, callback) => callback(null, !origin || config.corsOrigins.includes(origin)),
@@ -89,6 +96,10 @@ export function createApp(d: Deps) {
   // Pre-generated lesson narration referenced by `step.audioUrl` (/audio/<lessonId>/<stepId>.mp3).
   app.use('/audio', express.static(path.join(d.content.dir, 'audio'), { maxAge: '1h', index: false, dotfiles: 'ignore' }))
 
+  // Mount before the general API limiter: dashboard polling must not consume the learner budget,
+  // and these routes are excluded from traffic metrics by the observer above. The page-view
+  // route parses its own small JSON body so the rest of the API keeps limiter-before-parser order.
+  app.use('/api', observabilityRoutes(d))
   app.use('/api', limiter(60))
   app.use([API_ROUTES.generateLesson.path, '/api/tutor', API_ROUTES.githubTour.path], limiter(20))
   app.use('/api/voice', limiter(30))
