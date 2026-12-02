@@ -174,9 +174,9 @@ export function useTutor({
       if (!spokenText) return
 
       setPhaseSync('generating_speech')
-      try {
-        let blob = ttsCacheRef.current.get(spokenText)
-        if (!blob) {
+      let blob = ttsCacheRef.current.get(spokenText)
+      if (!blob) {
+        try {
           if (!(await liveVoiceConfigured())) throw new Error('Voice service not configured')
           const audio = await synthesizeSpeech(spokenText, signal)
           blob = audio.blob
@@ -185,9 +185,17 @@ export function useTutor({
             if (firstKey !== undefined) ttsCacheRef.current.delete(firstKey)
           }
           ttsCacheRef.current.set(spokenText, blob)
+        } catch {
+          if (signal.aborted) return
+          setMessages((prev) => prev.map((m) => (m.id === messageId ? { ...m, audioUnavailable: true } : m)))
+          setVoiceAvailable(false)
+          return
         }
-        if (signal.aborted) return
-        setPhaseSync('buffering')
+      }
+
+      if (signal.aborted) return
+      setPhaseSync('buffering')
+      try {
         await player.play(blob, {
           onBuffering: () => {
             if (!signal.aborted) setPhaseSync('buffering')
@@ -198,11 +206,14 @@ export function useTutor({
         })
       } catch (err) {
         if (signal.aborted) return
-        const notice = err instanceof Error && err.message.includes('Autoplay blocked') ? err.message : undefined
+        const notice =
+          err instanceof Error && (err.name === 'PlaybackBlockedError' || err.message.includes('Autoplay blocked'))
+            ? err.message
+            : 'Browser blocked audio playback. Click Retry voice to listen.'
+        // ElevenLabs generated the audio; only browser playback failed, so keep voiceAvailable true.
         setMessages((prev) =>
-          prev.map((m) => (m.id === messageId ? { ...m, audioUnavailable: true, ...(notice ? { audioNotice: notice } : {}) } : m)),
+          prev.map((m) => (m.id === messageId ? { ...m, audioUnavailable: true, audioNotice: notice } : m)),
         )
-        if (!notice) setVoiceAvailable(false)
       }
     },
     [player, setPhaseSync],
@@ -212,6 +223,7 @@ export function useTutor({
     async (question: string, viaVoice = false, isRetry = false) => {
       const text = question.trim()
       if (!text) return
+      player.unlock()
       abortRef.current?.abort()
       const controller = new AbortController()
       abortRef.current = controller
@@ -280,6 +292,7 @@ export function useTutor({
     async (messageId: number) => {
       const m = messagesRef.current.find((x) => x.id === messageId)
       if (!m) return
+      player.unlock()
       abortRef.current?.abort()
       const controller = new AbortController()
       abortRef.current = controller
