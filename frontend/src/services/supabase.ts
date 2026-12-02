@@ -12,9 +12,12 @@ export const isSupabaseConfigured = validValue(buildTimeUrl) && validValue(build
 function makeClient(url: string, anonKey: string): SupabaseClient {
   return createClient(url, anonKey, {
     auth: {
+      flowType: 'pkce',
       persistSession: true,
       autoRefreshToken: true,
-      detectSessionInUrl: true,
+      // AuthCallbackPage is the single owner of OAuth callback processing so URL params
+      // are never consumed or stripped prematurely before exchangeCodeForSession runs.
+      detectSessionInUrl: false,
     },
   })
 }
@@ -35,18 +38,48 @@ export function initSupabaseClient(url: string, anonKey: string): SupabaseClient
 
 export const supabase: SupabaseClient | null = activeClient
 
+export interface OAuthCallbackParams {
+  code: string | null
+  accessToken: string | null
+  refreshToken: string | null
+  error: string | null
+}
+
+export function parseOAuthCallbackParams(search: string, hash: string): OAuthCallbackParams {
+  const queryParams = new URLSearchParams(search)
+  const hashParams = new URLSearchParams(hash.startsWith('#') ? hash.slice(1) : hash)
+
+  const error =
+    queryParams.get('error_description') ||
+    queryParams.get('error') ||
+    hashParams.get('error_description') ||
+    hashParams.get('error')
+
+  return {
+    code: queryParams.get('code'),
+    accessToken: hashParams.get('access_token'),
+    refreshToken: hashParams.get('refresh_token'),
+    error,
+  }
+}
+
 const inFlightExchanges = new Map<string, Promise<{ session: Session | null; error: string | null }>>()
 
 /**
- * Completes an OAuth callback safely without duplicate PKCE exchanges under React StrictMode
- * or when `detectSessionInUrl: true` has already exchanged the authorization code.
+ * Single-owner OAuth callback processor. Handles both PKCE (`?code=...`) and implicit-flow
+ * (`#access_token=...&refresh_token=...`) callbacks exactly once, deduplicating across
+ * React StrictMode double-invocations.
  */
 export function completeOAuthCallback(
   client: SupabaseClient,
-  code: string | null,
+  params: OAuthCallbackParams,
   timeoutMs = 12_000,
 ): Promise<{ session: Session | null; error: string | null }> {
-  const key = code ?? '__no_code__'
+  if (params.error) {
+    return Promise.resolve({ session: null, error: params.error })
+  }
+
+  const key = params.code ?? (params.accessToken ? `implicit:${params.accessToken.slice(0, 16)}` : '__existing__')
   const existing = inFlightExchanges.get(key)
   if (existing) return existing
 
@@ -58,26 +91,39 @@ export function completeOAuthCallback(
       ])
 
     try {
-      const { data: current, error: sessionErr } = await withTimeout(client.auth.getSession())
-      if (current.session) {
-        return { session: current.session, error: null }
-      }
-      if (code) {
-        const { data: exchanged, error: exchangeErr } = await withTimeout(client.auth.exchangeCodeForSession(code))
+      if (params.code) {
+        const { data: exchanged, error: exchangeErr } = await withTimeout(client.auth.exchangeCodeForSession(params.code))
         if (exchangeErr) {
-          // If detectSessionInUrl raced and already consumed the code, check getSession() one more time.
-          const { data: retrySession } = await withTimeout(client.auth.getSession())
-          if (retrySession.session) {
-            return { session: retrySession.session, error: null }
+          const { data: current } = await withTimeout(client.auth.getSession())
+          if (current.session) {
+            return { session: current.session, error: null }
           }
           return { session: null, error: exchangeErr.message }
         }
         return { session: exchanged.session, error: null }
       }
+
+      if (params.accessToken && params.refreshToken) {
+        const { data: setRes, error: setErr } = await withTimeout(
+          client.auth.setSession({
+            access_token: params.accessToken,
+            refresh_token: params.refreshToken,
+          }),
+        )
+        if (setErr) {
+          return { session: null, error: setErr.message }
+        }
+        return { session: setRes.session, error: null }
+      }
+
+      const { data: current, error: sessionErr } = await withTimeout(client.auth.getSession())
+      if (current.session) {
+        return { session: current.session, error: null }
+      }
       if (sessionErr) {
         return { session: null, error: sessionErr.message }
       }
-      return { session: null, error: null }
+      return { session: null, error: 'No authorization code or session tokens were found in the callback URL.' }
     } catch (err) {
       return { session: null, error: err instanceof Error ? err.message : 'Unable to complete OAuth sign-in.' }
     }

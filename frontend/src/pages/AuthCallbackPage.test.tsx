@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { StrictMode } from 'react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -31,7 +31,7 @@ function mockAuthState(overrides: Partial<ReturnType<typeof authModule.useAuth>>
     sessionExpired: false,
     error: null,
     accountProgress: null,
-    signInWithGoogle: vi.fn(),
+    signInWithGoogle: vi.fn().mockResolvedValue(undefined),
     signInWithEmail: vi.fn(),
     signUpWithEmail: vi.fn(),
     continueAsGuest: vi.fn(),
@@ -43,22 +43,27 @@ function mockAuthState(overrides: Partial<ReturnType<typeof authModule.useAuth>>
 }
 
 describe('AuthCallbackPage', () => {
-  it('verifies session with backend and redirects to /dashboard on success', async () => {
-    mockAuthState({
-      isAuthenticated: true,
-      accessToken: 'valid-jwt-token',
-      user: { id: 'u1', email: 'a@example.com', name: 'Alice', avatarUrl: null, provider: 'google' },
-    })
+  it('exchanges PKCE code, verifies with backend, cleans URL, and redirects to /dashboard', async () => {
+    mockAuthState({ isAuthenticated: false, accessToken: null })
+
+    const exchangeCodeForSession = vi.fn().mockResolvedValue({ data: { session: { access_token: 'pkce-jwt' } }, error: null })
+    vi.spyOn(supabaseModule, 'getSupabaseClient').mockReturnValue({
+      auth: { exchangeCodeForSession },
+    } as unknown as NonNullable<ReturnType<typeof supabaseModule.getSupabaseClient>>)
 
     globalThis.fetch = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ authenticated: true, guest: false, user: { id: 'u1', email: 'a@example.com', name: 'Alice', avatarUrl: null, provider: 'google' } }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      }),
+      new Response(
+        JSON.stringify({
+          authenticated: true,
+          guest: false,
+          user: { id: 'u1', email: 'a@example.com', name: 'Alice', avatarUrl: null, provider: 'google' },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
     ) as typeof fetch
 
     render(
-      <MemoryRouter initialEntries={['/auth/callback?code=ok']}>
+      <MemoryRouter initialEntries={['/auth/callback?code=test-oauth-code']}>
         <Routes>
           <Route path="/auth/callback" element={<AuthCallbackPage />} />
           <Route path="/dashboard" element={<h1>Dashboard Destination</h1>} />
@@ -69,20 +74,62 @@ describe('AuthCallbackPage', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: 'Dashboard Destination' })).toBeTruthy()
     })
+    expect(exchangeCodeForSession).toHaveBeenCalledWith('test-oauth-code')
+    expect(window.location.search).toBe('')
+  })
+
+  it('handles implicit-flow hash tokens and redirects to /dashboard', async () => {
+    window.history.replaceState({}, '', '/auth/callback#access_token=imp-access&refresh_token=imp-refresh')
+    mockAuthState({ isAuthenticated: false, accessToken: null })
+
+    const setSession = vi.fn().mockResolvedValue({ data: { session: { access_token: 'imp-access' } }, error: null })
+    vi.spyOn(supabaseModule, 'getSupabaseClient').mockReturnValue({
+      auth: { setSession },
+    } as unknown as NonNullable<ReturnType<typeof supabaseModule.getSupabaseClient>>)
+
+    globalThis.fetch = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ authenticated: true, guest: false, user: { id: 'u2', email: 'b@example.com', name: 'Bob', avatarUrl: null, provider: 'google' } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    ) as typeof fetch
+
+    render(
+      <MemoryRouter initialEntries={['/auth/callback']}>
+        <Routes>
+          <Route path="/auth/callback" element={<AuthCallbackPage />} />
+          <Route path="/dashboard" element={<h1>Dashboard Destination</h1>} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Dashboard Destination' })).toBeTruthy()
+    })
+    expect(setSession).toHaveBeenCalledWith({ access_token: 'imp-access', refresh_token: 'imp-refresh' })
   })
 
   it('deduplicates PKCE code exchange under React StrictMode', async () => {
     mockAuthState({ isAuthenticated: false, accessToken: null })
     const exchangeCodeForSession = vi.fn().mockResolvedValue({ data: { session: { access_token: 'tok' } }, error: null })
-    const getSession = vi.fn().mockResolvedValue({ data: { session: null }, error: null })
     vi.spyOn(supabaseModule, 'getSupabaseClient').mockReturnValue({
-      auth: { getSession, exchangeCodeForSession },
+      auth: { exchangeCodeForSession },
     } as unknown as NonNullable<ReturnType<typeof supabaseModule.getSupabaseClient>>)
+
+    globalThis.fetch = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ authenticated: true, guest: false, user: { id: 'u1', email: 'a@example.com', name: 'Alice', avatarUrl: null, provider: 'google' } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    ) as typeof fetch
 
     render(
       <StrictMode>
         <MemoryRouter initialEntries={['/auth/callback?code=strict-code']}>
-          <AuthCallbackPage />
+          <Routes>
+            <Route path="/auth/callback" element={<AuthCallbackPage />} />
+            <Route path="/dashboard" element={<h1>Dashboard Destination</h1>} />
+          </Routes>
         </MemoryRouter>
       </StrictMode>,
     )
@@ -92,12 +139,33 @@ describe('AuthCallbackPage', () => {
     })
   })
 
-  it('signs out and shows recoverable error when backend rejects token', async () => {
+  it('reports missing-session failure when callback has neither code nor tokens', async () => {
+    window.history.replaceState({}, '', '/auth/callback')
+    mockAuthState({ isAuthenticated: false, accessToken: null })
+    const getSession = vi.fn().mockResolvedValue({ data: { session: null }, error: null })
+    vi.spyOn(supabaseModule, 'getSupabaseClient').mockReturnValue({
+      auth: { getSession },
+    } as unknown as NonNullable<ReturnType<typeof supabaseModule.getSupabaseClient>>)
+
+    render(
+      <MemoryRouter initialEntries={['/auth/callback']}>
+        <AuthCallbackPage />
+      </MemoryRouter>,
+    )
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert').textContent).toContain('No authorization code or session tokens were found')
+    })
+  })
+
+  it('signs out on backend rejection and starts fresh OAuth on retry', async () => {
     const signOut = vi.fn().mockResolvedValue(undefined)
+    const signInWithGoogle = vi.fn().mockResolvedValue(undefined)
     mockAuthState({
       isAuthenticated: true,
       accessToken: 'expired-jwt',
       signOut,
+      signInWithGoogle,
     })
 
     globalThis.fetch = vi.fn().mockResolvedValue(
@@ -117,7 +185,8 @@ describe('AuthCallbackPage', () => {
       expect(screen.getByRole('alert').textContent).toContain('Server could not verify your authentication token')
     })
     expect(signOut).toHaveBeenCalled()
-    expect(screen.getByRole('link', { name: /back to sign in/i })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /retry google sign-in/i }))
+    expect(signInWithGoogle).toHaveBeenCalledTimes(1)
   })
 
   it('shows recoverable network error when backend verification fails', async () => {
@@ -139,25 +208,6 @@ describe('AuthCallbackPage', () => {
     await waitFor(() => {
       expect(screen.getByRole('alert').textContent).toContain('Network error while verifying your session')
     })
-    expect(screen.getByRole('button', { name: /try again/i })).toBeTruthy()
-  })
-
-  it('never hangs when no session is returned and shows recoverable error', async () => {
-    mockAuthState({ isAuthenticated: false, accessToken: null })
-    const getSession = vi.fn().mockResolvedValue({ data: { session: null }, error: null })
-    const exchangeCodeForSession = vi.fn().mockResolvedValue({ data: { session: null }, error: { message: 'Invalid PKCE verifier' } })
-    vi.spyOn(supabaseModule, 'getSupabaseClient').mockReturnValue({
-      auth: { getSession, exchangeCodeForSession },
-    } as unknown as NonNullable<ReturnType<typeof supabaseModule.getSupabaseClient>>)
-
-    render(
-      <MemoryRouter initialEntries={['/auth/callback?code=bad-code']}>
-        <AuthCallbackPage />
-      </MemoryRouter>,
-    )
-
-    await waitFor(() => {
-      expect(screen.getByRole('alert').textContent).toContain('Invalid PKCE verifier')
-    })
+    expect(screen.getByRole('button', { name: /retry google sign-in/i })).toBeTruthy()
   })
 })

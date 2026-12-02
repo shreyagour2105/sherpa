@@ -2,7 +2,7 @@ import { API_ROUTES, type AuthSessionResponse } from '@sherpa/shared'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../features/auth/AuthContext'
-import { completeOAuthCallback, getSupabaseClient } from '../services/supabase'
+import { completeOAuthCallback, getSupabaseClient, parseOAuthCallbackParams } from '../services/supabase'
 
 const CALLBACK_TIMEOUT_MS = 12_000
 
@@ -36,17 +36,17 @@ async function verifySessionWithBackend(accessToken: string, timeoutMs = 8_000):
 }
 
 export function AuthCallbackPage() {
-  const { isAuthenticated, accessToken, loading, supabaseConfigured, signOut } = useAuth()
+  const { isAuthenticated, accessToken, loading, supabaseConfigured, signInWithGoogle, signOut } = useAuth()
   const navigate = useNavigate()
-  const [callbackError, setCallbackError] = useState<string | null>(() => {
-    const params = new URLSearchParams(window.location.search)
-    return params.get('error_description') || params.get('error')
-  })
+  const [initialParams] = useState(() => parseOAuthCallbackParams(window.location.search, window.location.hash))
+  const [callbackError, setCallbackError] = useState<string | null>(() => initialParams.error)
+  const [resolvedToken, setResolvedToken] = useState<string | null>(null)
   const verifiedTokenRef = useRef<string | null>(null)
 
+  const effectiveToken = accessToken ?? resolvedToken
   const effectiveError =
     callbackError ?? (!loading && !supabaseConfigured ? 'Supabase OAuth is not configured in this environment.' : null)
-  const verifyingBackend = Boolean(isAuthenticated && accessToken && !effectiveError)
+  const verifyingBackend = Boolean((isAuthenticated || resolvedToken) && effectiveToken && !effectiveError)
 
   // Hard ceiling so the callback page can never spin indefinitely.
   useEffect(() => {
@@ -57,7 +57,7 @@ export function AuthCallbackPage() {
     return () => clearTimeout(timer)
   }, [effectiveError])
 
-  // Step 1: Complete PKCE / URL session exchange (deduplicated across StrictMode & detectSessionInUrl).
+  // Step 1: Single-owner callback processing after AuthProvider initialization finishes.
   useEffect(() => {
     if (effectiveError || loading || !supabaseConfigured) return
     if (isAuthenticated && accessToken) return
@@ -66,33 +66,36 @@ export function AuthCallbackPage() {
     if (!client) return
 
     let active = true
-    const params = new URLSearchParams(window.location.search)
-    const code = params.get('code')
-
-    void completeOAuthCallback(client, code, CALLBACK_TIMEOUT_MS).then(({ session, error }) => {
+    void completeOAuthCallback(client, initialParams, CALLBACK_TIMEOUT_MS).then(({ session, error }) => {
       if (!active) return
       if (error) {
         setCallbackError(error)
         return
       }
       if (!session) {
-        setCallbackError('No active sign-in session was returned. Please try signing in again.')
+        setCallbackError('Supabase did not return a session after callback processing. Please try signing in again.')
+        return
       }
+      // Clean OAuth query/hash parameters only after the session is established.
+      if (window.location.search || window.location.hash) {
+        window.history.replaceState({}, '', '/auth/callback')
+      }
+      setResolvedToken(session.access_token)
     })
 
     return () => {
       active = false
     }
-  }, [effectiveError, loading, supabaseConfigured, isAuthenticated, accessToken])
+  }, [effectiveError, loading, supabaseConfigured, isAuthenticated, accessToken, initialParams])
 
-  // Step 2: Once we have a Supabase session, verify the access token with the backend and redirect to /dashboard.
+  // Step 2: Verify the established access token with the backend and redirect to /dashboard.
   useEffect(() => {
-    if (effectiveError || !isAuthenticated || !accessToken) return
-    if (verifiedTokenRef.current === accessToken) return
-    verifiedTokenRef.current = accessToken
+    if (effectiveError || !effectiveToken) return
+    if (verifiedTokenRef.current === effectiveToken) return
+    verifiedTokenRef.current = effectiveToken
 
     let active = true
-    void verifySessionWithBackend(accessToken).then(async (result) => {
+    void verifySessionWithBackend(effectiveToken).then(async (result) => {
       if (!active) return
       if (!result.ok) {
         await signOut()
@@ -107,7 +110,7 @@ export function AuthCallbackPage() {
     return () => {
       active = false
     }
-  }, [effectiveError, isAuthenticated, accessToken, signOut, navigate])
+  }, [effectiveError, effectiveToken, signOut, navigate])
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-[var(--bg)] text-[var(--ink)] p-6">
@@ -127,10 +130,10 @@ export function AuthCallbackPage() {
               </Link>
               <button
                 type="button"
-                onClick={() => window.location.assign('/login')}
+                onClick={() => void signInWithGoogle()}
                 className="inline-flex items-center justify-center rounded-lg border border-[var(--line)] px-4 py-2 text-sm font-medium text-[var(--ink)] hover:bg-[var(--bg-subtle)]"
               >
-                Try again
+                Retry Google sign-in
               </button>
             </div>
           </>
