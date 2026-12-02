@@ -11,6 +11,8 @@ COPY shared shared
 COPY frontend frontend
 COPY backend backend
 COPY content content
+# Frontend unit tests (type-checked by tsc -b) import the shared practice-lesson solutions.
+COPY tests/practiceSolutions.ts tests/practiceSolutions.ts
 ARG VITE_SUPABASE_URL
 ARG VITE_SUPABASE_ANON_KEY
 ARG VITE_GOOGLE_OAUTH_ENABLED
