@@ -1,13 +1,64 @@
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
 
 const buildTimeUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim()
-const buildTimeAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim()
+const buildTimeAnonKey = (
+  (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ??
+  (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined)
+)?.trim()
 
-function validValue(v: string | undefined): v is string {
-  return Boolean(v && !v.startsWith('<'))
+function cleanValue(v: string | undefined): string | undefined {
+  const trimmed = v?.trim()
+  if (!trimmed || trimmed.startsWith('<')) return undefined
+  const first = trimmed[0]
+  if ((first === '"' || first === "'") && trimmed.at(-1) === first) return trimmed.slice(1, -1).trim() || undefined
+  return trimmed
 }
 
-export const isSupabaseConfigured = validValue(buildTimeUrl) && validValue(buildTimeAnonKey)
+export function validateSupabaseBrowserConfig(urlValue: string | undefined, keyValue: string | undefined): {
+  valid: boolean
+  url?: string
+  key?: string
+  reason?: 'missing' | 'invalid_url' | 'invalid_public_key' | 'project_mismatch'
+} {
+  const url = cleanValue(urlValue)
+  const key = cleanValue(keyValue)
+  if (!url || !key) return { valid: false, reason: 'missing' }
+  let projectRef: string | undefined
+  try {
+    const parsed = new URL(url)
+    const match = /^([a-z0-9]+)\.supabase\.co$/i.exec(parsed.hostname)
+    if (parsed.protocol === 'https:' && match?.[1]) {
+      projectRef = match[1].toLowerCase()
+    } else if (!(parsed.protocol === 'http:' && (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1'))) {
+      return { valid: false, reason: 'invalid_url' }
+    }
+  } catch {
+    return { valid: false, reason: 'invalid_url' }
+  }
+  if (/^sb_publishable_[A-Za-z0-9_-]{16,}$/.test(key)) return { valid: true, url, key }
+  const segments = key.split('.')
+  if (segments.length !== 3 || !segments.every((part) => /^[A-Za-z0-9_-]+$/.test(part))) {
+    return { valid: false, reason: 'invalid_public_key' }
+  }
+  try {
+    const decode = (part: string) => {
+      const base64 = part.replace(/-/g, '+').replace(/_/g, '/')
+      return JSON.parse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '=')))
+    }
+    const header = decode(segments[0]!) as Record<string, unknown>
+    const payload = decode(segments[1]!) as Record<string, unknown>
+    if (header.alg !== 'HS256' || payload.role !== 'anon') return { valid: false, reason: 'invalid_public_key' }
+    if (projectRef && typeof payload.ref === 'string' && payload.ref.toLowerCase() !== projectRef) {
+      return { valid: false, reason: 'project_mismatch' }
+    }
+    return { valid: true, url, key }
+  } catch {
+    return { valid: false, reason: 'invalid_public_key' }
+  }
+}
+
+const buildTimeConfig = validateSupabaseBrowserConfig(buildTimeUrl, buildTimeAnonKey)
+export const isSupabaseConfigured = buildTimeConfig.valid
 
 function makeClient(url: string, anonKey: string): SupabaseClient {
   return createClient(url, anonKey, {
@@ -23,20 +74,22 @@ function makeClient(url: string, anonKey: string): SupabaseClient {
 }
 
 let activeClient: SupabaseClient | null =
-  validValue(buildTimeUrl) && validValue(buildTimeAnonKey) ? makeClient(buildTimeUrl, buildTimeAnonKey) : null
+  buildTimeConfig.valid ? makeClient(buildTimeConfig.url!, buildTimeConfig.key!) : null
+let activeConfig = buildTimeConfig.valid ? `${buildTimeConfig.url}\n${buildTimeConfig.key}` : null
 
 export function getSupabaseClient(): SupabaseClient | null {
   return activeClient
 }
 
 export function initSupabaseClient(url: string, anonKey: string): SupabaseClient | null {
-  if (activeClient) return activeClient
-  if (!validValue(url) || !validValue(anonKey)) return null
-  activeClient = makeClient(url.trim(), anonKey.trim())
+  const checked = validateSupabaseBrowserConfig(url, anonKey)
+  if (!checked.valid) return null
+  const nextConfig = `${checked.url}\n${checked.key}`
+  if (activeClient && activeConfig === nextConfig) return activeClient
+  activeClient = makeClient(checked.url!, checked.key!)
+  activeConfig = nextConfig
   return activeClient
 }
-
-export const supabase: SupabaseClient | null = activeClient
 
 export interface OAuthCallbackParams {
   code: string | null

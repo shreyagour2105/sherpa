@@ -47,6 +47,8 @@ export interface CurriculumModule {
 export interface Course {
   id: string
   title: string
+  /** Short tool name for tabs and switchers, e.g. "KiCad". */
+  shortTitle: string
   category: CourseCategory
   description: string
   difficulty: Difficulty
@@ -61,7 +63,7 @@ export interface Course {
   lessonIds: string[]
 }
 
-type CourseInput = Omit<Course, 'status' | 'lessonIds'> & { plannedLessonIds?: string[] }
+type CourseInput = Omit<Course, 'status' | 'lessonIds' | 'shortTitle'> & { plannedLessonIds?: string[] }
 
 function deriveStatus(input: CourseInput): Pick<Course, 'status' | 'lessonIds'> {
   const sim = input.simulator ? SIMULATOR_REGISTRY[input.simulator] : undefined
@@ -69,8 +71,6 @@ function deriveStatus(input: CourseInput): Pick<Course, 'status' | 'lessonIds'> 
   if (sim?.status === 'available' && lessons.length > 0 && lessons.length === (input.plannedLessonIds ?? []).length) {
     return { status: 'available', lessonIds: lessons }
   }
-  // A simulator exists in the shared contract and is being built by the team.
-  if (input.simulator === 'github-sim') return { status: 'in_development', lessonIds: [] }
   return { status: 'upcoming', lessonIds: [] }
 }
 
@@ -112,8 +112,8 @@ const INPUTS: CourseInput[] = [
         summary: '2D profiles and dimensional precision.',
         items: [
           { id: 'cad-sketch-extrude', title: 'Sketch a rectangle and extrude a block', lessonId: 'cad-sketch-extrude', status: 'available' },
-          { id: 'cad-sketch-circles', title: 'Drawing and dimensioning circles', status: 'upcoming', note: 'Requires circle sketch tool' },
-          { id: 'cad-sketch-constraints', title: 'Sketch constraints and precision', status: 'upcoming', note: 'Requires constraint solver' },
+          { id: 'cad-sketch-circles', title: 'Drawing and dimensioning circles', lessonId: 'cad-sketch-circles', status: 'available' },
+          { id: 'cad-sketch-constraints', title: 'Sketch constraints and precision', lessonId: 'cad-sketch-constraints', status: 'available' },
         ],
       },
       {
@@ -123,8 +123,8 @@ const INPUTS: CourseInput[] = [
         items: [
           { id: 'cad-extrusion-solids', title: 'Extrusion and solid creation', lessonId: 'cad-extrusion-solids', status: 'available' },
           { id: 'cad-fillets-edges', title: 'Fillets and rounded edges', lessonId: 'cad-fillets-edges', status: 'available' },
-          { id: 'cad-holes-cutouts', title: 'Creating holes and cutouts', status: 'upcoming', note: 'Requires boolean cut tool' },
-          { id: 'cad-chamfers', title: 'Chamfers and edge finishing', status: 'upcoming', note: 'Requires chamfer tool' },
+          { id: 'cad-holes-cutouts', title: 'Creating holes and cutouts', lessonId: 'cad-holes-cutouts', status: 'available' },
+          { id: 'cad-chamfers', title: 'Chamfers and edge finishing', lessonId: 'cad-chamfers', status: 'available' },
         ],
       },
       {
@@ -147,6 +147,10 @@ const INPUTS: CourseInput[] = [
       'cad-sketch-extrude',
       'cad-extrusion-solids',
       'cad-fillets-edges',
+      'cad-holes-cutouts',
+      'cad-sketch-circles',
+      'cad-sketch-constraints',
+      'cad-chamfers',
       'cad-mounting-bracket',
     ],
   },
@@ -248,7 +252,7 @@ const INPUTS: CourseInput[] = [
     description:
       'Track changes from the command line: init, status, add, commit, diff, log, branch, switch, merge and simulated remotes.',
     difficulty: 'Beginner',
-    prerequisites: ['Comfort typing commands is helpful but not required'],
+    prerequisites: ['None. Comfort typing commands helps but isn’t required.'],
     objectives: [
       'Initialise a repository and inspect untracked, modified, and staged files',
       'Stage and commit snapshots with clear commit messages',
@@ -386,118 +390,216 @@ const INPUTS: CourseInput[] = [
     id: 'python-for-engineers',
     title: 'Python Programming',
     category: 'Programming',
-    description: 'Write small Python programs that read data, make decisions and produce useful output.',
+    description:
+      'Write your first lines of Python at an interactive prompt: variables, printing, lists, built-in functions, decisions and loops — and read the errors that come with them.',
     difficulty: 'Beginner',
     prerequisites: ['None'],
-    objectives: ['Use variables, lists and dictionaries', 'Write loops and functions', 'Read a CSV file', 'Find and fix common errors'],
+    objectives: [
+      'Use variables for text and numbers, and print them',
+      'Read a TypeError and fix it',
+      'Build and grow a list, then count, total and compare it',
+      'Make decisions with if and repeat work with for',
+    ],
     modules: [
-      { title: 'First programs', summary: 'Values, names and printing results.' },
-      { title: 'Working with data', summary: 'Lists, loops and files.' },
+      { title: 'Values and variables', summary: 'Strings, numbers, print and the str + int trap.' },
+      { title: 'Lists', summary: 'append, len, sum, max and a running average.' },
+      { title: 'Decisions and loops', summary: 'Comparisons, if and for.' },
     ],
     resources: [{ title: 'The Python Tutorial', url: 'https://docs.python.org/3/tutorial/' }],
+    simulator: 'python-sim',
+    plannedLessonIds: ['python-values', 'python-lists', 'python-decisions'],
   },
   {
     id: 'c-programming',
     title: 'C Programming',
     category: 'Programming',
-    description: 'Understand how C programs are compiled and run, and work with types, functions, arrays and pointers.',
+    description:
+      'Edit, compile and run C programs in a practice editor and terminal. Read compiler errors, rebuild after every change and see why types matter in arithmetic.',
     difficulty: 'Intermediate',
-    prerequisites: ['Basic programming in any language'],
-    objectives: ['Compile and run a C program', 'Choose appropriate types', 'Pass arrays to functions', 'Read and reason about pointers'],
-    modules: [
-      { title: 'From source to executable', summary: 'Compiling, linking and running.' },
-      { title: 'Memory and pointers', summary: 'Addresses, arrays and common mistakes.' },
+    prerequisites: ['Basic programming in any language helps'],
+    objectives: [
+      'Compile a C program with gcc and run it',
+      'Rebuild after every change to the source',
+      'Read a compiler error and fix it',
+      'Choose between int and double, match printf formats and cast',
     ],
-    resources: [{ title: 'C reference (cppreference.com)', url: 'https://en.cppreference.com/w/c' }],
+    modules: [
+      { title: 'Compile and run', summary: 'gcc, -o, ./program and why rebuilding matters.' },
+      { title: 'Compiler errors', summary: 'Read file:line:column and fix a missing semicolon.' },
+      { title: 'Types', summary: 'Integer division, %.2f and casting to double.' },
+    ],
+    resources: [
+      { title: 'C reference (cppreference.com)', url: 'https://en.cppreference.com/w/c' },
+      { title: 'GCC online documentation', url: 'https://gcc.gnu.org/onlinedocs/' },
+    ],
+    simulator: 'c-sim',
+    plannedLessonIds: ['c-compile-run', 'c-fix-errors', 'c-types'],
   },
   {
     id: 'arduino-basics',
     title: 'Arduino',
     category: 'Electronics',
-    description: 'Blink an LED, read a sensor and understand the setup and loop structure of an embedded program.',
+    description:
+      'Write sketches for a practice Arduino Uno: blink the built-in LED, change its timing and read a knob over serial. Verify, upload and watch the board respond.',
     difficulty: 'Beginner',
     prerequisites: ['None'],
-    objectives: ['Explain setup() and loop()', 'Drive a digital output', 'Read an analogue input', 'Print values over serial'],
+    objectives: [
+      'Explain what setup() and loop() are for',
+      'Drive a digital output with pinMode and digitalWrite',
+      'Verify and upload, and know the board runs the last upload',
+      'Read an analogue input and print it to the Serial Monitor',
+    ],
     modules: [
-      { title: 'Blink', summary: 'Pins, outputs and timing.' },
-      { title: 'Sensors', summary: 'Analogue readings and the serial monitor.' },
+      { title: 'Blink', summary: 'pinMode, digitalWrite, delay, Verify and Upload.' },
+      { title: 'Timing', summary: 'Change delays and re-upload.' },
+      { title: 'Sensors', summary: 'analogRead, Serial.println and the Serial Monitor.' },
     ],
     resources: [{ title: 'Arduino Documentation', url: 'https://docs.arduino.cc/' }],
+    simulator: 'arduino-sim',
+    plannedLessonIds: ['arduino-blink', 'arduino-timing', 'arduino-sensor'],
   },
   {
     id: 'pcb-design',
     title: 'KiCad and PCB Design',
     category: 'Electronics',
-    description: 'Go from a schematic to a printed circuit board layout: symbols, footprints, traces and design rule checks.',
+    description:
+      'Go from a circuit diagram to a routed board in a practice schematic and PCB editor: symbols, wires, the electrical rules check, footprints, traces and the design rules check.',
     difficulty: 'Intermediate',
     prerequisites: ['Basic circuits: voltage, current and resistance'],
-    objectives: ['Draw a simple schematic', 'Assign footprints', 'Route traces on two layers', 'Run and fix a design rule check'],
+    objectives: [
+      'Place symbols and wire them into a complete circuit',
+      'Use the electrical rules check to catch mistakes',
+      'Assign footprints that match the real parts',
+      'Route traces and pass the design rules check',
+    ],
     modules: [
-      { title: 'Schematic capture', summary: 'Symbols, wires and net labels.' },
-      { title: 'Board layout', summary: 'Placement, routing and DRC.' },
+      { title: 'Schematic capture', summary: 'Battery, resistor and LED, wired and checked.' },
+      { title: 'Footprints', summary: 'R_0805 and a 3 mm LED, applied to the design.' },
+      { title: 'Board layout', summary: 'Update the PCB, route the ratsnest and run DRC.' },
     ],
     resources: [{ title: 'KiCad Documentation', url: 'https://docs.kicad.org/' }],
+    simulator: 'kicad-sim',
+    plannedLessonIds: ['kicad-schematic', 'kicad-footprints', 'kicad-pcb'],
   },
   {
     id: 'linux-command-line',
     title: 'Linux and Shell',
     category: 'Developer tools',
-    description: 'Move around the filesystem, manage files and chain commands together safely in a shell.',
+    description:
+      'Move around a filesystem, manage files safely and chain commands with pipes and redirection, in a practice shell with a live view of every file.',
     difficulty: 'Beginner',
     prerequisites: ['None'],
-    objectives: ['Navigate directories', 'Create, move and remove files safely', 'Use pipes and redirection', 'Read manual pages'],
-    modules: [
-      { title: 'Finding your way', summary: 'pwd, ls, cd and paths.' },
-      { title: 'Combining commands', summary: 'Pipes, redirection and permissions.' },
+    objectives: [
+      'Know where you are and move around with pwd, ls and cd',
+      'Read files and use relative paths',
+      'Create, move, copy and remove files safely',
+      'Search text with grep and read manual pages',
+      'Combine commands with pipes and save output with redirection',
     ],
-    resources: [{ title: 'The Linux Command Line (William Shotts)', url: 'https://linuxcommand.org/tlcl.php', note: 'Free book, CC BY-NC-ND' }],
+    modules: [
+      { title: 'Find your way around', summary: 'pwd, ls, cd, cat and the .. shortcut.' },
+      { title: 'Manage files', summary: 'mkdir, mv, cp and rm — and checking your work.' },
+      { title: 'Pipes and redirection', summary: 'grep a log, count with wc and save to a file.' },
+    ],
+    resources: [
+      { title: 'GNU Coreutils manual', url: 'https://www.gnu.org/software/coreutils/manual/coreutils.html' },
+      { title: 'The Linux Command Line (William Shotts)', url: 'https://linuxcommand.org/tlcl.php', note: 'Free book, CC BY-NC-ND' },
+    ],
+    simulator: 'linux-sim',
+    plannedLessonIds: ['linux-navigate', 'linux-files', 'linux-pipes'],
   },
   {
     id: 'web-development',
     title: 'Web Development',
     category: 'Programming',
-    description: 'Build and style a web page with HTML and CSS, then add behaviour with JavaScript.',
+    description:
+      'Build a page with HTML, style it with CSS and make it respond with JavaScript, in a practice editor with a live preview.',
     difficulty: 'Beginner',
     prerequisites: ['None'],
-    objectives: ['Structure content with semantic HTML', 'Lay out a page with CSS', 'Respond to user input with JavaScript', 'Use browser developer tools'],
+    objectives: [
+      'Structure content with headings, paragraphs, links and lists',
+      'Write CSS rules and lay out elements with flexbox',
+      'Select elements and respond to clicks with JavaScript',
+    ],
     modules: [
-      { title: 'Structure and style', summary: 'HTML elements and CSS layout.' },
-      { title: 'Interactivity', summary: 'Events and the DOM.' },
+      { title: 'Structure', summary: 'h1, p, a and ul in index.html.' },
+      { title: 'Style', summary: 'Selectors, colour, readable text and flexbox.' },
+      { title: 'Interactivity', summary: 'querySelector, addEventListener and textContent.' },
     ],
     resources: [{ title: 'MDN: Learn web development', url: 'https://developer.mozilla.org/en-US/docs/Learn_web_development' }],
+    simulator: 'web-sim',
+    plannedLessonIds: ['web-structure', 'web-style', 'web-interactive'],
   },
   {
     id: 'cybersecurity-fundamentals',
     title: 'Cybersecurity Fundamentals',
     category: 'Security',
-    description: 'Recognise the most common web application risks and the habits that prevent them.',
+    description:
+      'Find and fix three of the most common web application flaws in a deliberately vulnerable practice app: SQL injection, broken access control and weak password storage.',
     difficulty: 'Beginner',
-    prerequisites: ['Basic idea of how websites work'],
-    objectives: ['Explain common attack categories', 'Spot unsafe input handling', 'Understand authentication basics', 'Apply least privilege'],
-    modules: [
-      { title: 'Thinking like an attacker', summary: 'Threats, assets and trust boundaries.' },
-      { title: 'Common web risks', summary: 'Injection, broken access control and misconfiguration.' },
+    prerequisites: ['A basic idea of how websites work'],
+    objectives: [
+      'Explain how SQL injection works and prevent it with parameterised queries',
+      'Spot and fix broken access control',
+      'Store passwords as slow, salted hashes',
+      'Slow down password guessing with sign-in limits',
+      'Prove every fix by re-running the attack',
     ],
-    resources: [{ title: 'OWASP Top 10', url: 'https://owasp.org/www-project-top-ten/' }],
+    modules: [
+      { title: 'SQL injection', summary: 'Break a login with a quote, then fix it with parameters.' },
+      { title: 'Access control', summary: 'Another customer’s invoice, and the ownership check that stops it.' },
+      { title: 'Passwords', summary: 'Plain text, a guessing script, hashing and rate limits.' },
+    ],
+    resources: [
+      { title: 'OWASP Top 10', url: 'https://owasp.org/www-project-top-ten/' },
+      { title: 'OWASP Cheat Sheet Series', url: 'https://cheatsheetseries.owasp.org/' },
+    ],
+    simulator: 'security-sim',
+    plannedLessonIds: ['sec-sql-injection', 'sec-access-control', 'sec-passwords'],
   },
   {
     id: 'blender',
     title: 'Blender',
     category: 'Engineering',
-    description: 'Navigate a 3D modelling and rendering tool, model simple objects and render a clear product shot.',
+    description:
+      'Learn the basics of 3D modelling and rendering in a practice editor: select and move objects, add shapes, use modifiers and smooth shading, apply materials and render an image.',
     difficulty: 'Beginner',
     prerequisites: ['None; 3D CAD Fundamentals helps'],
-    objectives: ['Navigate the viewport', 'Model with basic mesh tools', 'Apply materials', 'Set up lighting and render'],
-    modules: [
-      { title: 'Viewport and objects', summary: 'Selecting, moving and editing meshes.' },
-      { title: 'Materials and rendering', summary: 'Light, camera and a first render.' },
+    objectives: [
+      'Select objects in the Outliner and the viewport',
+      'Move and scale objects with exact values',
+      'Use a Bevel modifier and smooth shading',
+      'Apply a material and render from the scene camera',
     ],
-    resources: [],
+    modules: [
+      { title: 'Objects', summary: 'Select, move, add a sphere and scale it.' },
+      { title: 'Modifiers and shading', summary: 'Bevel with segments, Shade Smooth.' },
+      { title: 'Materials and rendering', summary: 'A base colour and a first render.' },
+    ],
+    resources: [{ title: 'Blender Manual', url: 'https://docs.blender.org/manual/en/latest/' }],
+    simulator: 'blender-sim',
+    plannedLessonIds: ['blender-objects', 'blender-modeling', 'blender-render'],
   },
 ]
 
+const SHORT_TITLE: Record<string, string> = {
+  'cad-fundamentals': '3D CAD',
+  'github-collaboration': 'GitHub',
+  'git-fundamentals': 'Git',
+  'numerical-computing': 'MATLAB / Octave',
+  'python-for-engineers': 'Python',
+  'c-programming': 'C',
+  'arduino-basics': 'Arduino',
+  'pcb-design': 'KiCad',
+  'linux-command-line': 'Linux shell',
+  'web-development': 'Web',
+  'cybersecurity-fundamentals': 'Security',
+  blender: 'Blender',
+}
+
 export const COURSES: readonly Course[] = INPUTS.map(({ plannedLessonIds: _planned, ...rest }) => ({
   ...rest,
+  shortTitle: SHORT_TITLE[rest.id] ?? rest.title,
   ...deriveStatus({ ...rest, plannedLessonIds: _planned }),
 }))
 

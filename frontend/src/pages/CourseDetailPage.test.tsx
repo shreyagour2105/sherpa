@@ -35,11 +35,11 @@ describe('CourseDetailPage', () => {
     expect(contents().getAllByRole('link', { name: /^Open lesson: / })).toHaveLength(3)
     await userEvent.click(screen.getByRole('button', { name: 'Expand all' }))
     const opens = contents().getAllByRole('link', { name: /^Open lesson: / })
-    expect(opens.filter((a) => a.getAttribute('href')?.startsWith('/learn/'))).toHaveLength(7)
+    expect(opens.filter((a) => a.getAttribute('href')?.startsWith('/learn/'))).toHaveLength(11)
     // Labs and projects stay locked until every lesson is genuinely done.
     expect(screen.queryByRole('link', { name: /Start: Challenge lab/ })).toBeNull()
-    expect(contents().getAllByText(/Locked · 7 lessons left/).length).toBeGreaterThanOrEqual(4)
-    expect(cards().getAllByText(/Locked · 7 lessons left/).length).toBeGreaterThanOrEqual(4)
+    expect(contents().getAllByText(/Locked · 11 lessons left/).length).toBeGreaterThanOrEqual(4)
+    expect(cards().getAllByText(/Locked · 11 lessons left/).length).toBeGreaterThanOrEqual(4)
     expect(screen.getByTestId('skill-badge-card')).toHaveAttribute('data-state', 'locked')
     expect(contents().getByRole('link', { name: 'Take assessment: 3D CAD Fundamentals assessment' })).toHaveAttribute('href', '/courses/cad-fundamentals#assessment')
     expect(screen.getByRole('heading', { level: 2, name: 'Assessment' })).toBeInTheDocument()
@@ -85,11 +85,11 @@ describe('CourseDetailPage', () => {
     expect(screen.getByTestId('skill-badge-card')).toHaveAttribute('data-state', 'earned')
   })
 
-  it('shows an upcoming course as a syllabus preview with no lesson links', () => {
+  it('opens a practice-simulator course with real lessons and links to its documentation', async () => {
     at('/courses/arduino-basics')
-    expect(screen.getByText('This course is a syllabus preview.')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Planned modules' })).toBeInTheDocument()
-    expect(within(screen.getByRole('main')).queryByRole('link', { name: /Open lesson|Start learning|Continue/ })).toBeNull()
+    expect(screen.queryByText('This course is a syllabus preview.')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Expand all' }))
+    expect(contents().getAllByRole('link', { name: /^Open lesson: / }).length).toBeGreaterThanOrEqual(3)
     expect(screen.getByRole('link', { name: 'Arduino Documentation' })).toHaveAttribute('href', 'https://docs.arduino.cc/')
   })
 

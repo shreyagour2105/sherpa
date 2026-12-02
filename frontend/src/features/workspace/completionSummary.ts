@@ -1,7 +1,10 @@
+import { PRACTICE_SIMS } from '../../simulators/practice/registry'
+import type { PracticeBase } from '../../simulators/practice/types'
+import type { PracticeSimulatorId } from '@sherpa/shared'
 import type { CadState, GitState, GithubState, Lesson, OctaveState } from '@sherpa/shared'
 import type { DeState } from '../../simulators/digital-electronics/deAdapter'
 
-export type AnySimState = CadState | GithubState | GitState | OctaveState | DeState
+export type AnySimState = CadState | GithubState | GitState | OctaveState | DeState | PracticeBase
 
 /** Describes what the learner actually built, read from the simulator state. */
 export function completionSummary(lesson: Lesson, state: AnySimState): string {
@@ -32,5 +35,7 @@ export function completionSummary(lesson: Lesson, state: AnySimState): string {
       ? `Lesson complete — Half-Adder verified (${state.testedCombinations.length}/4 combinations tested).`
       : `Lesson complete — ${lesson.title} (${state.gateType} gate).`
   }
+  const practice = PRACTICE_SIMS[lesson.tool as PracticeSimulatorId]
+  if (practice?.summarize) return practice.summarize(lesson, state as never)
   return `Lesson complete — ${lesson.title}.`
 }

@@ -5,18 +5,16 @@ COPY package.json package-lock.json ./
 COPY shared/package.json shared/package.json
 COPY backend/package.json backend/package.json
 COPY frontend/package.json frontend/package.json
-RUN npm ci
+RUN npm ci --no-audit --no-fund
 
 COPY shared shared
 COPY frontend frontend
 COPY backend backend
 COPY content content
-ARG VITE_SUPABASE_URL
-ARG VITE_SUPABASE_ANON_KEY
-ARG VITE_GOOGLE_OAUTH_ENABLED
-ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL \
-    VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY \
-    VITE_GOOGLE_OAUTH_ENABLED=$VITE_GOOGLE_OAUTH_ENABLED
+# Frontend unit tests (type-checked by tsc -b) import the shared practice-lesson solutions.
+COPY tests/practiceSolutions.ts tests/practiceSolutions.ts
+# The single-service frontend obtains public Supabase configuration from
+# /api/auth/session at runtime. Do not bake deploy-specific keys into Vite assets.
 RUN npm run typecheck -w @sherpa/shared && npm run build -w frontend && npm run build -w @sherpa/backend
 
 FROM node:22-bookworm-slim AS runtime
@@ -34,7 +32,7 @@ COPY --from=build /app/backend/src ./backend/src
 COPY --from=build /app/frontend/package.json ./frontend/package.json
 COPY --from=build /app/frontend/dist ./frontend/dist
 COPY --from=build /app/content ./content
-RUN npm ci --omit=dev --workspace=@sherpa/shared --workspace=@sherpa/backend && chown -R sherpa:sherpa /app
+RUN npm ci --no-audit --no-fund --omit=dev --workspace=@sherpa/shared --workspace=@sherpa/backend && chown -R sherpa:sherpa /app
 
 USER sherpa
 ENV NODE_ENV=production

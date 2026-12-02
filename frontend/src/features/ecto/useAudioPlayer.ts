@@ -8,6 +8,13 @@ interface AudioGraph {
   data: Uint8Array<ArrayBuffer>
 }
 
+export class PlaybackBlockedError extends Error {
+  constructor(message = 'Autoplay blocked by browser. Click Retry voice to listen.') {
+    super(message)
+    this.name = 'PlaybackBlockedError'
+  }
+}
+
 export interface PlayOptions {
   onBuffering?: () => void
   onPlaying?: () => void
@@ -49,26 +56,41 @@ export function useAudioPlayer() {
     setLevel(0)
   }, [])
 
+  /** Call synchronously inside a user gesture (click/submit) to unlock Safari/Chrome audio & WebAudio. */
+  const unlock = useCallback(() => {
+    getAudio()
+    const AudioCtx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+    if (AudioCtx && graphRef.current?.ctx.state === 'suspended') {
+      void graphRef.current.ctx.resume().catch(() => undefined)
+    }
+  }, [getAudio])
+
   const startMeter = useCallback(() => {
     const audio = getAudio()
     const AudioCtx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
     if (!graphRef.current && AudioCtx) {
       try {
         const ctx = new AudioCtx()
-        const source = ctx.createMediaElementSource(audio)
-        const analyser = ctx.createAnalyser()
-        analyser.fftSize = 512
-        source.connect(analyser)
-        analyser.connect(ctx.destination)
-        graphRef.current = { ctx, analyser, data: new Uint8Array(new ArrayBuffer(analyser.fftSize)) }
+        // Connecting createMediaElementSource to a suspended AudioContext mutes <audio> in Safari/WebKit.
+        if (ctx.state === 'running') {
+          const source = ctx.createMediaElementSource(audio)
+          const analyser = ctx.createAnalyser()
+          analyser.fftSize = 512
+          source.connect(analyser)
+          analyser.connect(ctx.destination)
+          graphRef.current = { ctx, analyser, data: new Uint8Array(new ArrayBuffer(analyser.fftSize)) }
+        } else {
+          void ctx.resume().catch(() => undefined)
+          void ctx.close().catch(() => undefined)
+        }
       } catch {
         graphRef.current = null
       }
     }
     const graph = graphRef.current
-    if (graph?.ctx.state === 'suspended') void graph.ctx.resume()
+    if (graph?.ctx.state === 'suspended') void graph.ctx.resume().catch(() => undefined)
     const tick = () => {
-      if (graph) {
+      if (graph && graph.ctx.state === 'running') {
         graph.analyser.getByteTimeDomainData(graph.data)
         let sum = 0
         for (const v of graph.data) {
@@ -179,7 +201,7 @@ export function useAudioPlayer() {
           resolve()
         }
         const onError = () => {
-          if (settled) return
+          if (settled || !audio.getAttribute('src')) return
           settled = true
           cleanup()
           stopMeter()
@@ -214,8 +236,8 @@ export function useAudioPlayer() {
             stopMeter()
             releaseObjectUrl()
             setState('error')
-            if (error instanceof DOMException && error.name === 'NotAllowedError') {
-              reject(new Error('Autoplay blocked by browser. Click Replay answer to listen.'))
+            if (error instanceof DOMException && (error.name === 'NotAllowedError' || error.name === 'AbortError')) {
+              reject(new PlaybackBlockedError('Autoplay blocked by browser. Click Retry voice to listen.'))
               return
             }
             reject(error instanceof Error ? error : new Error('Playback blocked'))
@@ -253,7 +275,7 @@ export function useAudioPlayer() {
   )
 
   return useMemo(
-    () => ({ state, level, volume, playbackRate, setVolume, setPlaybackRate, play, stop, pause, resume }),
-    [state, level, volume, playbackRate, setVolume, setPlaybackRate, play, stop, pause, resume],
+    () => ({ state, level, volume, playbackRate, setVolume, setPlaybackRate, unlock, play, stop, pause, resume }),
+    [state, level, volume, playbackRate, setVolume, setPlaybackRate, unlock, play, stop, pause, resume],
   )
 }

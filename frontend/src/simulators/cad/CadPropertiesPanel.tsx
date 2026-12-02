@@ -1,6 +1,6 @@
 import { CAD_TARGET_IDS, type CadAction, type CadState } from '@sherpa/shared'
 import { useState } from 'react'
-import { getExtrude, getFillet, getHoles, getSketch } from './cadReducer'
+import { getChamfer, getExtrude, getFillet, getHoles, getSketch } from './cadReducer'
 
 interface CadPropertiesPanelProps {
   state: CadState
@@ -87,6 +87,9 @@ export function CadPropertiesPanel({ state, onAction, highlightedTarget }: CadPr
   const sketch = getSketch(state)
   const extrude = getExtrude(state)
   const fillet = getFillet(state)
+  const chamfer = getChamfer(state)
+  void chamfer
+  const isCircleSketch = state.activeSketch?.shape === 'circle'
   const holes = getHoles(state)
   const rect = state.activeSketch?.rectangle ?? null
 
@@ -103,7 +106,21 @@ export function CadPropertiesPanel({ state, onAction, highlightedTarget }: CadPr
             </span>
           </div>
 
-          {state.activeSketch?.plane && !rect && (
+          {state.activeSketch?.plane && !rect && state.activeTool === 'circle' && (
+            <div className="space-y-2 pt-1 border-t border-black/10">
+              <p className="text-xs text-neutral-600">Place a circle centred on the origin, then set its diameter.</p>
+              <button
+                type="button"
+                data-sherpa-target={CAD_TARGET_IDS.propsPlaceCircle}
+                onClick={() => onAction({ type: 'draw_circle', target: CAD_TARGET_IDS.propsPlaceCircle, x: 0, y: 0, diameter: 30 })}
+                className="w-full px-2.5 py-1.5 text-xs font-medium rounded border border-black/15 bg-[#f4f2ec] hover:bg-[#cedcc5]/50 cursor-pointer"
+              >
+                Place Ø30 mm circle
+              </button>
+            </div>
+          )}
+
+          {state.activeSketch?.plane && !rect && state.activeTool !== 'circle' && (
             <div className="space-y-2 pt-1 border-t border-black/10">
               <p className="text-xs text-neutral-600">
                 Choose <strong>Rectangle</strong> and drag in the 3D viewport, or place a starter rectangle:
@@ -129,7 +146,48 @@ export function CadPropertiesPanel({ state, onAction, highlightedTarget }: CadPr
             </div>
           )}
 
+          {rect && isCircleSketch && (
+            <div className="space-y-2.5 pt-1 border-t border-black/10">
+              <DimensionInput
+                id="cad-diameter-input"
+                label="Diameter (mm)"
+                targetId={CAD_TARGET_IDS.propsDiameter}
+                value={rect.width}
+                highlighted={highlightedTarget === CAD_TARGET_IDS.propsDiameter}
+                onCommit={(value) => onAction({ type: 'set_circle_diameter', target: CAD_TARGET_IDS.propsDiameter, value })}
+              />
+            </div>
+          )}
+
           {rect && (
+            <div className="space-y-1.5 pt-1 border-t border-black/10">
+              <span className="text-xs font-medium text-[#252923]">Constraints</span>
+              <div className="flex gap-2">
+                {!isCircleSketch && (
+                  <button
+                    type="button"
+                    data-sherpa-target={CAD_TARGET_IDS.propsConstraintEqual}
+                    disabled={state.activeSketch?.constraints?.includes('equal')}
+                    onClick={() => onAction({ type: 'apply_constraint', target: CAD_TARGET_IDS.propsConstraintEqual, constraint: 'equal' })}
+                    className="flex-1 px-2 py-1.5 text-xs rounded border border-black/15 bg-white hover:bg-[#f4f2ec] disabled:opacity-45 cursor-pointer"
+                  >
+                    Equal sides
+                  </button>
+                )}
+                <button
+                  type="button"
+                  data-sherpa-target={CAD_TARGET_IDS.propsConstraintCentered}
+                  disabled={state.activeSketch?.constraints?.includes('centered')}
+                  onClick={() => onAction({ type: 'apply_constraint', target: CAD_TARGET_IDS.propsConstraintCentered, constraint: 'centered' })}
+                  className="flex-1 px-2 py-1.5 text-xs rounded border border-black/15 bg-white hover:bg-[#f4f2ec] disabled:opacity-45 cursor-pointer"
+                >
+                  Centred
+                </button>
+              </div>
+            </div>
+          )}
+
+          {rect && !isCircleSketch && (
             <div className="space-y-2.5 pt-1 border-t border-black/10">
               <DimensionInput
                 id="cad-width-input"
@@ -265,6 +323,54 @@ export function CadPropertiesPanel({ state, onAction, highlightedTarget }: CadPr
               type="button"
               data-sherpa-target={CAD_TARGET_IDS.propsFilletCancel}
               onClick={() => onAction({ type: 'cancel_fillet', target: CAD_TARGET_IDS.propsFilletCancel })}
+              className="px-3 py-1.5 text-xs font-medium rounded border border-black/15 bg-white hover:bg-[#f4f2ec] cursor-pointer"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
+      {state.mode === 'chamfer' && state.chamferDraft && (
+        <div className="space-y-3">
+          <div className="space-y-1">
+            <span className="text-xs font-medium text-[#252923]">Target edge</span>
+            <button
+              type="button"
+              onClick={() => onAction({ type: 'select_edge', target: CAD_TARGET_IDS.toolbarChamfer, edgeId: state.chamferDraft?.edgeId ?? 'edge-top-front' })}
+              className={`w-full text-left px-2.5 py-1.5 text-xs rounded border cursor-pointer ${
+                state.chamferDraft.edgeId ? 'bg-[#cedcc5]/55 border-[#56764b] text-[#252923] font-medium' : 'bg-[#f4f2ec] border-black/15 text-neutral-600'
+              }`}
+            >
+              {state.chamferDraft.edgeId ? `Selected: ${state.chamferDraft.edgeId}` : 'Click a top edge in 3D'}
+            </button>
+          </div>
+          <DimensionInput
+            id="cad-chamfer-distance-input"
+            label="Distance (mm)"
+            targetId={CAD_TARGET_IDS.propsChamferDistance}
+            value={state.chamferDraft.distance}
+            step="0.5"
+            min="0.5"
+            max="50"
+            highlighted={highlightedTarget === CAD_TARGET_IDS.propsChamferDistance}
+            onCommit={(value) => onAction({ type: 'set_chamfer_distance', target: CAD_TARGET_IDS.propsChamferDistance, value })}
+          />
+          <div className="flex gap-2 pt-1">
+            <button
+              type="button"
+              data-sherpa-target={CAD_TARGET_IDS.propsChamferConfirm}
+              onClick={() => onAction({ type: 'confirm_chamfer', target: CAD_TARGET_IDS.propsChamferConfirm })}
+              className={`flex-1 px-3 py-1.5 text-xs font-medium rounded bg-[#56764b] text-white hover:bg-[#47623d] cursor-pointer ${
+                highlightedTarget === CAD_TARGET_IDS.propsChamferConfirm ? 'ring-2 ring-[#56764b] ring-offset-1' : ''
+              }`}
+            >
+              Confirm
+            </button>
+            <button
+              type="button"
+              data-sherpa-target={CAD_TARGET_IDS.propsChamferCancel}
+              onClick={() => onAction({ type: 'cancel_chamfer', target: CAD_TARGET_IDS.propsChamferCancel })}
               className="px-3 py-1.5 text-xs font-medium rounded border border-black/15 bg-white hover:bg-[#f4f2ec] cursor-pointer"
             >
               Cancel

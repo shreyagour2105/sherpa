@@ -26,7 +26,14 @@ export interface ServerConfig {
   contentDir?: string
   /** Directory holding the built React frontend (frontend/dist). */
   frontendDir?: string
-  supabase: { url?: string; anonKey?: string; jwtSecret?: string; configured: boolean }
+  supabase: {
+    url?: string
+    anonKey?: string
+    jwtSecret?: string
+    configured: boolean
+    publicKeyKind?: 'legacy_anon' | 'publishable'
+    diagnostic: 'configured' | 'missing' | 'invalid_url' | 'invalid_public_key' | 'project_mismatch'
+  }
   auth: { googleOAuthConfigured: boolean }
 }
 
@@ -42,6 +49,63 @@ const int = (v: string | undefined, fallback: number, min: number, max: number) 
 }
 const bool = (v: string | undefined) => v === 'true' || v === '1'
 
+/** Removes copy/paste whitespace and one matching pair of surrounding quotes. */
+function cleanEnvValue(v: string | undefined): string | undefined {
+  const trimmed = v?.trim()
+  if (!trimmed || trimmed.startsWith('<')) return undefined
+  const first = trimmed[0]
+  if ((first === '"' || first === "'") && trimmed.at(-1) === first) {
+    const unquoted = trimmed.slice(1, -1).trim()
+    return unquoted || undefined
+  }
+  return trimmed
+}
+
+function inspectSupabaseUrl(url: string): { valid: boolean; projectRef?: string } {
+  try {
+    const parsed = new URL(url)
+    const match = /^([a-z0-9]+)\.supabase\.co$/i.exec(parsed.hostname)
+    if (parsed.protocol === 'https:' && match?.[1]) return { valid: true, projectRef: match[1].toLowerCase() }
+    if (parsed.protocol === 'http:' && (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')) {
+      return { valid: true }
+    }
+    return { valid: false }
+  } catch {
+    return { valid: false }
+  }
+}
+
+function validateSupabasePublicKey(
+  rawKey: string | undefined,
+  projectRef: string | undefined,
+): { key?: string; kind?: 'legacy_anon' | 'publishable'; diagnostic: ServerConfig['supabase']['diagnostic'] } {
+  const key = cleanEnvValue(rawKey)
+  if (!key) return { diagnostic: 'missing' }
+
+  if (/^sb_publishable_[A-Za-z0-9_-]{16,}$/.test(key)) {
+    return { key, kind: 'publishable', diagnostic: 'configured' }
+  }
+
+  const segments = key.split('.')
+  if (segments.length !== 3 || !segments.every((part) => /^[A-Za-z0-9_-]+$/.test(part))) {
+    return { diagnostic: 'invalid_public_key' }
+  }
+  try {
+    const header = JSON.parse(Buffer.from(segments[0]!, 'base64url').toString('utf8')) as Record<string, unknown>
+    const payload = JSON.parse(Buffer.from(segments[1]!, 'base64url').toString('utf8')) as Record<string, unknown>
+    if (header.alg !== 'HS256' || payload.role !== 'anon') return { diagnostic: 'invalid_public_key' }
+    if (projectRef && typeof payload.ref === 'string' && payload.ref.toLowerCase() !== projectRef) {
+      return { diagnostic: 'project_mismatch' }
+    }
+    if (typeof payload.exp === 'number' && payload.exp <= Math.floor(Date.now() / 1000)) {
+      return { diagnostic: 'invalid_public_key' }
+    }
+    return { key, kind: 'legacy_anon', diagnostic: 'configured' }
+  } catch {
+    return { diagnostic: 'invalid_public_key' }
+  }
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   const port = Number.parseInt(env.PORT ?? '8787', 10)
   const voiceId = value(env.ELEVENLABS_VOICE_ID)
@@ -53,6 +117,25 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
         .map((p) => p.trim().toLowerCase())
         .filter((p): p is 'gemini' | 'bedrock' => p === 'gemini' || p === 'bedrock')
     : [llmProvider]
+  const supabase = (() => {
+    const url = cleanEnvValue(env.SUPABASE_URL) ?? cleanEnvValue(env.VITE_SUPABASE_URL)
+    const inspectedUrl = url ? inspectSupabaseUrl(url) : { valid: false }
+    const rawPublicKey =
+      env.SUPABASE_ANON_KEY ??
+      env.SUPABASE_PUBLISHABLE_KEY ??
+      env.VITE_SUPABASE_ANON_KEY ??
+      env.VITE_SUPABASE_PUBLISHABLE_KEY
+    const checked = validateSupabasePublicKey(rawPublicKey, inspectedUrl.projectRef)
+    const jwtSecret = value(env.SUPABASE_JWT_SECRET)
+    return {
+      url: inspectedUrl.valid ? url : undefined,
+      anonKey: inspectedUrl.valid ? checked.key : undefined,
+      jwtSecret,
+      configured: Boolean(inspectedUrl.valid && checked.key),
+      publicKeyKind: checked.kind,
+      diagnostic: (!url ? 'missing' : !inspectedUrl.valid ? 'invalid_url' : checked.diagnostic) as ServerConfig['supabase']['diagnostic'],
+    }
+  })()
   return {
     port: Number.isFinite(port) && port >= 0 ? port : 8787,
     corsOrigins: (env.CORS_ORIGINS ?? 'http://localhost:5173')
@@ -106,23 +189,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     github: { token: value(env.GITHUB_TOKEN), tourEnabled: bool(env.GITHUB_TOUR_ENABLED) },
     contentDir: value(env.CONTENT_DIR),
     frontendDir: value(env.FRONTEND_DIR),
-    supabase: (() => {
-      const url = value(env.SUPABASE_URL) ?? value(env.VITE_SUPABASE_URL)
-      const anonKey = value(env.SUPABASE_ANON_KEY) ?? value(env.VITE_SUPABASE_ANON_KEY)
-      const jwtSecret = value(env.SUPABASE_JWT_SECRET)
-      return {
-        url,
-        anonKey,
-        jwtSecret,
-        configured: Boolean(url && (anonKey || jwtSecret)) || Boolean(jwtSecret),
-      }
-    })(),
+    supabase,
     auth: {
       googleOAuthConfigured:
         bool(env.GOOGLE_OAUTH_ENABLED) ||
         bool(env.VITE_GOOGLE_OAUTH_ENABLED) ||
         present(env.SUPABASE_GOOGLE_CLIENT_ID) ||
-        (present(env.SUPABASE_URL ?? env.VITE_SUPABASE_URL) && present(env.SUPABASE_ANON_KEY ?? env.VITE_SUPABASE_ANON_KEY)),
+        (supabase.diagnostic === 'configured' && Boolean(supabase.url && supabase.anonKey)),
     },
   }
 }

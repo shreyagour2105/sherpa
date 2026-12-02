@@ -72,8 +72,23 @@ describe('sherpa api scaffold', () => {
       'github-sim': 'github-explore-repo',
       'git-sim': 'git-init',
       'octave-sim': 'octave-command-window',
+      'linux-sim': 'linux-navigate',
+      'python-sim': 'python-values',
+      'c-sim': 'c-types',
+      'arduino-sim': 'arduino-blink',
+      'kicad-sim': 'kicad-schematic',
+      'web-sim': 'web-structure',
+      'security-sim': 'sec-passwords',
+      'blender-sim': 'blender-objects',
     }
 
+    // A dedicated app instance keeps this loop within its own rate-limit window (20 tutor calls a minute).
+    const loopServer = await new Promise<Server>((resolve) => {
+      const s = createApp(deps).listen(0, () => resolve(s))
+    })
+    const loopBase = `http://127.0.0.1:${(loopServer.address() as AddressInfo).port}`
+    const post = (path: string, body: unknown) =>
+      fetch(`${loopBase}${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
     for (const simulator of SIMULATOR_IDS) {
       const lesson = deps.content.lessons.get(sampleLessonBySim[simulator])!
       const step = lesson.steps[0]
@@ -101,6 +116,7 @@ describe('sherpa api scaffold', () => {
       const parsed = TutorAnswerSchema.parse(await res.json())
       expect(parsed.source).toBe('fallback')
     }
+    await new Promise<void>((resolve) => loopServer.close(() => resolve()))
   })
 
   it('routes valid Digital Electronics questions to the configured LLM and returns live answers', async () => {

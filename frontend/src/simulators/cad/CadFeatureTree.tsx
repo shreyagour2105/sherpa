@@ -1,5 +1,5 @@
 import { CAD_TARGET_IDS, type CadAction, type CadPlane, type CadState } from '@sherpa/shared'
-import { getExtrude, getFillet, getHoles, getSketch } from './cadReducer'
+import { getChamfer, getExtrude, getFillet, getHoles, getSketch } from './cadReducer'
 
 interface CadFeatureTreeProps {
   state: CadState
@@ -17,6 +17,7 @@ export function CadFeatureTree({ state, onAction, highlightedTarget }: CadFeatur
   const sketch = getSketch(state)
   const extrude = getExtrude(state)
   const fillet = getFillet(state)
+  const chamfer = getChamfer(state)
   const holes = getHoles(state)
 
   const itemClass = (targetId: string, selected: boolean) =>
@@ -134,6 +135,18 @@ export function CadFeatureTree({ state, onAction, highlightedTarget }: CadFeatur
             >
               <span>{fillet.name}</span>
               <span className="text-[10px] text-neutral-500">R{fillet.radius} mm</span>
+            </button>
+          )}
+
+          {chamfer && (
+            <button
+              type="button"
+              data-sherpa-target={CAD_TARGET_IDS.treeChamfer}
+              className={itemClass(CAD_TARGET_IDS.treeChamfer, state.selection?.kind === 'edge')}
+              onClick={() => onAction({ type: 'select_edge', target: CAD_TARGET_IDS.treeChamfer, edgeId: chamfer.edgeId })}
+            >
+              <span>{chamfer.name}</span>
+              <span className="text-[10px] text-neutral-500">{chamfer.distance} mm</span>
             </button>
           )}
 

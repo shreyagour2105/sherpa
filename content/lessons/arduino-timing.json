@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "id": "arduino-timing",
+  "tool": "arduino-sim",
+  "title": "Change the timing",
+  "description": "A finished blink sketch is already open. Upload it, then change the delays to make the LED blink faster — and see why the board keeps running old code until you upload again.",
+  "difficulty": "beginner",
+  "estimatedDuration": 4,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for this practice simulator. No third-party text or assets were copied."
+    },
+    {
+      "title": "Arduino Documentation",
+      "url": "https://docs.arduino.cc/",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "Arduino",
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "steps": [
+    {
+      "id": "upload",
+      "title": "Upload the sketch as it is",
+      "target": "ard.upload",
+      "narration": "Read the sketch: on for 1000 ms, off for 1000 ms. Click → Upload and check the LED blinks once a second.",
+      "ghostAction": {
+        "type": "click",
+        "target": "ard.upload"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "board.blinking",
+            "value": true
+          },
+          {
+            "op": "equals",
+            "field": "board.blinkMs",
+            "value": 1000
+          }
+        ]
+      },
+      "hint": "Upload is the green arrow button at the top right.",
+      "commonMistake": "Changing code before checking the original works. Start from something that runs.",
+      "allowedTargets": [
+        "ard.editor",
+        "ard.verify"
+      ],
+      "emotion": "encouraging"
+    },
+    {
+      "id": "edit",
+      "title": "Make it faster",
+      "target": "ard.editor",
+      "narration": "Delays are in milliseconds: 1000 is one second. Change both delay(1000) lines to delay(200).",
+      "ghostAction": {
+        "type": "type",
+        "target": "ard.editor",
+        "value": "200"
+      },
+      "completion": {
+        "op": "inRange",
+        "field": "code.delayMs",
+        "min": 50,
+        "max": 300
+      },
+      "hint": "In the editor, replace 1000 with 200 on both delay lines.",
+      "commonMistake": "Changing only one delay. The LED would flash briefly and stay dark for a second.",
+      "emotion": "curious"
+    },
+    {
+      "id": "reupload",
+      "title": "Upload again",
+      "target": "ard.upload",
+      "narration": "Look at the board first: it still blinks slowly, because it runs the last sketch you uploaded, not what’s in the editor. Click → Upload and the LED flashes five times a second.",
+      "ghostAction": {
+        "type": "click",
+        "target": "ard.upload"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "upload.done",
+            "value": true
+          },
+          {
+            "op": "inRange",
+            "field": "board.blinkMs",
+            "min": 50,
+            "max": 300
+          }
+        ]
+      },
+      "hint": "Click the green Upload button.",
+      "commonMistake": "Forgetting to save and upload after every change.",
+      "allowedTargets": [
+        "ard.editor",
+        "ard.verify"
+      ],
+      "emotion": "celebrating"
+    }
+  ]
+}

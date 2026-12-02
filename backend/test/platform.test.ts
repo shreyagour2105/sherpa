@@ -1,3 +1,4 @@
+import { SIMULATOR_IDS } from '@sherpa/shared'
 import express from 'express'
 import request from 'supertest'
 import { describe, expect, it } from 'vitest'
@@ -32,10 +33,8 @@ describe('foundation', () => {
   it('serves reviewed lessons read-only', async () => {
     const { app } = await makeApp()
     const list = await request(app).get('/api/lessons')
-    expect(list.body.lessons).toHaveLength(43)
-    expect(new Set(list.body.lessons.map((l: { tool: string }) => l.tool))).toEqual(
-      new Set(['onshape-sim', 'digital-electronics-sim', 'github-sim', 'git-sim', 'octave-sim']),
-    )
+    expect(list.body.lessons).toHaveLength(71)
+    expect(new Set(list.body.lessons.map((l: { tool: string }) => l.tool))).toEqual(new Set(SIMULATOR_IDS))
     expect((await request(app).get('/api/lessons/nope')).status).toBe(404)
   })
 

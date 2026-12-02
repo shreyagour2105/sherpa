@@ -3,9 +3,14 @@ import { getHealth } from './api'
 
 let cached: Promise<HealthResponse | null> | null = null
 
-/** Server health, fetched once per page load. null = server unreachable. */
+/** Server health, cached once a response succeeds. Transient failures can recover on the next check. */
 export function serverHealth(): Promise<HealthResponse | null> {
-  cached ??= getHealth().catch(() => null)
+  if (!cached) {
+    cached = getHealth().catch(() => {
+      cached = null
+      return null
+    })
+  }
   return cached
 }
 

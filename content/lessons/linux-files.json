@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "id": "linux-files",
+  "tool": "linux-sim",
+  "title": "Create, move, copy and remove files",
+  "description": "Tidy up a home folder: make a directory, move a file into it, back up another and delete an old installer — safely, and checking as you go.",
+  "difficulty": "beginner",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for this practice simulator. No third-party text or assets were copied."
+    },
+    {
+      "title": "GNU Coreutils manual",
+      "url": "https://www.gnu.org/software/coreutils/manual/coreutils.html",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "Free Software Foundation"
+    },
+    {
+      "title": "The Linux Command Line",
+      "url": "https://linuxcommand.org/tlcl.php",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "William Shotts",
+      "licence": "CC BY-NC-ND 4.0"
+    }
+  ],
+  "steps": [
+    {
+      "id": "mkdir",
+      "title": "Make an archive directory",
+      "target": "linux.term.input",
+      "narration": "Type mkdir archive to create a new directory in your home folder. It appears in the file panel straight away.",
+      "ghostAction": {
+        "type": "type",
+        "target": "linux.term.input",
+        "value": "mkdir archive"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "dir.archive",
+        "value": true
+      },
+      "hint": "Type mkdir archive and press Enter.",
+      "commonMistake": "Putting a space in a directory name without quotes. mkdir my archive makes two directories.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "mv",
+      "title": "Move the report into it",
+      "target": "linux.term.input",
+      "narration": "mv moves a file. The first name is what to move, the second is where. Type mv Downloads/report-final.txt archive/",
+      "ghostAction": {
+        "type": "type",
+        "target": "linux.term.input",
+        "value": "mv Downloads/report-final.txt archive/"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "archive.hasReport",
+            "value": true
+          },
+          {
+            "op": "equals",
+            "field": "downloads.hasReport",
+            "value": false
+          }
+        ]
+      },
+      "hint": "Type mv Downloads/report-final.txt archive/ — the path starts from your home folder.",
+      "commonMistake": "Getting the order backwards. It’s always mv source destination.",
+      "cliExplanation": "mv old.txt new.txt renames a file: moving and renaming are the same operation."
+    },
+    {
+      "id": "cp",
+      "title": "Back up your notes",
+      "target": "linux.term.input",
+      "narration": "cp copies, leaving the original in place. Type cp Documents/notes.txt archive/notes-backup.txt — the copy gets a new name.",
+      "ghostAction": {
+        "type": "type",
+        "target": "linux.term.input",
+        "value": "cp Documents/notes.txt archive/notes-backup.txt"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "archive.hasNotesBackup",
+            "value": true
+          },
+          {
+            "op": "equals",
+            "field": "documents.hasNotes",
+            "value": true
+          }
+        ]
+      },
+      "hint": "Type cp Documents/notes.txt archive/notes-backup.txt",
+      "commonMistake": "Using mv when you wanted a copy. mv leaves nothing behind."
+    },
+    {
+      "id": "rm",
+      "title": "Delete the old installer",
+      "target": "linux.term.input",
+      "narration": "rm deletes for good: there’s no recycle bin. Check the name, then type rm Downloads/old-installer.sh",
+      "ghostAction": {
+        "type": "type",
+        "target": "linux.term.input",
+        "value": "rm Downloads/old-installer.sh"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "downloads.hasInstaller",
+        "value": false
+      },
+      "hint": "Type rm Downloads/old-installer.sh and press Enter.",
+      "commonMistake": "Running rm -r on a folder you haven’t checked. Run ls on it first.",
+      "mistakes": [
+        {
+          "when": {
+            "op": "equals",
+            "field": "documents.hasNotes",
+            "value": false
+          },
+          "feedback": "Careful — that removed your notes. Restart this step to get them back, then remove only old-installer.sh."
+        }
+      ],
+      "emotion": "concerned"
+    },
+    {
+      "id": "check",
+      "title": "Check the archive",
+      "target": "linux.term.input",
+      "narration": "Always check your work. Type ls -l archive to list what’s inside: both files should be there.",
+      "ghostAction": {
+        "type": "type",
+        "target": "linux.term.input",
+        "value": "ls -l archive"
+      },
+      "completion": {
+        "op": "oneOf",
+        "field": "lastCommand",
+        "values": [
+          "ls archive",
+          "ls archive/",
+          "ls -l archive",
+          "ls -l archive/",
+          "ls ~/archive",
+          "ls -l ~/archive",
+          "ls -la archive",
+          "ls -al archive"
+        ]
+      },
+      "hint": "Type ls -l archive and press Enter.",
+      "commonMistake": "Assuming a command worked because it printed nothing. In the shell, silence usually means success — but check.",
+      "emotion": "celebrating"
+    }
+  ]
+}

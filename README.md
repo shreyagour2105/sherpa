@@ -71,12 +71,20 @@ flowchart LR
 
 - **Package**: `sherpa` (v0.1.0)
 - **Workspaces**: `shared`, `backend`, `frontend`
-- **Interactive Lessons**: 43 total
-  - **cad**: 10 lesson(s)
+- **Interactive Lessons**: 71 total
+  - **arduino**: 3 lesson(s)
+  - **blender**: 3 lesson(s)
+  - **c**: 3 lesson(s)
+  - **cad**: 14 lesson(s)
   - **de**: 5 lesson(s)
   - **git**: 10 lesson(s)
   - **github**: 8 lesson(s)
+  - **kicad**: 3 lesson(s)
+  - **linux**: 3 lesson(s)
   - **octave**: 10 lesson(s)
+  - **python**: 3 lesson(s)
+  - **sec**: 3 lesson(s)
+  - **web**: 3 lesson(s)
 - **NPM Scripts**: `dev`, `dev:frontend`, `dev:backend`, `lint`, `typecheck`, `test`, `test:e2e`, `build`, `check`, `build:preview`, `setup`
 - **GitHub Workflows**: `whackiest-commit-readme.yml`
 
@@ -91,11 +99,11 @@ npm run test:e2e     # Playwright + Axe Core browser suite
 
 ### Recent Commits
 
-- `8a073e8 unbreak: use single-owner PKCE/implicit OAuth callback processing with detectSessionInUrl disabled`
-- `95652fe scribble: update generated README sections [skip ci]`
-- `2347de1 unbreak: prevent OAuth callback infinite loading with deduplicated PKCE exchange and timeout`
-- `7f1d5e0 scribble: update generated README sections [skip ci]`
-- `f52fbbc unbreak: pass Vite Supabase build args in Docker and support JWKS/runtime auth config`
+- `1a56b86 unbreak: harden Safari/cross-device voice playback and finalize production audit`
+- `1026bc0 scribble: update generated README sections [skip ci]`
+- `6b274fa unbreak: validate runtime Supabase auth configuration`
+- `e7f2a72 fix: copy tests/practiceSolutions.ts into the Docker build so tsc -b can type-check frontend tests`
+- `a50a2e5 Merge feat/final-integration into feat/complete-learning-platform`
 
 ### wHACKiest Commit Prefixes
 

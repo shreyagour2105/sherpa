@@ -43,7 +43,9 @@ import { CompletionPanel } from './CompletionPanel'
 import { ConfirmDialog } from './ConfirmDialog'
 import { LessonRail } from './LessonRail'
 import { ToolSwitcher } from './ToolSwitcher'
+import type { PracticeAction, PracticeSimulatorId } from '@sherpa/shared'
 import { adapterForTool, type AnySimAction } from './simulatorAdapters'
+import { PRACTICE_SIMS } from '../../simulators/practice/registry'
 import { ThemeToggle } from '../theme/ThemeToggle'
 import { CourseContentsMenu } from '../learning/CourseContentsMenu'
 
@@ -103,7 +105,7 @@ function resolveActiveTarget(stepId: string, defaultTarget: string, sim: AnySimS
 
 export function LessonPlayer({ lesson, generated, mode = 'guided', baseLessonId, labKind = 'lab' }: LessonPlayerProps) {
   const isLab = mode === 'lab'
-  const adapter = adapterForTool(lesson.tool)
+  const adapter = adapterForTool(lesson.tool, lesson.id)
   const [engine, setEngine] = useState<LessonEngineState<AnySimState>>(() => createLessonEngine(lesson, adapter))
   const [voiceOn, setVoiceOn] = useState(readVoicePref)
   const [tutorPhase, setTutorPhase] = useState<TutorPhase>('idle')
@@ -120,7 +122,10 @@ export function LessonPlayer({ lesson, generated, mode = 'guided', baseLessonId,
   }, [engine])
 
   const step = currentStep(engine)
-  const activeTargetId = resolveActiveTarget(step.id, step.target, engine.simState)
+  const practiceSim = PRACTICE_SIMS[lesson.tool as PracticeSimulatorId]
+  // A practice simulator can point at a tab first when the step's control is on another tab.
+  const guide = engine.status === 'in_progress' && practiceSim ? (practiceSim.guide?.(step, engine.simState as never) ?? null) : null
+  const activeTargetId = guide?.target ?? resolveActiveTarget(step.id, step.target, engine.simState)
   const stepKey = `${lesson.id}:${engine.stepIndex}`
   const playKey = `${stepKey}:${engine.ghostDemoVersion}`
   const course = courseForLesson(baseLessonId ?? lesson.id)
@@ -311,6 +316,13 @@ export function LessonPlayer({ lesson, generated, mode = 'guided', baseLessonId,
                 highlightedTarget={highlighted}
               />
             )}
+            {practiceSim && (
+              <practiceSim.View
+                state={engine.simState as never}
+                onAction={(a: PracticeAction) => handleAction(a)}
+                highlightedTarget={highlighted}
+              />
+            )}
             {lesson.tool === 'digital-electronics-sim' && (
               <DigitalElectronicsSimulator
                 state={engine.simState as DeState}
@@ -355,7 +367,8 @@ export function LessonPlayer({ lesson, generated, mode = 'guided', baseLessonId,
 
       <GhostOverlay
         targetId={inProgress && tutorPhase === 'idle' && (!isPractical || engine.ghostDemoVersion > initialGhostVersion) ? activeTargetId : null}
-        action={inProgress && (!isPractical || engine.ghostDemoVersion > initialGhostVersion) ? step.ghostAction : null}
+        actionLabel={inProgress && guide ? 'open this first' : null}
+        action={inProgress && (!isPractical || engine.ghostDemoVersion > initialGhostVersion) ? (guide?.action ?? step.ghostAction) : null}
         replayKey={engine.ghostDemoVersion}
         bubble={inProgress ? step.title : null}
         avoidTargetIds={inProgress ? (step.allowedTargets ?? []) : []}

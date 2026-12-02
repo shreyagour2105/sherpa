@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "id": "blender-objects",
+  "tool": "blender-sim",
+  "title": "Select, move and add objects",
+  "description": "Find your way around a 3D scene: select an object, move it with exact numbers, add a new shape and scale it.",
+  "difficulty": "beginner",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for this practice simulator. No third-party text or assets were copied."
+    },
+    {
+      "title": "Blender Manual",
+      "url": "https://docs.blender.org/manual/en/latest/",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "Blender Foundation",
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "steps": [
+    {
+      "id": "select",
+      "title": "Select the cube",
+      "target": "bl.outliner.cube",
+      "narration": "The Outliner on the right lists everything in the scene. Click Cube. It gets an orange outline in the viewport: that’s the selection. Drag in the viewport to orbit around it.",
+      "ghostAction": {
+        "type": "click",
+        "target": "bl.outliner.cube"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "selected",
+        "value": "Cube"
+      },
+      "hint": "Click Cube in the Outliner, top right.",
+      "commonMistake": "Editing without checking what’s selected. Every tool acts on the selection.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "move",
+      "title": "Move it 2 m along X",
+      "target": "bl.prop.loc-x",
+      "narration": "In Object properties, set Location X to 2. Objects move exactly when you type numbers — more precise than dragging. The red X axis points to the right in this view.",
+      "ghostAction": {
+        "type": "type",
+        "target": "bl.prop.loc-x",
+        "value": "2"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "cube.x",
+        "value": 2
+      },
+      "hint": "Click the Location X box and type 2.",
+      "commonMistake": "Dragging by eye when a part needs to be in an exact place.",
+      "emotion": "curious",
+      "path": "Cube"
+    },
+    {
+      "id": "add",
+      "title": "Add a UV sphere",
+      "target": "bl.add.sphere",
+      "narration": "Open the Add menu in the viewport header and choose UV Sphere. New objects appear at the centre of the world and are selected straight away.",
+      "ghostAction": {
+        "type": "click",
+        "target": "bl.add.sphere"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "sphere.exists",
+        "value": true
+      },
+      "hint": "Click Add ▾ at the top left of the viewport, then UV Sphere.",
+      "commonMistake": "Adding objects inside each other and losing track. Check the Outliner after adding."
+    },
+    {
+      "id": "scale",
+      "title": "Make the sphere half size",
+      "target": "bl.prop.scale",
+      "narration": "With the sphere selected, set Scale to 0.5. Scale multiplies the size: 1 is the original, 0.5 is half.",
+      "ghostAction": {
+        "type": "type",
+        "target": "bl.prop.scale",
+        "value": "0.5"
+      },
+      "completion": {
+        "op": "inRange",
+        "field": "sphere.scale",
+        "min": 0.45,
+        "max": 0.55
+      },
+      "hint": "Make sure Sphere is selected, then type 0.5 in the Scale box.",
+      "commonMistake": "Scaling the wrong object. Look for the orange outline first.",
+      "emotion": "celebrating",
+      "path": "Sphere"
+    }
+  ]
+}

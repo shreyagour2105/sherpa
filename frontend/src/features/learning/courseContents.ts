@@ -1,4 +1,5 @@
 import { assessmentFor } from './assessments'
+import { PRACTICE_CAPSTONES } from './assessmentsPractice'
 import type { Lesson } from '@sherpa/shared'
 import { COURSES, findCourse, type Course } from '../catalogue/courses'
 import { findLesson } from '../lessons/lessonRegistry'
@@ -40,6 +41,8 @@ interface Capstone {
   /** A reviewed lesson replayed in independent mode, or a practice set. */
   lessonId?: string
   practiceSet?: string
+  /** An independent assessment defined in assessments.ts. */
+  assessmentId?: string
 }
 
 const CAPSTONES: Record<string, Capstone[]> = {
@@ -63,6 +66,13 @@ const CAPSTONES: Record<string, Capstone[]> = {
     { kind: 'lab', title: 'Challenge lab: solve a linear system', brief: 'Set up and solve a system of equations with only the task list.', lessonId: 'octave-linear-equations' },
     { kind: 'project', title: 'Final project: engineering signal analysis', brief: 'Generate, analyse and plot a signal on your own.', lessonId: 'octave-signal-project' },
   ],
+}
+
+for (const [courseId, ids] of Object.entries(PRACTICE_CAPSTONES)) {
+  CAPSTONES[courseId] = ids.map((id, i) => {
+    const a = assessmentFor(id)!
+    return { kind: i === 0 ? 'lab' : 'project', title: `${i === 0 ? 'Challenge lab' : 'Final project'}: ${a.title}`, brief: a.brief, assessmentId: id }
+  })
 }
 
 /** Interactive theory and practice sets, by course. Each set lives at /practice/<course>#<set>. */
@@ -93,6 +103,7 @@ function lessonItem(lessonId: string, title?: string): ContentItem | null {
 }
 
 function capstoneItem(courseId: string, c: Capstone): ContentItem | null {
+  if (c.assessmentId) return { id: labId(c.assessmentId), kind: c.kind, title: c.title, note: c.brief, href: `/lab/${c.assessmentId}`, status: 'available', minutes: 15 }
   if (c.lessonId) {
     const found = findLesson(c.lessonId)
     if (found.kind === 'missing') return null

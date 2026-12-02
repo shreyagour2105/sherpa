@@ -16,15 +16,17 @@ test.describe('Sherpa frontend journeys', () => {
     await expect(page.getByRole('list', { name: 'Course list' }).getByRole('article')).toHaveCount(13)
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 
-    // An upcoming course opens a syllabus preview, never a lesson
+    // Every course is interactive now: its page lists real lessons.
     await page.getByRole('link', { name: 'Blender' }).click()
-    await expect(page.getByText('This course is a syllabus preview.')).toBeVisible()
+    await page.getByRole('button', { name: 'Expand all' }).click()
+    await expect(page.locator('#contents-panel').getByRole('link', { name: /^Open lesson: / })).toHaveCount(3)
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
     await page.getByRole('link', { name: '← All courses' }).click()
 
     await page.getByRole('link', { name: '3D CAD Fundamentals' }).click()
     // Course contents are collapsible (Sherpa 2.0); expand them to see every guided lesson.
     await page.getByRole('button', { name: 'Expand all' }).click()
-    await expect(page.locator('#contents-panel').getByRole('link', { name: /^Open lesson: / })).toHaveCount(7)
+    await expect(page.locator('#contents-panel').getByRole('link', { name: /^Open lesson: / })).toHaveCount(11)
     await page.locator('#contents-panel a[href="/learn/cad-sketch-extrude"]').click()
     await expect(page).toHaveURL(/\/learn\/cad-sketch-extrude$/)
     await expect(page.getByRole('heading', { name: 'Activate Sketch' })).toBeVisible()

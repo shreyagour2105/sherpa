@@ -26,6 +26,12 @@ export const AuthSessionResponseSchema = z
       })
       .strict()
       .optional(),
+    supabaseDiagnostic: z
+      .object({
+        status: z.enum(['configured', 'missing', 'invalid_url', 'invalid_public_key', 'project_mismatch']),
+        keyKind: z.enum(['legacy_anon', 'publishable']).optional(),
+      })
+      .strict(),
   })
   .strict()
 export type AuthSessionResponse = z.infer<typeof AuthSessionResponseSchema>

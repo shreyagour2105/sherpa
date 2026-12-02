@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "id": "python-lists",
+  "tool": "python-sim",
+  "title": "Lists and built-in functions",
+  "description": "Keep several values in one list, add to it, and let Python’s built-in functions count, total and compare them for you.",
+  "difficulty": "beginner",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for this practice simulator. No third-party text or assets were copied."
+    },
+    {
+      "title": "The Python Tutorial",
+      "url": "https://docs.python.org/3/tutorial/",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "Python Software Foundation"
+    }
+  ],
+  "steps": [
+    {
+      "id": "make",
+      "title": "Make a list",
+      "target": "py.repl.input",
+      "narration": "A list holds values in order, inside square brackets. Type temps = [21, 23, 19, 25] — four daily temperatures.",
+      "ghostAction": {
+        "type": "type",
+        "target": "py.repl.input",
+        "value": "temps = [21, 23, 19, 25]"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "var.temps.length",
+        "value": 4
+      },
+      "hint": "Type temps = [21, 23, 19, 25] and press Enter.",
+      "commonMistake": "Forgetting the commas. Python needs them between items.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "len",
+      "title": "Count the items",
+      "target": "py.repl.input",
+      "narration": "len() counts the items in a list. Type len(temps).",
+      "ghostAction": {
+        "type": "type",
+        "target": "py.repl.input",
+        "value": "len(temps)"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "lastResult",
+        "value": "4"
+      },
+      "hint": "Type len(temps) and press Enter.",
+      "commonMistake": "Writing temps.len(). len is a function that takes the list in brackets."
+    },
+    {
+      "id": "append",
+      "title": "Add another day",
+      "target": "py.repl.input",
+      "narration": "Lists can grow. Type temps.append(22) to add 22 to the end. The Variables panel updates.",
+      "ghostAction": {
+        "type": "type",
+        "target": "py.repl.input",
+        "value": "temps.append(22)"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "var.temps.length",
+        "value": 5
+      },
+      "hint": "Type temps.append(22) and press Enter.",
+      "commonMistake": "Writing temps = temps.append(22). append changes the list in place and returns None.",
+      "mistakes": [
+        {
+          "when": {
+            "op": "equals",
+            "field": "var.temps.length",
+            "value": 0
+          },
+          "feedback": "temps is gone — append returns None, so temps = temps.append(…) threw your list away. Restart this step and type just temps.append(22)."
+        }
+      ]
+    },
+    {
+      "id": "average",
+      "title": "Work out the average",
+      "target": "py.repl.input",
+      "narration": "Built-ins combine nicely. Type sum(temps) / len(temps) for the mean temperature.",
+      "ghostAction": {
+        "type": "type",
+        "target": "py.repl.input",
+        "value": "sum(temps) / len(temps)"
+      },
+      "completion": {
+        "op": "oneOf",
+        "field": "lastResult",
+        "values": [
+          "22.0",
+          "22"
+        ]
+      },
+      "hint": "Type sum(temps) / len(temps) and press Enter.",
+      "commonMistake": "Dividing by 4. If you hard-code the count, the average breaks as soon as the list grows.",
+      "emotion": "curious"
+    },
+    {
+      "id": "max",
+      "title": "Find the hottest day",
+      "target": "py.repl.input",
+      "narration": "Type max(temps) for the largest value. min(temps) gives the smallest.",
+      "ghostAction": {
+        "type": "type",
+        "target": "py.repl.input",
+        "value": "max(temps)"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "lastResult",
+        "value": "25"
+      },
+      "hint": "Type max(temps) and press Enter.",
+      "commonMistake": "Sorting the list just to find the largest value. max does it directly.",
+      "emotion": "celebrating"
+    }
+  ]
+}

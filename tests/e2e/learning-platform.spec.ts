@@ -86,6 +86,29 @@ test.describe('Sherpa 2.0 learning platform', () => {
     expect((await axeSettled(page)).violations).toEqual([])
   })
 
+  test('a practice-course challenge lab is unguided, rejects incomplete work and credits real work', async ({ page }) => {
+    await page.goto('/lab/python-sensor-readings')
+    await expect(page.getByText('Challenge lab', { exact: true })).toBeVisible()
+    await page.waitForTimeout(1200)
+    await expect(page.locator('[data-testid="ghost-cursor"]')).toHaveCount(0)
+    await expect(page.locator('[data-testid="ghost-overlay"]')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Check My Work' }).click()
+    await expect(page.getByText('0 of 3 requirements met.')).toBeVisible()
+    const repl = page.locator('[data-sherpa-target="py.repl.input"]')
+    const run = async (c: string) => { await repl.fill(c); await repl.press('Enter') }
+    await run('temps = [20, 22, 21]')
+    await page.getByRole('button', { name: 'Check My Work' }).click()
+    await expect(page.getByText('All requirements passed.')).toHaveCount(0)
+    await run('temps = [18, 25, 22, 21, 24]')
+    await page.getByRole('button', { name: 'Check My Work' }).click()
+    await expect(page.getByText('All requirements passed.')).toHaveCount(0)
+    await run('for t in temps: print(t)')
+    await page.getByRole('button', { name: 'Check My Work' }).click()
+    await expect(page.getByText('All requirements passed. This is saved to My learning.')).toBeVisible()
+    await page.reload()
+    await expect(page.getByText('You passed this before. This is a fresh attempt.')).toBeVisible()
+  })
+
   test('Ecto refuses to solve a challenge lab but still explains controls', async ({ page }) => {
     await page.goto('/lab/git-branching')
     await page.getByRole('button', { name: 'Ask Ecto' }).click()
@@ -99,6 +122,46 @@ test.describe('Sherpa 2.0 learning platform', () => {
     // The guided lesson on the same topic keeps Ecto's help.
     await page.goto('/learn/git-branching')
     await expect(page.getByRole('button', { name: /^Hint$/ })).toBeVisible()
+  })
+
+  test('CAD: circle sketch makes a cylinder; constraints hold; a chamfer edge is applied', async ({ page }) => {
+    const T = (id: string) => page.locator(`[data-sherpa-target="${id}"]`)
+    const setField = async (id: string, v: string) => { await T(id).fill(v); await T(id).press('Enter') }
+    const extrude = async (depth: string) => {
+      await T('cad.toolbar.finish-sketch').click()
+      await T('cad.toolbar.extrude').click()
+      await T('cad.props.extrude-profile').click()
+      await setField('cad.props.depth', depth)
+      await T('cad.props.extrude-confirm').click()
+    }
+    await page.goto('/lab/cad-name-tag')
+    await T('cad.toolbar.sketch').click()
+    await T('cad.tree.plane.top').click()
+    await T('cad.toolbar.circle').click()
+    await T('cad.props.place-circle').click()
+    await setField('cad.props.diameter', '24')
+    await extrude('15')
+    await expect(T('cad.toolbar.chamfer')).toBeDisabled()
+    await expect(T('cad.toolbar.fillet')).toBeDisabled()
+    await page.getByRole('button', { name: /Reset/ }).first().click().catch(() => {})
+    await page.goto('/lab/cad-name-tag')
+    await page.evaluate(() => localStorage.clear())
+    await page.reload()
+    await T('cad.toolbar.sketch').click()
+    await T('cad.tree.plane.top').click()
+    await T('cad.toolbar.rectangle').click()
+    await T('cad.props.place-rectangle').click()
+    await T('cad.props.constraint-equal').click()
+    await T('cad.props.constraint-centered').click()
+    await setField('cad.props.width', '36')
+    await expect(T('cad.props.height')).toHaveValue('36')
+    await extrude('12')
+    await T('cad.toolbar.chamfer').click()
+    await T('cad.props.chamfer-confirm').click()
+    await expect(T('cad.props.chamfer-confirm')).toBeVisible()
+    await page.mouse.click(0, 0)
+    await T('cad.props.chamfer-cancel').click()
+    await expect(T('cad.toolbar.chamfer')).toBeEnabled()
   })
 
   test('CAD name tag: real holes, validated geometry, undo and redo', async ({ page }) => {

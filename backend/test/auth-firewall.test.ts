@@ -12,6 +12,7 @@ async function signTestJwt(payload: Record<string, unknown>, expiresIn: string |
   return new SignJWT(payload)
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuer(TEST_ISSUER)
+    .setAudience('authenticated')
     .setIssuedAt()
     .setExpirationTime(expiresIn)
     .sign(new TextEncoder().encode(secret))
@@ -44,7 +45,12 @@ describe('authentication firewall and security headers', () => {
   it('returns guest session when unauthenticated on /api/auth/session', async () => {
     const res = await request(app).get('/api/auth/session')
     expect(res.status).toBe(200)
-    expect(res.body).toEqual({ authenticated: false, guest: true, user: null })
+    expect(res.body).toEqual({
+      authenticated: false,
+      guest: true,
+      user: null,
+      supabaseDiagnostic: { status: 'missing' },
+    })
   })
 
   it('rejects unauthenticated, forged, and expired tokens on protected routes with 401', async () => {
@@ -61,6 +67,19 @@ describe('authentication firewall and security headers', () => {
     const expiredRes = await request(app).get('/api/account/profile').set('Authorization', `Bearer ${expired}`)
     expect(expiredRes.status).toBe(401)
     expect(expiredRes.body.error.code).toBe('UNAUTHORIZED')
+  })
+
+  it('rejects a correctly signed token with the wrong audience', async () => {
+    const token = await new SignJWT({ sub: 'user-alice', email: 'alice@example.com' })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setIssuer(TEST_ISSUER)
+      .setAudience('another-service')
+      .setIssuedAt()
+      .setExpirationTime('1h')
+      .sign(new TextEncoder().encode(TEST_SECRET))
+    const res = await request(app).get('/api/account/profile').set('Authorization', `Bearer ${token}`)
+    expect(res.status).toBe(401)
+    expect(res.body.error.code).toBe('UNAUTHORIZED')
   })
 
   it('enforces user ownership (403 on cross-account access)', async () => {

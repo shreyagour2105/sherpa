@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "id": "web-style",
+  "tool": "web-sim",
+  "title": "Style a page with CSS",
+  "description": "CSS controls how a page looks. Colour the heading, make the text readable and lay out three cards side by side with flexbox.",
+  "difficulty": "beginner",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for this practice simulator. No third-party text or assets were copied."
+    },
+    {
+      "title": "MDN Web Docs: Learn web development",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "Mozilla and individual contributors",
+      "licence": "CC BY-SA 2.5"
+    }
+  ],
+  "steps": [
+    {
+      "id": "tab",
+      "title": "Open style.css",
+      "target": "web.tab.css",
+      "narration": "The page is already linked to style.css. Click the style.css tab above the editor.",
+      "ghostAction": {
+        "type": "click",
+        "target": "web.tab.css"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "tab",
+        "value": "css"
+      },
+      "hint": "Click style.css at the top of the editor.",
+      "commonMistake": "Styling with HTML attributes like <font>. Keep structure in HTML and looks in CSS.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "color",
+      "title": "Colour the heading",
+      "target": "web.editor",
+      "narration": "A CSS rule has a selector and declarations. Type h1 { color: #2f6b3a; } to make every h1 green.",
+      "ghostAction": {
+        "type": "type",
+        "target": "web.editor",
+        "value": "h1 { color: #2f6b3a; }"
+      },
+      "completion": {
+        "op": "notEquals",
+        "field": "css.h1Color",
+        "value": null
+      },
+      "hint": "Type h1 { color: #2f6b3a; } — curly braces, a colon and a semicolon.",
+      "commonMistake": "Forgetting the semicolon after a declaration. The next one in the rule may be ignored.",
+      "path": "style.css"
+    },
+    {
+      "id": "body",
+      "title": "Make the text readable",
+      "target": "web.editor",
+      "narration": "Long lines are tiring to read. Type body { font-family: sans-serif; max-width: 40rem; margin: 0 auto; } to change the font and narrow and centre the text.",
+      "ghostAction": {
+        "type": "type",
+        "target": "web.editor",
+        "value": "body { font-family: sans-serif; max-width: 40rem; margin: 0 auto; }"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "notEquals",
+            "field": "css.bodyFont",
+            "value": null
+          },
+          {
+            "op": "equals",
+            "field": "css.bodyMaxWidth",
+            "value": true
+          }
+        ]
+      },
+      "hint": "Type the whole body { … } rule on a new line.",
+      "commonMistake": "Setting a fixed width in pixels. max-width lets the page shrink on small screens.",
+      "emotion": "curious",
+      "path": "style.css"
+    },
+    {
+      "id": "flex",
+      "title": "Lay out the cards in a row",
+      "target": "web.editor",
+      "narration": "The three walks are in a div with class=\"cards\". Select it with a dot: .cards { display: flex; gap: 1rem; } puts them side by side with space between.",
+      "ghostAction": {
+        "type": "type",
+        "target": "web.editor",
+        "value": ".cards { display: flex; gap: 1rem; }"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "css.cardFlex",
+            "value": true
+          },
+          {
+            "op": "equals",
+            "field": "css.cardGap",
+            "value": true
+          }
+        ]
+      },
+      "hint": "Type .cards { display: flex; gap: 1rem; } — note the dot before cards.",
+      "commonMistake": "Leaving out the dot. cards without a dot looks for a <cards> element, which doesn’t exist.",
+      "emotion": "celebrating",
+      "path": "style.css"
+    }
+  ]
+}

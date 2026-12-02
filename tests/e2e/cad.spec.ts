@@ -71,8 +71,8 @@ test.describe('Sherpa integrated 9-step CAD hero lesson', () => {
     const ecx = liveBox.x + liveBox.width / 2
     const ecy = liveBox.y + liveBox.height / 2
     const edgeProbes: Array<[number, number]> = []
-    for (const dy of [-28, -20, -36, -12, -44, -4, 4]) {
-      for (const dx of [0, -24, 24, -48, 48]) {
+    for (const dy of [-28, -20, -36, -12, -44, -4, 4, -52, -60, -68, 12, 20]) {
+      for (const dx of [0, -24, 24, -48, 48, -72, 72]) {
         edgeProbes.push([ecx + dx, ecy + dy])
       }
     }

@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "id": "sec-access-control",
+  "tool": "security-sim",
+  "title": "Broken access control: someone else’s invoice",
+  "description": "Being signed in isn’t the same as being allowed. Change a number in the address bar, see another customer’s invoice, then add the missing ownership check.",
+  "difficulty": "beginner",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for this practice simulator. No third-party text or assets were copied."
+    },
+    {
+      "title": "OWASP Top 10",
+      "url": "https://owasp.org/www-project-top-ten/",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "OWASP Foundation",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "OWASP Cheat Sheet Series",
+      "url": "https://cheatsheetseries.owasp.org/",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "OWASP Foundation",
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "steps": [
+    {
+      "id": "own",
+      "title": "Open your own invoice",
+      "target": "sec.addr.input",
+      "narration": "You’re signed in as sam. Your invoice is number 1042. Type /invoices/1042 in the address bar and press Go.",
+      "ghostAction": {
+        "type": "type",
+        "target": "sec.addr.input",
+        "value": "/invoices/1042"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "invoice.viewing",
+        "value": 1042
+      },
+      "hint": "Click the address bar, type /invoices/1042, then press Enter or Go.",
+      "commonMistake": "Trusting that people only click links you give them. Anyone can type an address.",
+      "allowedTargets": [
+        "sec.addr.go"
+      ],
+      "emotion": "encouraging"
+    },
+    {
+      "id": "other",
+      "title": "Change one number",
+      "target": "sec.addr.input",
+      "narration": "Now try /invoices/1041. You’ll see Ada’s invoice: the server checked that you’re signed in, but never whose invoice it is.",
+      "ghostAction": {
+        "type": "type",
+        "target": "sec.addr.input",
+        "value": "/invoices/1041"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "invoice.leak",
+        "value": true
+      },
+      "hint": "Edit the address to /invoices/1041 and press Go.",
+      "commonMistake": "Thinking long, random-looking ids fix this. They make guessing harder but still need a check.",
+      "allowedTargets": [
+        "sec.addr.go"
+      ],
+      "emotion": "concerned"
+    },
+    {
+      "id": "fix",
+      "title": "Add an ownership check",
+      "target": "sec.fix.ownership",
+      "narration": "Open Server code. Under GET /invoices/:id, turn on “Check the invoice belongs to the signed-in user”.",
+      "ghostAction": {
+        "type": "click",
+        "target": "sec.fix.ownership"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "code.ownershipCheck",
+        "value": true
+      },
+      "hint": "Server code tab → the option under GET /invoices/:id.",
+      "commonMistake": "Hiding the link in the interface instead. The check must be on the server."
+    },
+    {
+      "id": "retest",
+      "title": "Try again",
+      "target": "sec.addr.input",
+      "narration": "Back in App, load /invoices/1041 again. The server now answers 403 Forbidden.",
+      "ghostAction": {
+        "type": "type",
+        "target": "sec.addr.input",
+        "value": "/invoices/1041"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "lastStatus",
+            "value": 403
+          },
+          {
+            "op": "equals",
+            "field": "code.ownershipCheck",
+            "value": true
+          }
+        ]
+      },
+      "hint": "App tab, address /invoices/1041, Go.",
+      "commonMistake": "Testing only the happy path. Check your own invoice still opens too.",
+      "allowedTargets": [
+        "sec.addr.go"
+      ],
+      "emotion": "celebrating"
+    }
+  ]
+}

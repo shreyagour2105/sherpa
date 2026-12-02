@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "id": "web-interactive",
+  "tool": "web-sim",
+  "title": "Make a button work with JavaScript",
+  "description": "JavaScript lets a page respond to people. Select a button, listen for clicks and update the number on the page — a like counter.",
+  "difficulty": "beginner",
+  "estimatedDuration": 6,
+  "sources": [
+    {
+      "title": "Sherpa team — original lesson",
+      "usage": "Written by the Sherpa team for this practice simulator. No third-party text or assets were copied."
+    },
+    {
+      "title": "MDN Web Docs: Learn web development",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+      "usage": "Concepts checked for accuracy only; all Sherpa wording is original and no text or images were copied.",
+      "retrievedAt": "2026-12-01",
+      "author": "Mozilla and individual contributors",
+      "licence": "CC BY-SA 2.5"
+    }
+  ],
+  "steps": [
+    {
+      "id": "tab",
+      "title": "Open script.js",
+      "target": "web.tab.js",
+      "narration": "The page has a Like button and a count, and loads script.js. Click the script.js tab.",
+      "ghostAction": {
+        "type": "click",
+        "target": "web.tab.js"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "tab",
+        "value": "js"
+      },
+      "hint": "Click script.js at the top of the editor.",
+      "commonMistake": "Putting scripts inline in HTML attributes. A separate file is easier to read and reuse.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "select",
+      "title": "Find the button",
+      "target": "web.editor",
+      "narration": "First, get hold of the button. On a new line type const button = document.querySelector('#like'); — #like means “the element with id like”.",
+      "ghostAction": {
+        "type": "type",
+        "target": "web.editor",
+        "value": "const button = document.querySelector('#like');"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "js.selectsButton",
+        "value": true
+      },
+      "hint": "Type const button = document.querySelector('#like');",
+      "commonMistake": "Forgetting the #. querySelector('like') looks for a <like> element.",
+      "path": "script.js"
+    },
+    {
+      "id": "listen",
+      "title": "Listen for clicks",
+      "target": "web.editor",
+      "narration": "Now run code when it’s clicked: button.addEventListener('click', () => { }); The code inside the braces runs on every click.",
+      "ghostAction": {
+        "type": "type",
+        "target": "web.editor",
+        "value": "button.addEventListener('click', () => { });"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "js.listensClick",
+        "value": true
+      },
+      "hint": "Type button.addEventListener('click', () => { }); on the next line.",
+      "commonMistake": "Calling the function straight away instead of passing it. addEventListener needs the function itself.",
+      "emotion": "curious",
+      "path": "script.js"
+    },
+    {
+      "id": "update",
+      "title": "Update the count",
+      "target": "web.editor",
+      "narration": "Inside the braces, add const count = document.querySelector('#count'); count.textContent = Number(count.textContent) + 1;",
+      "ghostAction": {
+        "type": "type",
+        "target": "web.editor",
+        "value": "count.textContent = Number(count.textContent) + 1;"
+      },
+      "completion": {
+        "op": "equals",
+        "field": "js.updatesCount",
+        "value": true
+      },
+      "hint": "Put the cursor between { and }, then type: const count = document.querySelector('#count'); count.textContent = Number(count.textContent) + 1;",
+      "commonMistake": "Adding 1 to the text \"0\" and getting \"01\". Turn it into a number first with Number().",
+      "path": "script.js"
+    },
+    {
+      "id": "try",
+      "title": "Try it",
+      "target": "web.preview.like",
+      "narration": "Click Like in the preview a few times. The count goes up — your code is reacting to clicks.",
+      "ghostAction": {
+        "type": "click",
+        "target": "web.preview.like"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "inRange",
+            "field": "preview.likeClicks",
+            "min": 1,
+            "max": 1000000000.0
+          },
+          {
+            "op": "inRange",
+            "field": "preview.count",
+            "min": 1,
+            "max": 1000000000.0
+          }
+        ]
+      },
+      "hint": "Click the Like button in the preview on the right.",
+      "commonMistake": "Expecting the page to remember the count after a reload. That needs storage or a server.",
+      "mistakes": [
+        {
+          "when": {
+            "op": "all",
+            "conditions": [
+              {
+                "op": "inRange",
+                "field": "preview.likeClicks",
+                "min": 1,
+                "max": 1000000000.0
+              },
+              {
+                "op": "equals",
+                "field": "preview.count",
+                "value": 0
+              }
+            ]
+          },
+          "feedback": "Nothing happened — check script.js: the button must be selected, listened to, and the count updated inside the braces."
+        }
+      ],
+      "emotion": "celebrating"
+    }
+  ]
+}

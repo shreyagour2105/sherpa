@@ -11,8 +11,8 @@ export const CAD_PLANES = ['top', 'front', 'right'] as const
 export const CadPlaneSchema = z.enum(CAD_PLANES)
 export type CadPlane = z.infer<typeof CadPlaneSchema>
 
-export const CAD_MODES = ['part', 'sketch', 'extrude', 'fillet', 'hole'] as const
-export const CAD_TOOLS = ['select', 'sketch', 'rectangle', 'extrude', 'fillet', 'hole'] as const
+export const CAD_MODES = ['part', 'sketch', 'extrude', 'fillet', 'chamfer', 'hole'] as const
+export const CAD_TOOLS = ['select', 'sketch', 'rectangle', 'circle', 'extrude', 'fillet', 'chamfer', 'hole'] as const
 export const CadToolSchema = z.enum(CAD_TOOLS)
 export type CadTool = z.infer<typeof CadToolSchema>
 
@@ -25,6 +25,8 @@ export const CAD_LIMITS = {
   dimension: { min: 1, max: 500 },
   extrudeDepth: { min: 1, max: 500 },
   filletRadius: { min: 0.5, max: 50 },
+  chamferDistance: { min: 0.5, max: 50 },
+  circleDiameter: { min: 1, max: 500 },
   /** Drawing area half-extent on any sketch plane. */
   sketchExtent: 250,
   /** Circle sketched on the top face and cut through the solid. */
@@ -39,11 +41,30 @@ export const CadRectangleSchema = z
   .strict()
 export type CadRectangle = z.infer<typeof CadRectangleSchema>
 
+export const CAD_CONSTRAINTS = ['equal', 'centered'] as const
+export const CadConstraintSchema = z.enum(CAD_CONSTRAINTS)
+export type CadConstraint = z.infer<typeof CadConstraintSchema>
+
+/**
+ * A sketch profile is a rectangle, or a circle stored as its bounding square (so extrusion, volume and
+ * face checks work on the same numbers). `constraints` are relations the sketch keeps true as it changes.
+ */
 export const CadSketchFeatureSchema = z
-  .object({ id: z.string().max(32), type: z.literal('sketch'), name: z.string().max(40), plane: CadPlaneSchema, rectangle: CadRectangleSchema })
+  .object({
+    id: z.string().max(32),
+    type: z.literal('sketch'),
+    name: z.string().max(40),
+    plane: CadPlaneSchema,
+    rectangle: CadRectangleSchema,
+    shape: z.enum(['rectangle', 'circle']).optional(),
+    constraints: z.array(CadConstraintSchema).max(2).optional(),
+  })
   .strict()
 export const CadExtrudeFeatureSchema = z
   .object({ id: z.string().max(32), type: z.literal('extrude'), name: z.string().max(40), profileId: z.string().max(32), depth: mm.positive() })
+  .strict()
+export const CadChamferFeatureSchema = z
+  .object({ id: z.string().max(32), type: z.literal('chamfer'), name: z.string().max(40), edgeId: CadEdgeIdSchema, distance: mm.positive() })
   .strict()
 export const CadFilletFeatureSchema = z
   .object({ id: z.string().max(32), type: z.literal('fillet'), name: z.string().max(40), edgeId: CadEdgeIdSchema, radius: mm.positive() })
@@ -59,11 +80,13 @@ export const CadFeatureSchema = z.discriminatedUnion('type', [
   CadSketchFeatureSchema,
   CadExtrudeFeatureSchema,
   CadFilletFeatureSchema,
+  CadChamferFeatureSchema,
   CadHoleFeatureSchema,
 ])
 export type CadSketchFeature = z.infer<typeof CadSketchFeatureSchema>
 export type CadExtrudeFeature = z.infer<typeof CadExtrudeFeatureSchema>
 export type CadFilletFeature = z.infer<typeof CadFilletFeatureSchema>
+export type CadChamferFeature = z.infer<typeof CadChamferFeatureSchema>
 export type CadHoleFeature = z.infer<typeof CadHoleFeatureSchema>
 export type CadFeature = z.infer<typeof CadFeatureSchema>
 
@@ -92,6 +115,8 @@ export const CadStateSchema = z
         id: z.string().max(32),
         plane: CadPlaneSchema.nullable(),
         rectangle: CadRectangleSchema.nullable(),
+        shape: z.enum(['rectangle', 'circle']).optional(),
+        constraints: z.array(CadConstraintSchema).max(2).optional(),
         /** Original feature when editing an existing sketch; restored on cancel. */
         restore: CadSketchFeatureSchema.nullable(),
       })
@@ -101,6 +126,8 @@ export const CadStateSchema = z
     extrudeDraft: z.object({ profileId: z.string().max(32).nullable(), depth: mm.positive() }).strict().nullable(),
     /** Fillet dialog draft (mode === 'fillet'). */
     filletDraft: z.object({ edgeId: CadEdgeIdSchema.nullable(), radius: mm.positive() }).strict().nullable(),
+    /** Chamfer dialog draft (mode === 'chamfer'). */
+    chamferDraft: z.object({ edgeId: CadEdgeIdSchema.nullable(), distance: mm.positive() }).strict().nullable().default(null),
     /** Hole dialog draft (mode === 'hole'). */
     holeDraft: z.object({ x: mm, y: mm, diameter: mm.positive(), through: z.boolean(), depth: mm.positive() }).strict().nullable().default(null),
     /** Holes removed with Undo, newest last, available to Redo until a new hole is made. */
@@ -128,6 +155,16 @@ export const CAD_TARGET_IDS = {
   toolbarCancelSketch: 'cad.toolbar.cancel-sketch',
   toolbarExtrude: 'cad.toolbar.extrude',
   toolbarFillet: 'cad.toolbar.fillet',
+  toolbarChamfer: 'cad.toolbar.chamfer',
+  toolbarCircle: 'cad.toolbar.circle',
+  treeChamfer: 'cad.tree.chamfer',
+  propsPlaceCircle: 'cad.props.place-circle',
+  propsDiameter: 'cad.props.diameter',
+  propsConstraintEqual: 'cad.props.constraint-equal',
+  propsConstraintCentered: 'cad.props.constraint-centered',
+  propsChamferDistance: 'cad.props.chamfer-distance',
+  propsChamferConfirm: 'cad.props.chamfer-confirm',
+  propsChamferCancel: 'cad.props.chamfer-cancel',
   toolbarResetView: 'cad.toolbar.reset-view',
   treePlaneTop: 'cad.tree.plane.top',
   treePlaneFront: 'cad.tree.plane.front',
@@ -185,6 +222,16 @@ const cadTargets: TargetSpec[] = [
   t(ids.toolbarCancelSketch, 'Cancel sketch', 'dom', ['click', 'point']),
   t(ids.toolbarExtrude, 'Extrude tool', 'dom', ['click', 'point']),
   t(ids.toolbarFillet, 'Fillet tool', 'dom', ['click', 'point']),
+  t(ids.toolbarChamfer, 'Chamfer tool', 'dom', ['click', 'point']),
+  t(ids.toolbarCircle, 'Circle tool', 'dom', ['click', 'point']),
+  t(ids.treeChamfer, 'Chamfer 1 (feature tree)', 'dom', ['click', 'point']),
+  t(ids.propsPlaceCircle, 'Place circle', 'dom', ['click', 'point']),
+  t(ids.propsDiameter, 'Circle diameter', 'dom', ['type', 'point']),
+  t(ids.propsConstraintEqual, 'Equal sides constraint', 'dom', ['click', 'point']),
+  t(ids.propsConstraintCentered, 'Centred on origin constraint', 'dom', ['click', 'point']),
+  t(ids.propsChamferDistance, 'Chamfer distance', 'dom', ['type', 'point']),
+  t(ids.propsChamferConfirm, 'Confirm chamfer', 'dom', ['click', 'point']),
+  t(ids.propsChamferCancel, 'Cancel chamfer', 'dom', ['click', 'point']),
   t(ids.toolbarResetView, 'Reset view', 'dom', ['click', 'point']),
   t(ids.treePlaneTop, 'Top plane (feature tree)', 'dom', ['click', 'point']),
   t(ids.treePlaneFront, 'Front plane (feature tree)', 'dom', ['click', 'point']),
@@ -240,6 +287,12 @@ export const CAD_ACTION_TYPES = [
   'set_fillet_radius',
   'confirm_fillet',
   'cancel_fillet',
+  'draw_circle',
+  'set_circle_diameter',
+  'apply_constraint',
+  'set_chamfer_distance',
+  'confirm_chamfer',
+  'cancel_chamfer',
   'place_hole',
   'set_hole',
   'set_hole_through',
@@ -269,6 +322,12 @@ export const CadActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('set_fillet_radius'), target, value: z.number() }).strict(),
   z.object({ type: z.literal('confirm_fillet'), target }).strict(),
   z.object({ type: z.literal('cancel_fillet'), target }).strict(),
+  z.object({ type: z.literal('draw_circle'), target, x: mm, y: mm, diameter: z.number() }).strict(),
+  z.object({ type: z.literal('set_circle_diameter'), target, value: z.number() }).strict(),
+  z.object({ type: z.literal('apply_constraint'), target, constraint: CadConstraintSchema }).strict(),
+  z.object({ type: z.literal('set_chamfer_distance'), target, value: z.number() }).strict(),
+  z.object({ type: z.literal('confirm_chamfer'), target }).strict(),
+  z.object({ type: z.literal('cancel_chamfer'), target }).strict(),
   z.object({ type: z.literal('place_hole'), target, x: mm, y: mm }).strict(),
   z.object({ type: z.literal('set_hole'), target, field: z.enum(['x', 'y', 'diameter', 'depth']), value: z.number() }).strict(),
   z.object({ type: z.literal('set_hole_through'), target, through: z.boolean() }).strict(),
@@ -316,6 +375,23 @@ export const CAD_CAPABILITIES: SimulatorCapabilities = {
     'fillet.radius': dim('Draft fillet radius in mm'),
     'fillet.count': { type: 'number', min: 0, max: 8, description: 'Fillet features in the part' },
     'fillet.appliedRadius': dim('Applied fillet radius in mm'),
+    'sketch.shape': { type: 'enum', values: ['none', 'rectangle', 'circle'], description: 'Shape in the active sketch' },
+    'sketch.diameter': dim('Diameter of the active sketch circle in mm'),
+    'sketch.constraintCount': { type: 'number', min: 0, max: 2, description: 'Constraints applied to the active sketch' },
+    'sketch.hasEqual': { type: 'boolean', description: 'The Equal sides constraint is applied' },
+    'sketch.hasCentered': { type: 'boolean', description: 'The Centred constraint is applied' },
+    'sketch.isSquare': { type: 'boolean', description: 'The sketch rectangle has equal sides' },
+    'sketch.centered': { type: 'boolean', description: 'The sketch is centred on the origin' },
+    'profile.shape': { type: 'enum', values: ['none', 'rectangle', 'circle'], description: 'Shape of the finished profile' },
+    'profile.diameter': dim('Diameter of the finished circle profile in mm'),
+    'profile.constraintCount': { type: 'number', min: 0, max: 2, description: 'Constraints on the finished profile' },
+    'solid.shape': { type: 'enum', values: ['none', 'box', 'cylinder'], description: 'Shape of the solid' },
+    'solid.diameter': dim('Diameter of a cylindrical solid in mm'),
+    'chamfer.active': { type: 'boolean', description: 'Chamfer dialog is open' },
+    'chamfer.edgeSelected': { type: 'boolean', description: 'An edge is selected in the chamfer dialog' },
+    'chamfer.distance': dim('Draft chamfer distance in mm'),
+    'chamfer.count': { type: 'number', min: 0, max: 8, description: 'Chamfer features in the part' },
+    'chamfer.appliedDistance': dim('Applied chamfer distance in mm'),
     'hole.active': { type: 'boolean', description: 'Hole dialog is open' },
     'hole.count': { type: 'number', min: 0, max: 12, description: 'Holes cut in the part' },
     'hole.throughCount': { type: 'number', min: 0, max: 12, description: 'Through holes' },
