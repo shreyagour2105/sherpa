@@ -12,6 +12,10 @@ services:
         value: "true"
       - key: CORS_ORIGINS
         sync: false
+      - key: SUPABASE_URL
+        value: https://ackkdfdwjzvzoukevurp.supabase.co
+      - key: SUPABASE_ANON_KEY
+        sync: false
       - key: LLM_PROVIDER
         value: gemini
       - key: GEMINI_MODEL

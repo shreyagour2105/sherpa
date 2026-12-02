@@ -59,6 +59,52 @@ function extractUser(payload: JWTPayload): AuthUser | undefined {
   }
 }
 
+function extractUserResponse(value: unknown): AuthUser | undefined {
+  if (!value || typeof value !== 'object') return undefined
+  const record = value as Record<string, unknown>
+  const id = typeof record.id === 'string' ? record.id.trim() : ''
+  if (!id) return undefined
+  const userMetadata = record.user_metadata && typeof record.user_metadata === 'object'
+    ? (record.user_metadata as Record<string, unknown>)
+    : {}
+  const appMetadata = record.app_metadata && typeof record.app_metadata === 'object'
+    ? (record.app_metadata as Record<string, unknown>)
+    : {}
+  const rawProvider = typeof appMetadata.provider === 'string' ? appMetadata.provider.toLowerCase() : ''
+  return {
+    id,
+    email: typeof record.email === 'string' ? record.email : null,
+    name:
+      typeof userMetadata.full_name === 'string'
+        ? userMetadata.full_name
+        : typeof userMetadata.name === 'string'
+          ? userMetadata.name
+          : null,
+    avatarUrl:
+      typeof userMetadata.avatar_url === 'string' && /^https?:\/\//.test(userMetadata.avatar_url)
+        ? userMetadata.avatar_url
+        : null,
+    provider: rawProvider === 'google' ? 'google' : 'email',
+  }
+}
+
+async function verifyWithSupabaseAuth(token: string, config: ServerConfig): Promise<AuthUser> {
+  if (!config.supabase.url || !config.supabase.anonKey) {
+    throw new Error('Supabase Auth verification is not configured.')
+  }
+  const response = await fetch(`${config.supabase.url.replace(/\/+$/, '')}/auth/v1/user`, {
+    headers: {
+      apikey: config.supabase.anonKey,
+      Authorization: `Bearer ${token}`,
+    },
+    signal: AbortSignal.timeout(5_000),
+  })
+  if (!response.ok) throw new Error('Supabase Auth rejected the access token.')
+  const user = extractUserResponse(await response.json())
+  if (!user) throw new Error('Supabase Auth returned an invalid user.')
+  return user
+}
+
 export async function verifySupabaseToken(token: string, config: ServerConfig): Promise<AuthUser> {
   const issuer = config.supabase.url ? `${config.supabase.url.replace(/\/+$/, '')}/auth/v1` : undefined
   const header = decodeProtectedHeader(token)
@@ -68,26 +114,36 @@ export async function verifySupabaseToken(token: string, config: ServerConfig): 
     const key = new TextEncoder().encode(config.supabase.jwtSecret)
     const { payload } = await jwtVerify(token, key, {
       ...(issuer ? { issuer } : {}),
+      audience: 'authenticated',
     })
     const user = extractUser(payload)
     if (!user) throw new Error('Token missing subject claim.')
     return user
   }
 
-  if (config.supabase.url && (!isSymmetric || !config.supabase.jwtSecret)) {
+  if (config.supabase.url && !isSymmetric) {
     const jwks = getJwks(config.supabase.url)
     const { payload } = await jwtVerify(token, jwks, {
       ...(issuer ? { issuer } : {}),
+      audience: 'authenticated',
     })
     const user = extractUser(payload)
     if (!user) throw new Error('Token missing subject claim.')
     return user
+  }
+
+  // Legacy HS256 projects do not expose their symmetric signing secret through JWKS.
+  // If the secret is intentionally absent, ask this exact Supabase project to validate
+  // the bearer token. The public key is only the apikey header, never a signing secret.
+  if (isSymmetric && config.supabase.url && config.supabase.anonKey) {
+    return verifyWithSupabaseAuth(token, config)
   }
 
   if (config.supabase.jwtSecret) {
     const key = new TextEncoder().encode(config.supabase.jwtSecret)
     const { payload } = await jwtVerify(token, key, {
       ...(issuer ? { issuer } : {}),
+      audience: 'authenticated',
     })
     const user = extractUser(payload)
     if (!user) throw new Error('Token missing subject claim.')

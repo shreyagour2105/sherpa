@@ -173,9 +173,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     const existing = getSupabaseClient()
-    if (existing) {
-      attachClient(existing)
-    } else if (typeof fetch === 'function') {
+    if (typeof fetch === 'function') {
       fetch(API_ROUTES.authSession.path)
         .then(async (res) => {
           if (!active) return
@@ -191,13 +189,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               attachClient(client)
               return
             }
+            setSupabaseConfigured(false)
+            setError('Authentication is temporarily unavailable because the Supabase public configuration is invalid.')
+            setLoading(false)
+            return
+          }
+          if (data.supabaseDiagnostic && data.supabaseDiagnostic.status !== 'missing') {
+            setSupabaseConfigured(false)
+            setError('Authentication is temporarily unavailable because the Supabase public configuration is invalid.')
+            setLoading(false)
+            return
+          }
+          if (existing) {
+            attachClient(existing)
+            return
           }
           setLoading(false)
         })
         .catch(() => {
           if (!active) return
+          if (existing) {
+            attachClient(existing)
+            return
+          }
           setLoading(false)
         })
+    } else if (existing) {
+      attachClient(existing)
     } else {
       Promise.resolve().then(() => {
         if (active) setLoading(false)
@@ -214,7 +232,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setError(null)
     const client = getSupabaseClient()
     if (!client) {
-      setError('Google sign-in requires Supabase OAuth configuration (VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY). You can continue as a guest.')
+      setError('Google sign-in requires a valid Supabase URL and public key. You can continue as a guest.')
       return
     }
     const { error: oauthError } = await client.auth.signInWithOAuth({
