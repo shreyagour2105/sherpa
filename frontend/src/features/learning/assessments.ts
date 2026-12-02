@@ -1,5 +1,6 @@
 import type { Predicate, SimulatorId } from '@sherpa/shared'
 import type { Requirement } from '../../engine/assessmentEngine'
+import { PRACTICE_ASSESSMENTS } from './assessmentsPractice'
 
 /**
  * Challenge labs and final projects. Each defines the brief the learner sees and the requirements
@@ -10,6 +11,8 @@ export interface AssessmentSpec {
   kind: 'lab' | 'project'
   title: string
   tool: SimulatorId
+  /** Lesson id whose starting scenario a practice simulator begins from. */
+  scenario?: string
   brief: string
   objectives: string[]
   deliverables: string[]
@@ -41,6 +44,7 @@ const OCT_TOOLS = ['Command Window', 'Script Editor', 'Workspace variables', 'Pl
 const PLATE_TOOLS = [...CAD_TOOLS]
 
 export const ASSESSMENTS: Record<string, AssessmentSpec> = {
+  ...PRACTICE_ASSESSMENTS,
   'cad-name-tag': {
     id: 'cad-name-tag', kind: 'project', title: 'Design a 3D printable name tag', tool: 'onshape-sim',
     brief: 'Design a name tag that could be printed as it is: a flat plate with a key-ring hole and a recessed label area. Measure every position from the lower-left corner of the plate.',

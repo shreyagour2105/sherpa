@@ -224,6 +224,18 @@ describe('challenge labs and final projects', () => {
   const lab = (question: string, assessmentMode: 'lab' | 'project' = 'lab') =>
     ({ question, context: ctx({ ...CONTEXTS['git-sim'], assessmentMode }) }) as object
 
+  it('derives assessment rules from the activity id even when the client omits the flag', async () => {
+    const llm = new FakeLlm().queue('{"answer":"Run git branch feature"}')
+    const { app } = await makeApp({ llm })
+    const body = { question: 'What should I do next?', context: ctx({ ...CONTEXTS['git-sim'], lessonId: 'git-branching' }) }
+    const res = await request(app).post('/api/tutor/ask').send(body)
+    expect(res.status).toBe(200)
+    expect(llm.calls).toHaveLength(0)
+    expect(res.body.suggestedTarget).toBeUndefined()
+    const hint = await request(app).post('/api/tutor/hint').send({ context: body.context, reason: 'requested' })
+    expect(hint.body.suggestedTarget).toBeUndefined()
+  })
+
   it('never calls the model and refuses to solve, in both modes', async () => {
     for (const mode of ['lab', 'project'] as const) {
       const llm = new FakeLlm().queue('{"answer":"Run git branch feature"}')

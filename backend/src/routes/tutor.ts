@@ -2,6 +2,7 @@ import {
   ASSESSMENT_HINT_OFF,
   ASSESSMENT_NO_MATCH,
   assessmentGuard,
+  trustedAssessmentMode,
   API_ROUTES,
   troubleshootAnswer,
   SIMULATOR_REGISTRY,
@@ -69,7 +70,9 @@ export function tutorRoutes(d: Deps): Router {
 
   r.post(path(API_ROUTES.tutorAsk), validateBody(TutorAskRequestSchema), async (req, res) => {
     const input = req.body as TutorAskRequest
-    if (input.context.assessmentMode) return void res.json(assessmentAnswer(d, input))
+    // The server derives assessment status from the activity id; a client flag can only add restrictions.
+    const mode = trustedAssessmentMode(input.context.lessonId) ?? input.context.assessmentMode
+    if (mode) return void res.json(assessmentAnswer(d, { ...input, context: { ...input.context, assessmentMode: mode } }))
     const subjectKey = subjectKeyOf(req)
     // Identical concurrent questions (double-click, duplicate voice submit) share one model call.
     res.json(await askFlight.run(sha256(JSON.stringify(input)), () => answer(d, input, subjectKey, signalOf(res))))
@@ -78,7 +81,7 @@ export function tutorRoutes(d: Deps): Router {
   r.post(path(API_ROUTES.tutorHint), validateBody(TutorHintInputSchema), async (req: Request, res) => {
     const { context: ctx, reason } = req.body as HintInput
     // Independent assessments never get hints, from the model or from reviewed lesson text.
-    if (ctx.assessmentMode) return void res.json({ hint: ASSESSMENT_HINT_OFF, source: 'fallback' } satisfies TutorHintResponse)
+    if (trustedAssessmentMode(ctx.lessonId) ?? ctx.assessmentMode) return void res.json({ hint: ASSESSMENT_HINT_OFF, source: 'fallback' } satisfies TutorHintResponse)
     const step = findLesson(d, ctx.lessonId)?.steps.find((s) => s.id === ctx.stepId)
     const reviewed = (): TutorHintResponse => ({
       hint: ctx.stepHint,

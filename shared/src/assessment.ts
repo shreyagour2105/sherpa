@@ -25,3 +25,23 @@ export const ASSESSMENT_HINT_OFF =
 export function assessmentGuard(question: string): string | null {
   return SOLUTION_SEEKING.test(question) ? ASSESSMENT_REFUSAL : null
 }
+
+/**
+ * Trusted assessment definitions. The server decides whether a tutor request belongs to an independent
+ * assessment from the activity id, so a client that omits or falsifies `assessmentMode` still gets the
+ * assessment rules. A frontend test keeps this list identical to the activities the app defines.
+ */
+export const ASSESSMENT_ACTIVITIES: Record<string, AssessmentMode> = {
+  'cad-build-to-spec': 'lab', 'cad-mounting-bracket': 'project', 'cad-name-tag': 'project', 'cad-independent-challenge': 'project',
+  'git-branching': 'lab', 'git-workflow-challenge': 'project', 'github-first-pr': 'lab', 'github-merge-pr': 'project',
+  'octave-linear-equations': 'lab', 'octave-signal-project': 'project',
+  'linux-tidy-home': 'lab', 'linux-log-triage': 'project', 'python-sensor-readings': 'lab', 'python-unit-converter': 'project',
+  'c-repair-program': 'lab', 'c-accurate-average': 'project', 'arduino-signal-lamp': 'lab', 'arduino-dial-monitor': 'project',
+  'kicad-led-circuit': 'lab', 'kicad-board-handoff': 'project', 'web-profile-page': 'lab', 'web-like-counter': 'project',
+  'security-fix-login': 'lab', 'security-harden-passwords': 'project', 'blender-scene-layout': 'lab', 'blender-product-shot': 'project',
+}
+
+/** The assessment mode for an activity id (with or without the `lab-` progress prefix), or undefined for ordinary lessons. */
+export function trustedAssessmentMode(lessonId: string): AssessmentMode | undefined {
+  return ASSESSMENT_ACTIVITIES[lessonId.replace(/^lab-/, '')]
+}

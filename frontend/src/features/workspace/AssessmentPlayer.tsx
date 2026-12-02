@@ -27,6 +27,8 @@ import { labId } from '../learning/courseContents'
 import { ThemeToggle } from '../theme/ThemeToggle'
 import { TutorPanel } from '../tutor/TutorPanel'
 import { ConfirmDialog } from './ConfirmDialog'
+import type { PracticeAction, PracticeSimulatorId } from '@sherpa/shared'
+import { PRACTICE_SIMS } from '../../simulators/practice/registry'
 import { adapterForTool, type AnySimAction } from './simulatorAdapters'
 import type { AnySimState } from './completionSummary'
 
@@ -45,7 +47,8 @@ function assessmentContext(spec: AssessmentSpec, state: AssessmentState<AnySimSt
 const KIND_LABEL = { lab: 'Challenge lab', project: 'Final project' } as const
 
 export function AssessmentPlayer({ spec }: { spec: AssessmentSpec }) {
-  const adapter = adapterForTool(spec.tool)
+  const practiceSim = PRACTICE_SIMS[spec.tool as PracticeSimulatorId]
+  const adapter = adapterForTool(spec.tool, spec.scenario ?? spec.id)
   const persistAs = labId(spec.id)
   const course = courseForLesson(spec.id)
   const [state, setState] = useState<AssessmentState<AnySimState>>(() => createAssessment(spec.id, adapter))
@@ -53,6 +56,11 @@ export function AssessmentPlayer({ spec }: { spec: AssessmentSpec }) {
   const [briefOpen, setBriefOpen] = useState(true)
   const [completedBefore] = useState(() => loadLessonProgress(persistAs)?.status === 'completed')
   const stateRef = useRef(state)
+  // Entering an assessment cancels any spoken instruction still playing from a guided lesson.
+  useEffect(() => {
+    if (typeof window !== 'undefined') window.speechSynthesis?.cancel()
+    document.querySelectorAll('audio').forEach((a) => a.pause())
+  }, [])
   useEffect(() => {
     stateRef.current = state
   }, [state])
@@ -106,6 +114,7 @@ export function AssessmentPlayer({ spec }: { spec: AssessmentSpec }) {
           {spec.tool === 'github-sim' && <GithubWorkspace state={sim as GithubState} onAction={(a: GithubAction) => onAction(a)} onResetAll={() => setConfirmReset(true)} highlightedTarget={null} />}
           {spec.tool === 'git-sim' && <GitWorkspace state={sim as GitState} onAction={(a: GitAction) => onAction(a)} onResetAll={() => setConfirmReset(true)} highlightedTarget={null} />}
           {spec.tool === 'octave-sim' && <OctaveWorkspace state={sim as OctaveState} onAction={(a: OctaveAction) => onAction(a)} onResetAll={() => setConfirmReset(true)} highlightedTarget={null} />}
+          {practiceSim && <practiceSim.View state={sim as never} onAction={(a: PracticeAction) => onAction(a as never)} highlightedTarget={null} />}
           {spec.tool === 'digital-electronics-sim' && <DigitalElectronicsSimulator state={sim as DeState} onAction={(a: DeAction) => onAction(a)} onResetAll={() => setConfirmReset(true)} highlightedTarget={null} />}
         </main>
 
