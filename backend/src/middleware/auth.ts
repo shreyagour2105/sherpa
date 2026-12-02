@@ -1,6 +1,6 @@
 import type { AuthUser } from '@sherpa/shared'
 import type { NextFunction, Request, RequestHandler, Response } from 'express'
-import { createRemoteJWKSet, jwtVerify, type JWTPayload } from 'jose'
+import { createRemoteJWKSet, decodeProtectedHeader, jwtVerify, type JWTPayload } from 'jose'
 import type { ServerConfig } from '../config'
 import { sendError } from '../validation/http'
 
@@ -61,8 +61,10 @@ function extractUser(payload: JWTPayload): AuthUser | undefined {
 
 export async function verifySupabaseToken(token: string, config: ServerConfig): Promise<AuthUser> {
   const issuer = config.supabase.url ? `${config.supabase.url.replace(/\/+$/, '')}/auth/v1` : undefined
+  const header = decodeProtectedHeader(token)
+  const isSymmetric = typeof header.alg === 'string' && header.alg.startsWith('HS')
 
-  if (config.supabase.jwtSecret) {
+  if (isSymmetric && config.supabase.jwtSecret) {
     const key = new TextEncoder().encode(config.supabase.jwtSecret)
     const { payload } = await jwtVerify(token, key, {
       ...(issuer ? { issuer } : {}),
@@ -72,9 +74,19 @@ export async function verifySupabaseToken(token: string, config: ServerConfig): 
     return user
   }
 
-  if (config.supabase.url) {
+  if (config.supabase.url && (!isSymmetric || !config.supabase.jwtSecret)) {
     const jwks = getJwks(config.supabase.url)
     const { payload } = await jwtVerify(token, jwks, {
+      ...(issuer ? { issuer } : {}),
+    })
+    const user = extractUser(payload)
+    if (!user) throw new Error('Token missing subject claim.')
+    return user
+  }
+
+  if (config.supabase.jwtSecret) {
+    const key = new TextEncoder().encode(config.supabase.jwtSecret)
+    const { payload } = await jwtVerify(token, key, {
       ...(issuer ? { issuer } : {}),
     })
     const user = extractUser(payload)
