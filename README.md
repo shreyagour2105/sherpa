@@ -54,6 +54,9 @@ flowchart LR
 - **Automated README**: `.github/workflows/whackiest-commit-readme.yml` runs `scripts/brownie/generate-readme.mjs --write` with `permissions: contents: write` and `[skip ci]` loop prevention, preserving manually authored sections.
 
 ## Brownie Challenge 3 — Application Observability Dashboard
+**[Open Admin Dashboard](https://sherpa-zjv9.onrender.com/admin/observability)**
+
+Administrator access token required for evaluation.
 
 - **Live, genuine metrics**: requests per minute, failed requests and error rate, average/P50/P95/P99 latency, and distinct active sessions derived from real server responses and anonymous page views.
 - **Protected dashboard**: `/admin/observability`, gated by a server-side `OBSERVABILITY_ADMIN_TOKEN`; the token never ships in the frontend bundle.
