@@ -112,11 +112,11 @@ npm run test:e2e     # Playwright + Axe Core browser suite
 
 ### Recent Commits
 
-- `d7c24dc unbreak: remove persistent spotlight dimming, fix CAD plane-label raycasting, and align voice/bottom controls`
-- `067afef scribble: update generated README sections [skip ci]`
-- `1a56b86 unbreak: harden Safari/cross-device voice playback and finalize production audit`
-- `1026bc0 scribble: update generated README sections [skip ci]`
-- `6b274fa unbreak: validate runtime Supabase auth configuration`
+- `e09cb5f checkpoint: merge main into feat/observability-onto-main preserving Admin Dashboard link`
+- `1c3656d Update README.md`
+- `bc87ba8 Merge pull request #17 from uvcederulo-json/feat/final-integration`
+- `50cab16 Merge pull request #16 from uvcederulo-json/feat/observability-onto-main`
+- `ecb791a Merge pull request #15 from uvcederulo-json/feat/final-integration`
 
 ### wHACKiest Commit Prefixes
 
