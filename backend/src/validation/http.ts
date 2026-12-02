@@ -6,6 +6,8 @@ const RETRYABLE: ReadonlySet<ErrorCode> = new Set(['RATE_LIMITED', 'UPSTREAM_UNA
 
 const STATUS: Record<ErrorCode, number> = {
   BAD_REQUEST: 400,
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
   VALIDATION_FAILED: 422,
   PAYLOAD_TOO_LARGE: 413,
   RATE_LIMITED: 429,

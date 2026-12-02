@@ -91,11 +91,11 @@ npm run test:e2e     # Playwright + Axe Core browser suite
 
 ### Recent Commits
 
+- `dcf6538 scribble: add final production audit report`
+- `49f83e4 polish: add SketchMind split-screen login, Google OAuth callback, and protected account sync`
+- `bd4dcbc blueprint: add shared auth contracts, Supabase RLS migration, and backend JWT/ownership firewall`
+- `dbe65a8 scribble: update generated README sections [skip ci]`
 - `7c19c3d tune: fix merge type errors and tutor test typing`
-- `499692a checkpoint: merge assessment mode, CAD holes and course overview into final integration`
-- `c9d748b tune: e2e for assessment mode, CAD holes, course overview`
-- `1c9b10d scribble: update generated README sections [skip ci]`
-- `8f479ea checkpoint: integrate Ecto intelligence, voice, provider resilience, and learning platform v2`
 
 ### wHACKiest Commit Prefixes
 

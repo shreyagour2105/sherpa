@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { useAuth } from '../features/auth/AuthContext'
 import { Ecto } from '../features/ecto/Ecto'
 import { streakInfo, totalXp, useActivity } from '../features/learning/activity'
 import { StreakFlame } from '../features/learning/StreakFlame'
@@ -65,6 +66,7 @@ function ProgressChips() {
 
 /** Left navigation, top bar (search, XP, streak, theme, profile) and content area for the learning pages. */
 export function AppShell({ children, title }: { children: ReactNode; title?: string }) {
+  const { user, isAuthenticated } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
   const [openOn, setOpenOn] = useState<string | null>(null)
@@ -119,9 +121,23 @@ export function AppShell({ children, title }: { children: ReactNode; title?: str
           <div className="ml-auto flex items-center gap-2">
             <ProgressChips />
             <ThemeToggle />
-            <Link to="/settings" className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--ink)] text-sm font-medium text-[var(--paper)]" aria-label="Profile and settings: learner on this browser" title="Learner on this browser (no account)">
-              L
-            </Link>
+            {isAuthenticated && user ? (
+              <Link
+                to="/account"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--accent)] text-sm font-medium text-white"
+                aria-label={`Account: ${user.name ?? user.email ?? 'Signed in'}`}
+                title={`Signed in as ${user.name ?? user.email ?? 'Learner'}`}
+              >
+                {(user.name?.[0] ?? user.email?.[0] ?? 'S').toUpperCase()}
+              </Link>
+            ) : (
+              <Link
+                to="/login"
+                className="inline-flex h-8 items-center justify-center rounded-md border border-[var(--ink)]/20 px-2.5 text-xs font-medium text-[var(--ink)] hover:border-[var(--accent)]"
+              >
+                Sign in
+              </Link>
+            )}
           </div>
         </header>
 

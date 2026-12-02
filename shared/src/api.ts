@@ -5,6 +5,10 @@ import { TutorContextSchema } from './tutor'
 /** Proposed HTTP API. All JSON bodies are validated with these schemas on both ends. */
 export const API_ROUTES = {
   health: { method: 'GET', path: '/api/health' },
+  authSession: { method: 'GET', path: '/api/auth/session' },
+  accountProfile: { method: 'GET', path: '/api/account/profile' },
+  accountProgress: { method: 'GET', path: '/api/account/progress' },
+  accountProgressSync: { method: 'POST', path: '/api/account/progress' },
   generateLesson: { method: 'POST', path: '/api/lessons/generate' },
   tutorAsk: { method: 'POST', path: '/api/tutor/ask' },
   tutorHint: { method: 'POST', path: '/api/tutor/hint' },
@@ -59,6 +63,8 @@ export type AiNotice = z.infer<typeof AiNoticeSchema>
 
 export const ERROR_CODES = [
   'BAD_REQUEST',
+  'UNAUTHORIZED',
+  'FORBIDDEN',
   'VALIDATION_FAILED',
   'PAYLOAD_TOO_LARGE',
   'RATE_LIMITED',
@@ -128,6 +134,7 @@ export const HealthResponseSchema = z
     version: z.string().max(40),
     time: z.iso.datetime(),
     integrations: z.object({ bedrock: IntegrationStatusSchema, elevenlabs: IntegrationStatusSchema }).strict(),
+    auth: z.object({ supabase: IntegrationStatusSchema, googleOAuth: IntegrationStatusSchema }).strict().optional(),
     ai: AiStatusSchema.optional(),
     /** Lets tools confirm that the server on this port belongs to the expected checkout. */
     instance: z.object({ startedAt: z.iso.datetime(), workspace: z.string().max(64) }).strict().optional(),
