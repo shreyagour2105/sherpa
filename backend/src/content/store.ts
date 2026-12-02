@@ -16,7 +16,21 @@ import {
 export const DEFAULT_CONTENT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'content')
 
 /** The reviewed hero lesson per simulator, used as the labelled offline fallback. */
-const FALLBACK_LESSON_IDS: Record<string, string> = { 'onshape-sim': 'cad-sketch-extrude' }
+const FALLBACK_LESSON_IDS: Record<string, string> = {
+  'onshape-sim': 'cad-sketch-extrude',
+  'github-sim': 'github-explore-repo',
+  'git-sim': 'git-init',
+  'linux-sim': 'linux-navigate',
+  'octave-sim': 'octave-command-window',
+  'python-sim': 'python-values',
+  'c-sim': 'c-compile-run',
+  'arduino-sim': 'arduino-blink',
+  'kicad-sim': 'kicad-schematic',
+  'web-sim': 'web-structure',
+  'security-sim': 'sec-sql-injection',
+  'blender-sim': 'blender-objects',
+  'digital-electronics-sim': 'de-truth-tables',
+}
 
 export interface ContentStore {
   dir: string
