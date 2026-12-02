@@ -1,7 +1,7 @@
-import { API_ROUTES, type AccountProgressResponse, type AuthUser, type ProgressRecord } from '@sherpa/shared'
-import type { Session, User } from '@supabase/supabase-js'
+import { API_ROUTES, type AccountProgressResponse, type AuthSessionResponse, type AuthUser, type ProgressRecord } from '@sherpa/shared'
+import type { Session, SupabaseClient, User } from '@supabase/supabase-js'
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-import { isSupabaseConfigured, supabase } from '../../services/supabase'
+import { getSupabaseClient, initSupabaseClient, isSupabaseConfigured } from '../../services/supabase'
 
 const GUEST_STORAGE_KEY = 'sherpa.auth.guest'
 const MIGRATED_PREFIX = 'sherpa.auth.migrated.'
@@ -71,7 +71,8 @@ function collectGuestProgressEvents(): ProgressRecord[] {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null)
   const [accessToken, setAccessToken] = useState<string | null>(null)
-  const [loading, setLoading] = useState<boolean>(Boolean(supabase))
+  const [supabaseConfigured, setSupabaseConfigured] = useState<boolean>(isSupabaseConfigured)
+  const [loading, setLoading] = useState<boolean>(true)
   const [isGuest, setIsGuest] = useState<boolean>(() => {
     try {
       return window.localStorage.getItem(GUEST_STORAGE_KEY) === '1'
@@ -141,48 +142,82 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   useEffect(() => {
-    if (!supabase) {
-      return
+    let active = true
+    let unsubscribe: (() => void) | undefined
+
+    const attachClient = (client: SupabaseClient) => {
+      client.auth
+        .getSession()
+        .then(({ data, error: sessionError }) => {
+          if (!active) return
+          if (sessionError) {
+            setError(sessionError.message)
+          }
+          applySession(data.session)
+          setLoading(false)
+        })
+        .catch(() => {
+          if (!active) return
+          setLoading(false)
+        })
+
+      const { data: subscription } = client.auth.onAuthStateChange((event, session) => {
+        if (!active) return
+        if (event === 'TOKEN_REFRESHED' && !session) {
+          setSessionExpired(true)
+        }
+        applySession(session)
+        setLoading(false)
+      })
+      unsubscribe = () => subscription.subscription.unsubscribe()
     }
 
-    let active = true
-    supabase.auth
-      .getSession()
-      .then(({ data, error: sessionError }) => {
-        if (!active) return
-        if (sessionError) {
-          setError(sessionError.message)
-        }
-        applySession(data.session)
-        setLoading(false)
+    const existing = getSupabaseClient()
+    if (existing) {
+      attachClient(existing)
+    } else if (typeof fetch === 'function') {
+      fetch(API_ROUTES.authSession.path)
+        .then(async (res) => {
+          if (!active) return
+          if (!res.ok) {
+            setLoading(false)
+            return
+          }
+          const data = (await res.json()) as AuthSessionResponse
+          if (data.supabaseConfig) {
+            const client = initSupabaseClient(data.supabaseConfig.url, data.supabaseConfig.anonKey)
+            if (client) {
+              setSupabaseConfigured(true)
+              attachClient(client)
+              return
+            }
+          }
+          setLoading(false)
+        })
+        .catch(() => {
+          if (!active) return
+          setLoading(false)
+        })
+    } else {
+      Promise.resolve().then(() => {
+        if (active) setLoading(false)
       })
-      .catch(() => {
-        if (!active) return
-        setLoading(false)
-      })
-
-    const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
-      if (!active) return
-      if (event === 'TOKEN_REFRESHED' && !session) {
-        setSessionExpired(true)
-      }
-      applySession(session)
-      setLoading(false)
-    })
+    }
 
     return () => {
       active = false
-      subscription.subscription.unsubscribe()
+      unsubscribe?.()
     }
   }, [applySession])
 
   const signInWithGoogle = useCallback(async () => {
     setError(null)
-    if (!supabase) {
+    const client = getSupabaseClient()
+    if (!client) {
       setError('Google sign-in requires Supabase OAuth configuration (VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY). You can continue as a guest.')
       return
     }
-    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+    const { error: oauthError } = await client.auth.signInWithOAuth({
       provider: 'google',
       options: {
         redirectTo: `${window.location.origin}/auth/callback`,
@@ -193,29 +228,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const signInWithEmail = useCallback(async (email: string, password: string): Promise<boolean> => {
-    setError(null)
-    if (!supabase) {
-      setError('Email sign-in requires Supabase configuration. You can continue as a guest.')
-      return false
-    }
-    const { data, error: signInError } = await supabase.auth.signInWithPassword({ email, password })
-    if (signInError) {
-      setError(signInError.message)
-      return false
-    }
-    applySession(data.session)
-    return true
-  }, [applySession])
+  const signInWithEmail = useCallback(
+    async (email: string, password: string): Promise<boolean> => {
+      setError(null)
+      const client = getSupabaseClient()
+      if (!client) {
+        setError('Email sign-in requires Supabase configuration. You can continue as a guest.')
+        return false
+      }
+      const { data, error: signInError } = await client.auth.signInWithPassword({ email, password })
+      if (signInError) {
+        setError(signInError.message)
+        return false
+      }
+      applySession(data.session)
+      return true
+    },
+    [applySession],
+  )
 
   const signUpWithEmail = useCallback(
     async (email: string, password: string, name?: string): Promise<{ ok: boolean; needsConfirmation?: boolean }> => {
       setError(null)
-      if (!supabase) {
+      const client = getSupabaseClient()
+      if (!client) {
         setError('Account creation requires Supabase configuration. You can continue as a guest.')
         return { ok: false }
       }
-      const { data, error: signUpError } = await supabase.auth.signUp({
+      const { data, error: signUpError } = await client.auth.signUp({
         email,
         password,
         options: {
@@ -256,8 +296,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       // ignore
     }
-    if (supabase) {
-      await supabase.auth.signOut()
+    const client = getSupabaseClient()
+    if (client) {
+      await client.auth.signOut()
     }
     setUser(null)
     setAccessToken(null)
@@ -279,7 +320,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loading,
         isGuest,
         isAuthenticated: Boolean(user),
-        supabaseConfigured: isSupabaseConfigured,
+        supabaseConfigured,
         sessionExpired,
         error,
         accountProgress,

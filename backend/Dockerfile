@@ -11,6 +11,12 @@ COPY shared shared
 COPY frontend frontend
 COPY backend backend
 COPY content content
+ARG VITE_SUPABASE_URL
+ARG VITE_SUPABASE_ANON_KEY
+ARG VITE_GOOGLE_OAUTH_ENABLED
+ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL \
+    VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY \
+    VITE_GOOGLE_OAUTH_ENABLED=$VITE_GOOGLE_OAUTH_ENABLED
 RUN npm run typecheck -w @sherpa/shared && npm run build -w frontend && npm run build -w @sherpa/backend
 
 FROM node:22-bookworm-slim AS runtime

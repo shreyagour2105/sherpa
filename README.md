@@ -71,20 +71,12 @@ flowchart LR
 
 - **Package**: `sherpa` (v0.1.0)
 - **Workspaces**: `shared`, `backend`, `frontend`
-- **Interactive Lessons**: 68 total
-  - **arduino**: 3 lesson(s)
-  - **blender**: 3 lesson(s)
-  - **c**: 3 lesson(s)
-  - **cad**: 11 lesson(s)
+- **Interactive Lessons**: 43 total
+  - **cad**: 10 lesson(s)
   - **de**: 5 lesson(s)
   - **git**: 10 lesson(s)
   - **github**: 8 lesson(s)
-  - **kicad**: 3 lesson(s)
-  - **linux**: 3 lesson(s)
   - **octave**: 10 lesson(s)
-  - **python**: 3 lesson(s)
-  - **sec**: 3 lesson(s)
-  - **web**: 3 lesson(s)
 - **NPM Scripts**: `dev`, `dev:frontend`, `dev:backend`, `lint`, `typecheck`, `test`, `test:e2e`, `build`, `check`, `build:preview`, `setup`
 - **GitHub Workflows**: `whackiest-commit-readme.yml`
 
@@ -99,11 +91,11 @@ npm run test:e2e     # Playwright + Axe Core browser suite
 
 ### Recent Commits
 
-- `59d866e tune: e2e for practice-course lab and updated CAD lesson count`
-- `ed1fb70 checkpoint: merge latest feat/final-integration (auth, privacy, terms)`
-- `10033cf tune: holes and cutouts lesson, test updates`
-- `c46c189 brainwave: challenge labs and final projects for the eight practice courses; server-trusted assessment derivation`
-- `e692a5d scribble: update generated README sections [skip ci]`
+- `8a073e8 unbreak: use single-owner PKCE/implicit OAuth callback processing with detectSessionInUrl disabled`
+- `95652fe scribble: update generated README sections [skip ci]`
+- `2347de1 unbreak: prevent OAuth callback infinite loading with deduplicated PKCE exchange and timeout`
+- `7f1d5e0 scribble: update generated README sections [skip ci]`
+- `f52fbbc unbreak: pass Vite Supabase build args in Docker and support JWKS/runtime auth config`
 
 ### wHACKiest Commit Prefixes
 
