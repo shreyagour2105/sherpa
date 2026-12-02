@@ -19,6 +19,13 @@ export const AuthSessionResponseSchema = z
     authenticated: z.boolean(),
     guest: z.boolean(),
     user: AuthUserSchema.nullable(),
+    supabaseConfig: z
+      .object({
+        url: z.string().url().max(300),
+        anonKey: z.string().min(10).max(500),
+      })
+      .strict()
+      .optional(),
   })
   .strict()
 export type AuthSessionResponse = z.infer<typeof AuthSessionResponseSchema>

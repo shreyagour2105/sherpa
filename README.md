@@ -91,11 +91,11 @@ npm run test:e2e     # Playwright + Axe Core browser suite
 
 ### Recent Commits
 
-- `dcf6538 scribble: add final production audit report`
-- `49f83e4 polish: add SketchMind split-screen login, Google OAuth callback, and protected account sync`
-- `bd4dcbc blueprint: add shared auth contracts, Supabase RLS migration, and backend JWT/ownership firewall`
-- `dbe65a8 scribble: update generated README sections [skip ci]`
-- `7c19c3d tune: fix merge type errors and tutor test typing`
+- `8a073e8 unbreak: use single-owner PKCE/implicit OAuth callback processing with detectSessionInUrl disabled`
+- `95652fe scribble: update generated README sections [skip ci]`
+- `2347de1 unbreak: prevent OAuth callback infinite loading with deduplicated PKCE exchange and timeout`
+- `7f1d5e0 scribble: update generated README sections [skip ci]`
+- `f52fbbc unbreak: pass Vite Supabase build args in Docker and support JWKS/runtime auth config`
 
 ### wHACKiest Commit Prefixes
 

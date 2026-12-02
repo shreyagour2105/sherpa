@@ -114,7 +114,7 @@ export function SiteFooter() {
           </p>
           <p>Practice simulators are original and not affiliated with Onshape, GitHub or any tool vendor. Every lesson names its sources.</p>
         </div>
-        <nav aria-label="Footer" className="flex gap-4 sm:justify-end">
+        <nav aria-label="Footer" className="flex flex-wrap gap-4 sm:justify-end">
           <Link to="/courses" className="hover:text-[var(--accent)]">
             Courses
           </Link>
@@ -123,6 +123,12 @@ export function SiteFooter() {
           </Link>
           <Link to="/about" className="hover:text-[var(--accent)]">
             About &amp; sources
+          </Link>
+          <Link to="/privacy" className="hover:text-[var(--accent)]">
+            Privacy Policy
+          </Link>
+          <Link to="/terms" className="hover:text-[var(--accent)]">
+            Terms of Service
           </Link>
           <a href="https://github.com/uvcederulo-json/sherpa" className="hover:text-[var(--accent)]">
             Source code

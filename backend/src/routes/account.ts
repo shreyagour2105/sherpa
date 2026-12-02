@@ -59,6 +59,9 @@ export function accountRoutes(d: Deps): Router {
       authenticated: Boolean(authReq.user),
       guest: !authReq.user,
       user: authReq.user ?? null,
+      ...(d.config.supabase.url && d.config.supabase.anonKey
+        ? { supabaseConfig: { url: d.config.supabase.url, anonKey: d.config.supabase.anonKey } }
+        : {}),
     }
     res.json(body)
   })
