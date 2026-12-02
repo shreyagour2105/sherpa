@@ -38,3 +38,9 @@ services:
         value: eleven_multilingual_v2
       - key: ELEVENLABS_STT_MODEL
         value: scribe_v1
+      - key: OBSERVABILITY_ADMIN_TOKEN
+        sync: false
+      - key: OBSERVABILITY_RETENTION_DAYS
+        value: 7
+      - key: OBSERVABILITY_MAX_EVENTS
+        value: 50000
