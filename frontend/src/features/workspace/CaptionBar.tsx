@@ -72,36 +72,44 @@ export function CaptionBar(props: CaptionBarProps) {
     stepEmotion: props.stepEmotion,
   })
 
+  const voiceUnavailable = voiceOn && narration.status === 'unavailable'
+
   return (
-    <section aria-label="Narration" data-sherpa-reveal="narration" className="flex items-start gap-3 border-t border-[var(--ink)]/10 bg-[var(--surface)] py-3 pl-4 pr-4 md:pr-44">
-      <div className="flex w-14 shrink-0 flex-col items-center">
-        <Ecto size={48} mood={mood} mouth={speaking ? player.level : 0} />
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-baseline gap-x-2">
-          <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--accent)]">
-            Step {props.stepNumber} of {props.stepCount}
-          </span>
-          <h2 className="text-sm font-semibold text-[var(--ink)]">{step.title}</h2>
+    <section
+      aria-label="Narration"
+      data-sherpa-reveal="narration"
+      className="flex flex-col gap-3 border-t border-[var(--ink)]/10 bg-[var(--surface)] py-3 pl-4 pr-4 sm:flex-row sm:items-center sm:justify-between sm:pr-44"
+    >
+      <div className="flex min-w-0 flex-1 items-start gap-3">
+        <div className="flex w-14 shrink-0 flex-col items-center">
+          <Ecto size={48} mood={mood} mouth={speaking ? player.level : 0} />
         </div>
-        <p className="mt-1 max-w-3xl text-sm leading-relaxed text-[var(--ink)]/85">{step.narration}</p>
-        {feedback && (
-          <p role="alert" className="mt-2 max-w-3xl rounded border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs text-red-800">
-            <strong className="font-semibold">Not quite: </strong>
-            {feedback}
-          </p>
-        )}
-        {hint && hint.text !== feedback && (
-          <p className="mt-2 max-w-3xl rounded border border-[var(--accent)]/40 bg-[var(--sage)]/40 px-2.5 py-1.5 text-xs text-[var(--ink)]">
-            <strong className="font-semibold">Hint: </strong>
-            {hint.text}
-            {hint.source === 'live' && <span className="ml-2 text-[10px] text-[var(--ink)]/75">Live AI hint</span>}
-            {hint.source === 'fallback' && <span className="ml-2 text-[10px] text-[var(--ink)]/75">Reviewed hint</span>}
-          </p>
-        )}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--accent)]">
+              Step {props.stepNumber} of {props.stepCount}
+            </span>
+            <h2 className="text-sm font-semibold text-[var(--ink)]">{step.title}</h2>
+          </div>
+          <p className="mt-1 max-w-3xl text-sm leading-relaxed text-[var(--ink)]/85">{step.narration}</p>
+          {feedback && (
+            <p role="alert" className="mt-2 max-w-3xl rounded border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs text-red-800">
+              <strong className="font-semibold">Not quite: </strong>
+              {feedback}
+            </p>
+          )}
+          {hint && hint.text !== feedback && (
+            <p className="mt-2 max-w-3xl rounded border border-[var(--accent)]/40 bg-[var(--sage)]/40 px-2.5 py-1.5 text-xs text-[var(--ink)]">
+              <strong className="font-semibold">Hint: </strong>
+              {hint.text}
+              {hint.source === 'live' && <span className="ml-2 text-[10px] text-[var(--ink)]/75">Live AI hint</span>}
+              {hint.source === 'fallback' && <span className="ml-2 text-[10px] text-[var(--ink)]/75">Reviewed hint</span>}
+            </p>
+          )}
+        </div>
       </div>
-      <div className="flex shrink-0 flex-col items-end gap-2">
-        <div className="flex items-center gap-1.5">
+      <div className="flex shrink-0 flex-col items-start gap-1.5 sm:items-end">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={props.onRestartStep}
@@ -112,7 +120,10 @@ export function CaptionBar(props: CaptionBarProps) {
           </button>
           <button
             type="button"
-            onClick={props.onReplay}
+            onClick={() => {
+              player.unlock()
+              props.onReplay()
+            }}
             className="cursor-pointer rounded-md border border-[var(--ink)]/15 bg-[var(--surface)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--paper)]"
           >
             Replay
@@ -127,11 +138,14 @@ export function CaptionBar(props: CaptionBarProps) {
           </button>
           <button
             type="button"
-            aria-pressed={voiceOn}
-            onClick={props.onToggleVoice}
+            aria-pressed={voiceOn && !voiceUnavailable}
+            onClick={() => {
+              player.unlock()
+              props.onToggleVoice()
+            }}
             className="cursor-pointer rounded-md border border-[var(--ink)]/15 bg-[var(--surface)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--paper)]"
           >
-            {voiceOn ? 'Voice on' : 'Voice off'}
+            {voiceUnavailable ? 'Voice unavailable' : voiceOn ? 'Voice on' : 'Voice off'}
           </button>
         </div>
         <span className="text-[10px] text-[var(--ink)]/75">{narrationLabel(narration.status, narration.source)}</span>
