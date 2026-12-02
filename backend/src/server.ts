@@ -13,6 +13,7 @@ log.info(
     ai: deps.llm?.modelId ?? 'none',
     elevenlabs: Boolean(deps.voice),
     githubTour: Boolean(deps.github),
+    observability: !config.observability.enabled ? 'disabled' : config.observability.adminToken ? 'dashboard enabled' : 'recording only',
   },
   'content loaded',
 )
@@ -21,6 +22,9 @@ if (deps.llm && config.llmProvider === 'gemini') {
 }
 if (!deps.llm) log.warn('No AI provider configured (Bedrock: AWS_REGION / BEDROCK_MODEL_ID): AI routes serve labelled fallbacks')
 if (!deps.voice) log.warn('ElevenLabs not configured (ELEVENLABS_API_KEY / ELEVENLABS_VOICE_ID): only pre-generated narration plays')
+if (config.observability.enabled && !config.observability.adminToken) {
+  log.warn('Observability dashboard disabled: set OBSERVABILITY_ADMIN_TOKEN (16+ characters). Traffic is still recorded.')
+}
 
 const server = createApp(deps).listen(config.port, '0.0.0.0', () => {
   console.log(`[sherpa-api] listening on http://0.0.0.0:${config.port}`)

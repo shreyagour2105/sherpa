@@ -53,6 +53,16 @@ flowchart LR
 - **Git Hooks**: `.githooks/pre-commit` (staged safety & secret scan), `.githooks/prepare-commit-msg` (diff classifier with `[A]ccept / [E]dit / [C]ancel`), `.githooks/commit-msg` (enforces all 9 prefixes: `whack`, `unbreak`, `polish`, `brainwave`, `experiment`, `blueprint`, `scribble`, `tune`, `checkpoint`).
 - **Automated README**: `.github/workflows/whackiest-commit-readme.yml` runs `scripts/brownie/generate-readme.mjs --write` with `permissions: contents: write` and `[skip ci]` loop prevention, preserving manually authored sections.
 
+## Brownie Challenge 3 — Application Observability Dashboard
+
+- **Live, genuine metrics**: requests per minute, failed requests and error rate, average/P50/P95/P99 latency, and distinct active sessions derived from real server responses and anonymous page views.
+- **Protected dashboard**: `/admin/observability`, gated by a server-side `OBSERVABILITY_ADMIN_TOKEN`; the token never ships in the frontend bundle.
+- **Whole-app coverage**: request middleware instruments every API and audio request, while a tiny beacon records learner page navigation. Dashboard polling and the beacon's own request are excluded, so monitoring cannot count itself.
+- **Durable without a database**: append-only JSONL events in `backend/data/observability/` when run locally (gitignored) are reloaded into rolling in-memory buckets on restart.
+- **Privacy by design**: only method, normalised path, status, duration and a salted HMAC session id are stored — no bodies, query strings, raw IPs or learner answers.
+
+Run `npm run dev`, set `OBSERVABILITY_ADMIN_TOKEN` in `.env`, and open <http://localhost:5173/admin/observability>. Full definitions, verification steps and limitations are in [`docs/observability.md`](docs/observability.md).
+
 ## Deployment Configuration
 
 - **Frontend (Vercel)**: `vercel.json` builds `@sherpa/shared` + `frontend` into `frontend/dist` with SPA rewrites and `VITE_API_BASE_URL`.
