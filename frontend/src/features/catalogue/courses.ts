@@ -112,8 +112,8 @@ const INPUTS: CourseInput[] = [
         summary: '2D profiles and dimensional precision.',
         items: [
           { id: 'cad-sketch-extrude', title: 'Sketch a rectangle and extrude a block', lessonId: 'cad-sketch-extrude', status: 'available' },
-          { id: 'cad-sketch-circles', title: 'Drawing and dimensioning circles', status: 'upcoming', note: 'Requires circle sketch tool' },
-          { id: 'cad-sketch-constraints', title: 'Sketch constraints and precision', status: 'upcoming', note: 'Requires constraint solver' },
+          { id: 'cad-sketch-circles', title: 'Drawing and dimensioning circles', lessonId: 'cad-sketch-circles', status: 'available' },
+          { id: 'cad-sketch-constraints', title: 'Sketch constraints and precision', lessonId: 'cad-sketch-constraints', status: 'available' },
         ],
       },
       {
@@ -124,7 +124,7 @@ const INPUTS: CourseInput[] = [
           { id: 'cad-extrusion-solids', title: 'Extrusion and solid creation', lessonId: 'cad-extrusion-solids', status: 'available' },
           { id: 'cad-fillets-edges', title: 'Fillets and rounded edges', lessonId: 'cad-fillets-edges', status: 'available' },
           { id: 'cad-holes-cutouts', title: 'Creating holes and cutouts', lessonId: 'cad-holes-cutouts', status: 'available' },
-          { id: 'cad-chamfers', title: 'Chamfers and edge finishing', status: 'upcoming', note: 'Requires chamfer tool' },
+          { id: 'cad-chamfers', title: 'Chamfers and edge finishing', lessonId: 'cad-chamfers', status: 'available' },
         ],
       },
       {
@@ -148,6 +148,9 @@ const INPUTS: CourseInput[] = [
       'cad-extrusion-solids',
       'cad-fillets-edges',
       'cad-holes-cutouts',
+      'cad-sketch-circles',
+      'cad-sketch-constraints',
+      'cad-chamfers',
       'cad-mounting-bracket',
     ],
   },

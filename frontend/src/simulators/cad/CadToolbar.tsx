@@ -1,7 +1,7 @@
 import { CAD_TARGET_IDS, type CadAction, type CadState } from '@sherpa/shared'
-import { Box, Check, CircleDashed, Pencil, Redo2, RefreshCw, RotateCcw, Spline, Square, Undo2, X } from 'lucide-react'
+import { Box, Check, Circle, CircleDashed, Slice, Pencil, Redo2, RefreshCw, RotateCcw, Spline, Square, Undo2, X } from 'lucide-react'
 import { CAD_LIMITS } from '@sherpa/shared'
-import { getExtrude, getFillet, getHoles, getSketch } from './cadReducer'
+import { getChamfer, getExtrude, getFillet, getHoles, getSketch } from './cadReducer'
 
 interface CadToolbarProps {
   state: CadState
@@ -14,6 +14,9 @@ export function CadToolbar({ state, onAction, onResetAll, highlightedTarget }: C
   const sketch = getSketch(state)
   const extrude = getExtrude(state)
   const fillet = getFillet(state)
+  const chamfer = getChamfer(state)
+  const inChamfer = state.mode === 'chamfer'
+  const isCircle = (getSketch(state)?.shape ?? 'rectangle') === 'circle'
   const inSketch = state.mode === 'sketch'
   const inExtrude = state.mode === 'extrude'
   const inFillet = state.mode === 'fillet'
@@ -39,7 +42,7 @@ export function CadToolbar({ state, onAction, onResetAll, highlightedTarget }: C
           type="button"
           data-sherpa-target={CAD_TARGET_IDS.toolbarSketch}
           className={btnClass(CAD_TARGET_IDS.toolbarSketch, inSketch)}
-          disabled={inExtrude || inFillet || inHole || (!inSketch && sketch !== null)}
+          disabled={inExtrude || inFillet || inChamfer || inHole || (!inSketch && sketch !== null)}
           onClick={() => onAction({ type: 'select_tool', target: CAD_TARGET_IDS.toolbarSketch, tool: 'sketch' })}
         >
           <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
@@ -48,6 +51,16 @@ export function CadToolbar({ state, onAction, onResetAll, highlightedTarget }: C
 
         {inSketch && (
           <>
+            <button
+              type="button"
+              data-sherpa-target={CAD_TARGET_IDS.toolbarCircle}
+              className={btnClass(CAD_TARGET_IDS.toolbarCircle, state.activeTool === 'circle')}
+              disabled={!state.activeSketch?.plane}
+              onClick={() => onAction({ type: 'select_tool', target: CAD_TARGET_IDS.toolbarCircle, tool: 'circle' })}
+            >
+              <Circle className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Circle</span>
+            </button>
             <button
               type="button"
               data-sherpa-target={CAD_TARGET_IDS.toolbarRectangle}
@@ -88,7 +101,7 @@ export function CadToolbar({ state, onAction, onResetAll, highlightedTarget }: C
           type="button"
           data-sherpa-target={CAD_TARGET_IDS.toolbarExtrude}
           className={btnClass(CAD_TARGET_IDS.toolbarExtrude, inExtrude)}
-          disabled={inSketch || inFillet || inHole || !sketch || extrude !== null}
+          disabled={inSketch || inFillet || inChamfer || inHole || !sketch || extrude !== null}
           onClick={() => onAction({ type: 'select_tool', target: CAD_TARGET_IDS.toolbarExtrude, tool: 'extrude' })}
         >
           <Box className="w-3.5 h-3.5" aria-hidden="true" />
@@ -99,7 +112,7 @@ export function CadToolbar({ state, onAction, onResetAll, highlightedTarget }: C
           type="button"
           data-sherpa-target={CAD_TARGET_IDS.toolbarFillet}
           className={btnClass(CAD_TARGET_IDS.toolbarFillet, inFillet)}
-          disabled={inSketch || inExtrude || inHole || !extrude || fillet !== null || holes.length > 0}
+          disabled={inSketch || inExtrude || inChamfer || inHole || !extrude || isCircle || fillet !== null || chamfer !== null || holes.length > 0}
           onClick={() => onAction({ type: 'select_tool', target: CAD_TARGET_IDS.toolbarFillet, tool: 'fillet' })}
         >
           <Spline className="w-3.5 h-3.5" aria-hidden="true" />
@@ -108,9 +121,20 @@ export function CadToolbar({ state, onAction, onResetAll, highlightedTarget }: C
 
         <button
           type="button"
+          data-sherpa-target={CAD_TARGET_IDS.toolbarChamfer}
+          className={btnClass(CAD_TARGET_IDS.toolbarChamfer, inChamfer)}
+          disabled={inSketch || inExtrude || inFillet || inHole || !extrude || isCircle || fillet !== null || chamfer !== null || holes.length > 0}
+          onClick={() => onAction({ type: 'select_tool', target: CAD_TARGET_IDS.toolbarChamfer, tool: 'chamfer' })}
+        >
+          <Slice className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Chamfer</span>
+        </button>
+
+        <button
+          type="button"
           data-sherpa-target={CAD_TARGET_IDS.toolbarHole}
           className={btnClass(CAD_TARGET_IDS.toolbarHole, inHole)}
-          disabled={inSketch || inExtrude || inFillet || !extrude || fillet !== null || (!inHole && holes.length >= CAD_LIMITS.hole.maxCount)}
+          disabled={inSketch || inExtrude || inFillet || inChamfer || !extrude || isCircle || fillet !== null || chamfer !== null || (!inHole && holes.length >= CAD_LIMITS.hole.maxCount)}
           onClick={() => onAction({ type: 'select_tool', target: CAD_TARGET_IDS.toolbarHole, tool: 'hole' })}
         >
           <CircleDashed className="w-3.5 h-3.5" aria-hidden="true" />

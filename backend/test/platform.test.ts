@@ -33,7 +33,7 @@ describe('foundation', () => {
   it('serves reviewed lessons read-only', async () => {
     const { app } = await makeApp()
     const list = await request(app).get('/api/lessons')
-    expect(list.body.lessons).toHaveLength(68)
+    expect(list.body.lessons).toHaveLength(71)
     expect(new Set(list.body.lessons.map((l: { tool: string }) => l.tool))).toEqual(new Set(SIMULATOR_IDS))
     expect((await request(app).get('/api/lessons/nope')).status).toBe(404)
   })

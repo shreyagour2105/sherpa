@@ -5,8 +5,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
-import { getExtrude, getFillet, getHoles, getSketch } from './cadReducer'
-import { buildHoledSolid, toWorld } from './holedSolid'
+import { getChamfer, getExtrude, getFillet, getHoles, getSketch } from './cadReducer'
+import { buildChamferedSolid, buildHoledSolid, toWorld } from './holedSolid'
 import { planeRotation, sketchRectCenterWorld, solidBoxDimensions, solidTopEdges, worldPointToSketch } from './cadGeometry'
 
 export interface ScreenRect {
@@ -134,12 +134,14 @@ function SketchRectangleMesh({
   rect,
   selected,
   isPreview,
+  circle,
   onClick,
 }: {
   plane: CadPlane
   rect: CadRectangle
   selected: boolean
   isPreview?: boolean
+  circle?: boolean
   onClick?: () => void
 }) {
   const pos = sketchRectCenterWorld(plane, rect, 0.15)
@@ -154,7 +156,7 @@ function SketchRectangleMesh({
         onClick()
       }}
     >
-      <planeGeometry args={[rect.width, rect.height]} />
+      {circle ? <circleGeometry args={[rect.width / 2, 48]} /> : <planeGeometry args={[rect.width, rect.height]} />}
       <meshBasicMaterial
         color={selected ? '#3d5e33' : isPreview ? '#56764b' : '#6c8d5e'}
         transparent
@@ -172,6 +174,8 @@ function SolidPartMesh({
   rect,
   depth,
   filletRadius,
+  chamferEdge,
+  circle,
   isPreview,
   solidSelected,
   selectedEdgeId,
@@ -186,6 +190,8 @@ function SolidPartMesh({
   rect: CadRectangle
   depth: number
   filletRadius: number | null
+  chamferEdge: { edgeId: CadEdgeId; distance: number } | null
+  circle: boolean
   isPreview: boolean
   solidSelected: boolean
   selectedEdgeId: CadEdgeId | null
@@ -207,6 +213,12 @@ function SolidPartMesh({
   }, [dims, filletRadius])
 
   useEffect(() => () => roundedGeom?.dispose(), [roundedGeom])
+
+  const chamferGeom = useMemo(
+    () => (chamferEdge && !circle ? buildChamferedSolid(plane, rect, depth, chamferEdge.edgeId, chamferEdge.distance) : null),
+    [plane, rect, depth, chamferEdge, circle],
+  )
+  useEffect(() => () => chamferGeom?.dispose(), [chamferGeom])
 
   // With holes the part is real geometry: stacked slabs whose outlines contain the cut circles.
   const holedGeoms = useMemo(() => (holes.length > 0 ? buildHoledSolid(plane, rect, depth, holes) : null), [plane, rect, depth, holes])
@@ -241,6 +253,26 @@ function SolidPartMesh({
     />
   )
 
+  if (circle) {
+    const rot: [number, number, number] = plane === 'top' ? [0, 0, 0] : plane === 'front' ? [Math.PI / 2, 0, 0] : [0, 0, Math.PI / 2]
+    return (
+      <mesh position={pos} rotation={rot} onClick={handleSolidClick}>
+        <cylinderGeometry args={[rect.width / 2, rect.width / 2, depth, 64]} />
+        {material}
+        <Edges color={solidSelected ? '#1d2b18' : '#252923'} threshold={20} />
+      </mesh>
+    )
+  }
+
+  if (chamferGeom) {
+    return (
+      <mesh geometry={chamferGeom} onClick={handleSolidClick}>
+        {material}
+        <Edges color={solidSelected ? '#1d2b18' : '#252923'} threshold={20} />
+      </mesh>
+    )
+  }
+
   if (holedGeoms) {
     return (
       <group>
@@ -270,7 +302,7 @@ function SolidPartMesh({
       </mesh>
 
       {/* Selectable 3D top edges on the solid */}
-      {!isPreview &&
+      {!isPreview && !circle &&
         edges.map((edge) => {
           const isEdgeSelected = selectedEdgeId === edge.id
           const isHovered = hoveredEdge === edge.id
@@ -383,6 +415,7 @@ function SceneContent({ state, onAction, highlightedTarget, onSceneTargets }: Ca
   const sketch = getSketch(state)
   const extrude = getExtrude(state)
   const fillet = getFillet(state)
+  const chamfer = getChamfer(state)
   const holes = useMemo(() => getHoles(state), [state.features]) // eslint-disable-line react-hooks/exhaustive-deps
   const activePlane = state.activeSketch?.plane ?? null
   const isDrawingTool = state.mode === 'sketch' && activePlane !== null && state.activeTool === 'rectangle'
@@ -452,8 +485,13 @@ function SceneContent({ state, onAction, highlightedTarget, onSceneTargets }: Ca
   const extrudeDepth = extrude?.depth ?? (state.mode === 'extrude' && state.extrudeDraft?.profileId ? state.extrudeDraft.depth : null)
   const activeFilletRadius =
     fillet?.radius ?? (state.mode === 'fillet' && state.filletDraft?.edgeId ? state.filletDraft.radius : null)
+  const chamferEdge = chamfer
+    ? { edgeId: chamfer.edgeId, distance: chamfer.distance }
+    : state.mode === 'chamfer' && state.chamferDraft?.edgeId
+      ? { edgeId: state.chamferDraft.edgeId, distance: state.chamferDraft.distance }
+      : null
   const selectedEdgeId =
-    state.filletDraft?.edgeId ?? (state.selection?.kind === 'edge' ? state.selection.id : null)
+    state.filletDraft?.edgeId ?? state.chamferDraft?.edgeId ?? (state.selection?.kind === 'edge' ? state.selection.id : null)
 
   return (
     <>
@@ -483,7 +521,7 @@ function SceneContent({ state, onAction, highlightedTarget, onSceneTargets }: Ca
       />
 
       {state.activeSketch?.plane && state.activeSketch.rectangle && (
-        <SketchRectangleMesh plane={state.activeSketch.plane} rect={state.activeSketch.rectangle} selected={false} />
+        <SketchRectangleMesh plane={state.activeSketch.plane} rect={state.activeSketch.rectangle} selected={false} circle={state.activeSketch.shape === 'circle'} />
       )}
 
       {activePlane && previewRect && (
@@ -494,6 +532,7 @@ function SceneContent({ state, onAction, highlightedTarget, onSceneTargets }: Ca
         <SketchRectangleMesh
           plane={sketch.plane}
           rect={sketch.rectangle}
+          circle={sketch.shape === 'circle'}
           selected={
             state.selection?.kind === 'profile' ||
             (state.mode === 'extrude' && state.extrudeDraft?.profileId === sketch.id)
@@ -508,6 +547,8 @@ function SceneContent({ state, onAction, highlightedTarget, onSceneTargets }: Ca
           rect={sketch.rectangle}
           depth={extrudeDepth}
           filletRadius={activeFilletRadius}
+          chamferEdge={chamferEdge}
+          circle={sketch.shape === 'circle'}
           isPreview={!extrude}
           solidSelected={state.selection?.kind === 'solid'}
           selectedEdgeId={selectedEdgeId}

@@ -37,3 +37,15 @@ describe('holed solid geometry', () => {
     expect(meshVolume(buildHoledSolid('top', rect, 8, []))).toBeCloseTo(60 * 40 * 8, 3)
   })
 })
+
+describe('chamfered solid', () => {
+  it('has exactly the block volume minus the removed wedge, on every plane and edge', async () => {
+    const { buildChamferedSolid, expectedChamferVolume, meshVolume } = await import('./holedSolid')
+    const rect = { x: -20, y: -15, width: 40, height: 30 }
+    for (const plane of ['top', 'front', 'right'] as const)
+      for (const edge of ['edge-top-front', 'edge-top-back', 'edge-top-left', 'edge-top-right'] as const) {
+        const g = buildChamferedSolid(plane, rect, 12, edge, 3)
+        expect(Math.abs(meshVolume([g]))).toBeCloseTo(expectedChamferVolume(rect, 12, edge, 3), 3)
+      }
+  })
+})

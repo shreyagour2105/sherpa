@@ -1,6 +1,8 @@
 import {
   CAD_LIMITS,
   type CadAction,
+  type CadChamferFeature,
+  type CadConstraint,
   type CadExtrudeFeature,
   type CadFilletFeature,
   type CadHoleFeature,
@@ -20,6 +22,9 @@ import {
 export const SKETCH_ID = 'sketch-1'
 export const EXTRUDE_ID = 'extrude-1'
 export const FILLET_ID = 'fillet-1'
+export const CHAMFER_ID = 'chamfer-1'
+export const DEFAULT_CHAMFER_DISTANCE = 2
+export const DEFAULT_CIRCLE_DIAMETER = 30
 export const DEFAULT_EXTRUDE_DEPTH = 10
 export const DEFAULT_FILLET_RADIUS = 2
 const PLANE_NAMES: Record<CadPlane, string> = { top: 'Top', front: 'Front', right: 'Right' }
@@ -32,6 +37,7 @@ export function createInitialCadState(): CadState {
     activeSketch: null,
     extrudeDraft: null,
     filletDraft: null,
+    chamferDraft: null,
     holeDraft: null,
     redoHoles: [],
     features: [],
@@ -48,6 +54,17 @@ export const getExtrude = (s: CadState) =>
   s.features.find((f): f is CadExtrudeFeature => f.type === 'extrude') ?? null
 export const getFillet = (s: CadState) =>
   s.features.find((f): f is CadFilletFeature => f.type === 'fillet') ?? null
+
+export const getChamfer = (s: CadState) =>
+  s.features.find((f): f is CadChamferFeature => f.type === 'chamfer') ?? null
+
+/** Applies the sketch's constraints after a change, so the relations stay true. */
+function enforce(rect: CadRectangle, constraints: readonly CadConstraint[], changed: 'width' | 'height' | null): CadRectangle {
+  let r = rect
+  if (constraints.includes('equal')) r = changed === 'height' ? { ...r, width: r.height } : { ...r, height: r.width }
+  if (constraints.includes('centered')) r = { ...r, x: round(-r.width / 2, 0.01), y: round(-r.height / 2, 0.01) }
+  return r
+}
 
 export const getHoles = (s: CadState) => s.features.filter((f): f is CadHoleFeature => f.type === 'hole')
 
@@ -107,13 +124,15 @@ export function applyCadAction(state: CadState, action: CadAction): CadState {
   const sketch = getSketch(state)
   const extrude = getExtrude(state)
   const fillet = getFillet(state)
+  const chamfer = getChamfer(state)
   const holes = getHoles(state)
+  const isCircle = sketch?.shape === 'circle'
 
   switch (action.type) {
     case 'select_tool': {
       switch (action.tool) {
         case 'sketch':
-          if (state.mode === 'extrude' || state.mode === 'fillet' || state.mode === 'hole') {
+          if (state.mode === 'extrude' || state.mode === 'fillet' || state.mode === 'chamfer' || state.mode === 'hole') {
             return reject('Finish or cancel the current feature before starting a sketch.')
           }
           if (state.mode === 'sketch') return accept({ activeTool: state.activeSketch?.plane ? 'select' : 'sketch' })
@@ -124,13 +143,33 @@ export function applyCadAction(state: CadState, action: CadAction): CadState {
             activeSketch: { id: SKETCH_ID, plane: null, rectangle: null, restore: null },
             selection: null,
           })
+        case 'circle':
+          if (state.mode !== 'sketch' || !state.activeSketch) return reject('Start a sketch before using the Circle tool.')
+          if (!state.activeSketch.plane) return reject('Select a sketch plane first.')
+          return accept({ activeTool: 'circle' })
+        case 'chamfer':
+          if (state.mode === 'sketch') return reject('Finish the sketch before adding a chamfer.')
+          if (state.mode === 'extrude' || state.mode === 'fillet' || state.mode === 'hole') return reject('Confirm or cancel the active feature first.')
+          if (state.mode === 'chamfer') return accept({})
+          if (!extrude) return reject('Extrude a 3D solid before adding a chamfer.')
+          if (isCircle) return reject('Chamfers apply to the straight edges of a box. A cylinder has none here.')
+          if (holes.length > 0 || fillet) return reject('This practice part takes one edge treatment: holes, a fillet or a chamfer. Undo or reset first.')
+          if (chamfer) return reject('This practice part supports one chamfer.')
+          return accept({
+            mode: 'chamfer',
+            activeTool: 'chamfer',
+            chamferDraft: {
+              edgeId: state.selection?.kind === 'edge' ? state.selection.id : null,
+              distance: Math.min(DEFAULT_CHAMFER_DISTANCE, maxFilletForPart(sketch, extrude)),
+            },
+          })
         case 'rectangle':
           if (state.mode !== 'sketch' || !state.activeSketch) return reject('Start a sketch before using the Rectangle tool.')
           if (!state.activeSketch.plane) return reject('Select a sketch plane first.')
           return accept({ activeTool: 'rectangle' })
         case 'extrude':
           if (state.mode === 'sketch') return reject('Finish the sketch before extruding.')
-          if (state.mode === 'fillet' || state.mode === 'hole') return reject('Confirm or cancel the active feature first.')
+          if (state.mode === 'fillet' || state.mode === 'chamfer' || state.mode === 'hole') return reject('Confirm or cancel the active feature first.')
           if (state.mode === 'extrude') return accept({})
           if (!sketch) return reject('Create and finish a sketch before extruding.')
           if (extrude) return reject('This practice part supports one extrude.')
@@ -145,10 +184,11 @@ export function applyCadAction(state: CadState, action: CadAction): CadState {
           })
         case 'fillet':
           if (state.mode === 'sketch') return reject('Finish the sketch before adding a fillet.')
-          if (state.mode === 'extrude' || state.mode === 'hole') return reject('Confirm or cancel the active feature first.')
+          if (state.mode === 'extrude' || state.mode === 'chamfer' || state.mode === 'hole') return reject('Confirm or cancel the active feature first.')
           if (state.mode === 'fillet') return accept({})
           if (!extrude) return reject('Extrude a 3D solid before adding a fillet.')
-          if (holes.length > 0) return reject('This practice part can have holes or a fillet, not both. Undo the holes first.')
+          if (isCircle) return reject('Fillets apply to the straight edges of a box. A cylinder has none here.')
+          if (holes.length > 0 || chamfer) return reject('This practice part takes one edge treatment. Undo or reset first.')
           if (fillet) return reject('This practice part supports one fillet.')
           return accept({
             mode: 'fillet',
@@ -162,7 +202,8 @@ export function applyCadAction(state: CadState, action: CadAction): CadState {
           if (state.mode === 'hole') return accept({})
           if (state.mode !== 'part') return reject('Finish or cancel the current operation before cutting a hole.')
           if (!sketch || !extrude) return reject('Extrude a solid first. Holes are cut into its top face.')
-          if (fillet) return reject('This practice part can have holes or a fillet, not both.')
+          if (isCircle) return reject('Holes are cut into the flat top face of a box in this simulator.')
+          if (fillet || chamfer) return reject('This practice part takes one edge treatment: holes, a fillet or a chamfer.')
           if (holes.length >= CAD_LIMITS.hole.maxCount) return reject(`This part supports up to ${CAD_LIMITS.hole.maxCount} holes.`)
           const d = Math.min(6, Math.max(CAD_LIMITS.hole.diameter.min, round(Math.min(sketch.rectangle.width, sketch.rectangle.height) / 2, 0.5)))
           return accept({
@@ -179,7 +220,7 @@ export function applyCadAction(state: CadState, action: CadAction): CadState {
           })
         }
         case 'select':
-          if (state.mode === 'extrude' || state.mode === 'fillet' || state.mode === 'hole') return reject('Confirm or cancel the active feature first.')
+          if (state.mode === 'extrude' || state.mode === 'fillet' || state.mode === 'chamfer' || state.mode === 'hole') return reject('Confirm or cancel the active feature first.')
           return accept({ activeTool: 'select' })
       }
       return reject('Unsupported tool.')
@@ -195,7 +236,7 @@ export function applyCadAction(state: CadState, action: CadAction): CadState {
           `Sketching on the ${PLANE_NAMES[action.plane]} plane.`,
         )
       }
-      if (state.mode === 'extrude' || state.mode === 'fillet') return reject('Finish or cancel the active feature first.')
+      if (state.mode === 'extrude' || state.mode === 'fillet' || state.mode === 'chamfer') return reject('Finish or cancel the active feature first.')
       return accept({ selection: { kind: 'plane', id: action.plane } })
     }
 
@@ -213,21 +254,59 @@ export function applyCadAction(state: CadState, action: CadAction): CadState {
       if (width < CAD_LIMITS.dimension.min || height < CAD_LIMITS.dimension.min) {
         return reject('Drag diagonally to draw a rectangle at least 1 mm on each side.')
       }
-      const rectangle: CadRectangle = { x: Math.min(x1, x2), y: Math.min(y1, y2), width, height }
-      return accept({ activeSketch: { ...active, rectangle } }, `Rectangle ${width} × ${height} mm drawn.`)
+      const drawn: CadRectangle = { x: Math.min(x1, x2), y: Math.min(y1, y2), width, height }
+      const rectangle = enforce(drawn, active.constraints ?? [], null)
+      return accept({ activeSketch: { ...active, rectangle, shape: 'rectangle' } }, `Rectangle ${rectangle.width} × ${rectangle.height} mm drawn.`)
+    }
+
+    case 'draw_circle': {
+      const active = state.activeSketch
+      if (state.mode !== 'sketch' || !active?.plane) return reject('Start a sketch on a plane before drawing.')
+      if (state.activeTool !== 'circle') return reject('Choose the Circle tool first.')
+      if (![action.x, action.y].every((c) => Number.isFinite(c) && Math.abs(c) <= CAD_LIMITS.sketchExtent)) return reject('The circle must stay inside the drawing area.')
+      const err = validateLength(action.diameter, 'Diameter', CAD_LIMITS.circleDiameter)
+      if (err) return reject(err)
+      const d = round(action.diameter, 0.01)
+      const cx = round(action.x, 0.1)
+      const cy = round(action.y, 0.1)
+      const drawn: CadRectangle = { x: round(cx - d / 2, 0.01), y: round(cy - d / 2, 0.01), width: d, height: d }
+      const constraints = (active.constraints ?? []).filter((c) => c === 'centered')
+      return accept({ activeSketch: { ...active, rectangle: enforce(drawn, constraints, null), shape: 'circle', constraints } }, `Circle Ø${d} mm drawn.`)
+    }
+
+    case 'set_circle_diameter': {
+      const active = state.activeSketch
+      if (state.mode !== 'sketch' || !active?.rectangle || active.shape !== 'circle') return reject('Draw a circle before setting its diameter.')
+      const err = validateLength(action.value, 'Diameter', CAD_LIMITS.circleDiameter)
+      if (err) return reject(err)
+      const d = round(action.value, 0.01)
+      const cx = active.rectangle.x + active.rectangle.width / 2
+      const cy = active.rectangle.y + active.rectangle.height / 2
+      const grown: CadRectangle = { x: round(cx - d / 2, 0.01), y: round(cy - d / 2, 0.01), width: d, height: d }
+      return accept({ activeSketch: { ...active, rectangle: enforce(grown, active.constraints ?? [], null) } }, `Diameter set to ${d} mm.`)
+    }
+
+    case 'apply_constraint': {
+      const active = state.activeSketch
+      if (state.mode !== 'sketch' || !active?.rectangle) return reject('Draw a shape before adding a constraint.')
+      if (action.constraint === 'equal' && active.shape === 'circle') return reject('A circle has no sides to make equal.')
+      const current = active.constraints ?? []
+      if (current.includes(action.constraint)) return reject('That constraint is already applied.')
+      const constraints = [...current, action.constraint]
+      const rectangle = enforce(active.rectangle, constraints, null)
+      return accept({ activeSketch: { ...active, rectangle, constraints } }, action.constraint === 'equal' ? 'Sides constrained equal.' : 'Sketch centred on the origin.')
     }
 
     case 'set_dimension': {
       const rect = state.activeSketch?.rectangle
       if (state.mode !== 'sketch' || !state.activeSketch || !rect) return reject('Draw a rectangle before setting dimensions.')
+      if (state.activeSketch.shape === 'circle') return reject('This sketch is a circle. Set its diameter instead.')
       const label = action.dimension === 'width' ? 'Width' : 'Height'
       const error = validateLength(action.value, label, CAD_LIMITS.dimension)
       if (error) return reject(error)
       const value = round(action.value, 0.01)
-      return accept(
-        { activeSketch: { ...state.activeSketch, rectangle: { ...rect, [action.dimension]: value } } },
-        `${label} set to ${value} mm.`,
-      )
+      const resized = enforce({ ...rect, [action.dimension]: value }, state.activeSketch.constraints ?? [], action.dimension)
+      return accept({ activeSketch: { ...state.activeSketch, rectangle: resized } }, `${label} set to ${value} mm.`)
     }
 
     case 'finish_sketch': {
@@ -240,6 +319,8 @@ export function applyCadAction(state: CadState, action: CadAction): CadState {
         name: 'Sketch 1',
         plane: active.plane,
         rectangle: active.rectangle,
+        ...(active.shape ? { shape: active.shape } : {}),
+        ...(active.constraints?.length ? { constraints: active.constraints } : {}),
       }
       return accept({ mode: 'part', activeTool: 'select', activeSketch: null, features: [...state.features, feature] }, 'Sketch finished.')
     }
@@ -257,7 +338,7 @@ export function applyCadAction(state: CadState, action: CadAction): CadState {
       if (state.mode !== 'part') return reject('Finish the current operation before editing Sketch 1.')
       if (!sketch) return reject('There is no sketch to edit.')
       if (extrude) return reject('Sketch 1 is used by Extrude 1. Editing after extrusion isn’t supported in this simulator.')
-      const activeSketch = { id: sketch.id, plane: sketch.plane, rectangle: sketch.rectangle, restore: sketch }
+      const activeSketch = { id: sketch.id, plane: sketch.plane, rectangle: sketch.rectangle, shape: sketch.shape, constraints: sketch.constraints, restore: sketch }
       return accept(
         { mode: 'sketch', activeTool: 'select', activeSketch, features: state.features.filter((f) => f.id !== sketch.id), selection: null },
         'Editing Sketch 1.',
@@ -302,10 +383,38 @@ export function applyCadAction(state: CadState, action: CadAction): CadState {
       if (state.mode === 'fillet' && state.filletDraft) {
         return accept({ filletDraft: { ...state.filletDraft, edgeId: action.edgeId }, selection: { kind: 'edge', id: action.edgeId } }, 'Edge selected for fillet.')
       }
+      if (state.mode === 'chamfer' && state.chamferDraft) {
+        return accept({ chamferDraft: { ...state.chamferDraft, edgeId: action.edgeId }, selection: { kind: 'edge', id: action.edgeId } }, 'Edge selected for chamfer.')
+      }
       if (state.mode === 'part') {
         return accept({ selection: { kind: 'edge', id: action.edgeId } }, 'Edge selected.')
       }
       return reject('Finish the current operation before selecting an edge.')
+    }
+
+    case 'set_chamfer_distance': {
+      if (state.mode !== 'chamfer' || !state.chamferDraft) return reject('Open the Chamfer tool first.')
+      const maxD = maxFilletForPart(sketch, extrude)
+      const error = validateLength(action.value, 'Distance', { min: CAD_LIMITS.chamferDistance.min, max: maxD })
+      if (error) return reject(error)
+      const distance = round(action.value, 0.1)
+      return accept({ chamferDraft: { ...state.chamferDraft, distance } }, `Chamfer distance set to ${distance} mm.`)
+    }
+
+    case 'confirm_chamfer': {
+      const draft = state.chamferDraft
+      if (state.mode !== 'chamfer' || !draft) return reject('Open the Chamfer tool first.')
+      if (!extrude) return reject('Extrude a 3D solid before adding a chamfer.')
+      if (!draft.edgeId) return reject('Select an edge on the 3D solid to chamfer.')
+      const maxD = maxFilletForPart(sketch, extrude)
+      if (draft.distance > maxD) return reject(`Distance must be at most ${maxD} mm for this part.`)
+      const feature: CadChamferFeature = { id: CHAMFER_ID, type: 'chamfer', name: 'Chamfer 1', edgeId: draft.edgeId, distance: draft.distance }
+      return accept({ mode: 'part', activeTool: 'select', chamferDraft: null, selection: null, features: [...state.features, feature] }, `Chamfer ${draft.distance} mm applied.`)
+    }
+
+    case 'cancel_chamfer': {
+      if (state.mode !== 'chamfer') return reject('There is no chamfer to cancel.')
+      return accept({ mode: 'part', activeTool: 'select', chamferDraft: null }, 'Chamfer cancelled.')
     }
 
     case 'set_fillet_radius': {
@@ -421,8 +530,11 @@ export function cadFields(state: CadState): Record<string, string | number | boo
   const sketch = getSketch(state)
   const extrude = getExtrude(state)
   const fillet = getFillet(state)
+  const chamfer = getChamfer(state)
   const holes = getHoles(state)
   const rect = state.activeSketch?.rectangle ?? null
+  const shape = state.activeSketch?.shape ?? (rect ? 'rectangle' : 'none')
+  const near = (a: number, b: number) => Math.abs(a - b) < 0.005
   return {
     mode: state.mode,
     activeTool: state.activeTool,
@@ -431,6 +543,23 @@ export function cadFields(state: CadState): Record<string, string | number | boo
     'sketch.hasRectangle': rect !== null,
     'sketch.width': rect?.width ?? null,
     'sketch.height': rect?.height ?? null,
+    'sketch.shape': rect ? shape : 'none',
+    'sketch.diameter': rect && shape === 'circle' ? rect.width : null,
+    'sketch.hasEqual': state.activeSketch?.constraints?.includes('equal') ?? false,
+    'sketch.hasCentered': state.activeSketch?.constraints?.includes('centered') ?? false,
+    'sketch.constraintCount': state.activeSketch?.constraints?.length ?? 0,
+    'sketch.isSquare': rect !== null && shape === 'rectangle' && near(rect.width, rect.height),
+    'sketch.centered': rect !== null && near(rect.x + rect.width / 2, 0) && near(rect.y + rect.height / 2, 0),
+    'profile.shape': sketch ? (sketch.shape ?? 'rectangle') : 'none',
+    'profile.diameter': sketch?.shape === 'circle' ? sketch.rectangle.width : null,
+    'profile.constraintCount': sketch?.constraints?.length ?? 0,
+    'solid.shape': extrude ? (sketch?.shape === 'circle' ? 'cylinder' : 'box') : 'none',
+    'solid.diameter': extrude && sketch?.shape === 'circle' ? sketch.rectangle.width : null,
+    'chamfer.active': state.mode === 'chamfer',
+    'chamfer.edgeSelected': state.chamferDraft?.edgeId != null,
+    'chamfer.distance': state.chamferDraft?.distance ?? null,
+    'chamfer.count': chamfer ? 1 : 0,
+    'chamfer.appliedDistance': chamfer?.distance ?? null,
     'profile.count': sketch ? 1 : 0,
     'profile.plane': sketch?.plane ?? null,
     'profile.width': sketch?.rectangle.width ?? null,

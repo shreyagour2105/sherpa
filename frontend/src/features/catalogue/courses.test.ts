@@ -26,7 +26,7 @@ describe('course registry', () => {
     const available = COURSES.filter((c) => c.status === 'available')
     expect(available).toHaveLength(13)
     const byId = (id: string) => COURSES.find((c) => c.id === id)!
-    expect(byId('cad-fundamentals').lessonIds).toHaveLength(8)
+    expect(byId('cad-fundamentals').lessonIds).toHaveLength(11)
     expect(byId('digital-electronics').lessonIds).toHaveLength(5)
     expect(byId('github-collaboration').lessonIds).toHaveLength(8)
     expect(byId('git-fundamentals').lessonIds).toHaveLength(10)

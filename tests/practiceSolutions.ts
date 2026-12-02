@@ -172,3 +172,29 @@ export const PRACTICE_SOLUTIONS: Record<string, LessonSolution> = {
     [click('bl.render.image')],
   ],
 }
+
+/**
+ * What a learner adds on top of a scenario's lesson walkthrough to finish its lab or project. Each lab
+ * asks for one skill from a sibling lesson as well, so replaying the lesson alone never completes it.
+ */
+const C_HELLO_2030 = C_BROKEN_FIXED.replace('2026', '2030')
+const BLINK_SERIAL = 'void setup() {\n  pinMode(13, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  digitalWrite(13, HIGH);\n  Serial.println("on");\n  delay(200);\n  digitalWrite(13, LOW);\n  delay(200);\n}\n'
+const AVG_NINE = avg('double average = (double) total / count', '%.2f').replace('int total = 7', 'int total = 9')
+export const LAB_EXTENSIONS: Record<string, LessonSolution> = {
+  'linux-tidy-home': [[sh('ls archive > contents.txt')]],
+  'linux-log-triage': [[sh('mkdir archive')]],
+  'python-sensor-readings': [[py('for t in temps: print(t)')]],
+  'python-unit-converter': [[py('temps = [18, 25, 33]')], [py('for t in temps: print(t * 9 / 5 + 32)')]],
+  'c-repair-program': [[setText('c.editor', C_HELLO_2030)], [cc('gcc hello.c -o hello'), cc('./hello')]],
+  'c-accurate-average': [[setText('c.editor', AVG_NINE)], [cc('gcc average.c -o average'), cc('./average')]],
+  'arduino-signal-lamp': [[setText('ard.editor', BLINK_SERIAL)], [click('ard.upload')]],
+  'arduino-dial-monitor': [[click('ard.snippet.pinmode')], [click('ard.snippet.on')], [click('ard.upload')], [setText('ard.pot', '700')]],
+  'kicad-led-circuit': [[click('kc.sch.footprints')], [click('kc.fp.row-r1')], [click('kc.fp.opt-r0805')], [click('kc.fp.row-d1'), click('kc.fp.opt-led3mm')], [click('kc.fp.apply')], [click('kc.view.pcb')], [click('kc.pcb.update')]],
+  'kicad-board-handoff': [[click('kc.view.schematic')], [click('kc.sch.footprints')], [click('kc.fp.row-d1'), click('kc.fp.opt-led5mm')], [click('kc.fp.apply')], [click('kc.view.pcb')], [click('kc.pcb.update')], [click('kc.pcb.rats-bt1-r1'), click('kc.pcb.rats-r1-d1'), click('kc.pcb.rats-d1-bt1')], [click('kc.pcb.drc')]],
+  'web-profile-page': [[click('web.tab.css')], [setText('web.editor', '.cards { display: flex; gap: 1rem; }\n')]],
+  'web-like-counter': [[click('web.tab.css')], [setText('web.editor', 'h1 { color: #2f6b3a; }\n')]],
+  'security-fix-login': [[click('sec.view.code'), click('sec.fix.hash')]],
+  'security-harden-passwords': [[click('sec.fix.ownership')]],
+  'blender-scene-layout': [[click('bl.outliner.sphere'), click('bl.object.shade-smooth')]],
+  'blender-product-shot': [[click('bl.outliner.cube'), click('bl.prop.tab-object'), setText('bl.prop.loc-x', '0')]],
+}

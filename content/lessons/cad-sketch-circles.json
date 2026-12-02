@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "id": "cad-sketch-circles",
+  "tool": "onshape-sim",
+  "title": "Drawing and dimensioning circles",
+  "description": "Sketch a circle on the Top plane, give it a 24 mm diameter, then extrude it into a 15 mm tall cylinder.",
+  "difficulty": "beginner",
+  "estimatedDuration": 5,
+  "sources": [
+    {
+      "title": "Sherpa team \u2014 original lesson",
+      "usage": "Written by the Sherpa team for the 3D CAD practice viewport."
+    }
+  ],
+  "steps": [
+    {
+      "id": "circle-sketch",
+      "title": "Sketch a \u00d824 mm circle",
+      "target": "cad.toolbar.sketch",
+      "narration": "Start a sketch on the Top plane, choose the Circle tool, place a circle, and set its diameter to 24 mm.",
+      "ghostAction": {
+        "type": "click",
+        "target": "cad.toolbar.sketch"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "mode",
+            "value": "sketch"
+          },
+          {
+            "op": "equals",
+            "field": "sketch.shape",
+            "value": "circle"
+          },
+          {
+            "op": "inRange",
+            "field": "sketch.diameter",
+            "min": 24,
+            "max": 24
+          }
+        ]
+      },
+      "allowedTargets": [
+        "cad.tree.plane.top",
+        "cad.viewport.plane.top",
+        "cad.toolbar.sketch",
+        "cad.toolbar.circle",
+        "cad.props.place-circle",
+        "cad.props.diameter",
+        "cad.viewport"
+      ],
+      "hint": "Sketch on Top \u2192 Circle \u2192 Place circle \u2192 Diameter 24.",
+      "commonMistake": "Setting a width instead of a diameter: a circle is sized by its diameter.",
+      "emotion": "encouraging"
+    },
+    {
+      "id": "extrude-cylinder",
+      "title": "Extrude it 15 mm into a cylinder",
+      "target": "cad.toolbar.finish-sketch",
+      "narration": "Finish the sketch and extrude the circle 15 mm. A circular profile makes a cylinder.",
+      "ghostAction": {
+        "type": "click",
+        "target": "cad.toolbar.finish-sketch"
+      },
+      "completion": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "equals",
+            "field": "solid.count",
+            "value": 1
+          },
+          {
+            "op": "equals",
+            "field": "solid.shape",
+            "value": "cylinder"
+          },
+          {
+            "op": "inRange",
+            "field": "solid.diameter",
+            "min": 24,
+            "max": 24
+          },
+          {
+            "op": "inRange",
+            "field": "solid.depth",
+            "min": 15,
+            "max": 15
+          }
+        ]
+      },
+      "allowedTargets": [
+        "cad.toolbar.finish-sketch",
+        "cad.toolbar.extrude",
+        "cad.viewport.profile",
+        "cad.tree.sketch",
+        "cad.props.extrude-profile",
+        "cad.props.depth",
+        "cad.props.extrude-confirm"
+      ],
+      "hint": "Finish sketch \u2192 Extrude \u2192 depth 15 \u2192 Confirm.",
+      "commonMistake": "Extruding a different depth: the cylinder is 15 mm tall.",
+      "emotion": "encouraging"
+    }
+  ]
+}

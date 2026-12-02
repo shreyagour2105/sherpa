@@ -1,6 +1,6 @@
 import type { PracticeAction } from '@sherpa/shared'
 import { describe, expect, it } from 'vitest'
-import { PRACTICE_SOLUTIONS } from '../../../../tests/practiceSolutions'
+import { LAB_EXTENSIONS, PRACTICE_SOLUTIONS } from '../../../../tests/practiceSolutions'
 import { checkMyWork, createAssessment, dispatchAssessmentAction } from '../../engine/assessmentEngine'
 import { adapterForTool } from '../workspace/simulatorAdapters'
 import { courseContents } from './courseContents'
@@ -10,12 +10,12 @@ import { ASSESSMENTS } from './assessments'
 import { PRACTICE_ASSESSMENTS, PRACTICE_CAPSTONES } from './assessmentsPractice'
 
 const specs = Object.values(PRACTICE_ASSESSMENTS)
-const solve = (id: string, partial = false) => {
+const solve = (id: string, partial = false, extend = true) => {
   const spec = PRACTICE_ASSESSMENTS[id]!
   const adapter = adapterForTool(spec.tool, spec.scenario)
   let st = createAssessment(id, adapter)
-  const steps = PRACTICE_SOLUTIONS[spec.scenario!]!
-  for (const step of partial ? steps.slice(0, 1) : steps)
+  const steps = partial ? PRACTICE_SOLUTIONS[spec.scenario!]!.slice(0, 1) : [...PRACTICE_SOLUTIONS[spec.scenario!]!, ...(extend ? LAB_EXTENSIONS[id] ?? [] : [])]
+  for (const step of steps)
     for (const a of step) {
       if (a.type === 'run') {
         st = dispatchAssessmentAction(st, adapter, spec.requirements, { type: 'set_text', target: a.target, value: a.value } as PracticeAction)
@@ -43,6 +43,12 @@ describe('practice-course challenge labs and final projects', () => {
       const done = solve(spec.id)
       expect(done.results!.filter((r) => !r.passed).map((r) => r.id)).toEqual([])
       expect(done.status).toBe('completed')
+    })
+    it(`${spec.id}: is not completed by replaying its lesson alone`, () => {
+      expect(LAB_EXTENSIONS[spec.id], 'extension defined').toBeDefined()
+      const lessonOnly = solve(spec.id, false, false)
+      expect(lessonOnly.status).not.toBe('completed')
+      expect(lessonOnly.results!.some((r) => !r.passed)).toBe(true)
     })
     it(`${spec.id}: states outcomes, not operations`, () => {
       const text = [spec.brief, ...spec.deliverables, ...spec.objectives].join(' ')
