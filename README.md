@@ -81,12 +81,20 @@ Run `npm run dev`, set `OBSERVABILITY_ADMIN_TOKEN` in `.env`, and open <http://l
 
 - **Package**: `sherpa` (v0.1.0)
 - **Workspaces**: `shared`, `backend`, `frontend`
-- **Interactive Lessons**: 43 total
+- **Interactive Lessons**: 69 total
+  - **arduino**: 5 lesson(s)
+  - **blender**: 3 lesson(s)
+  - **c**: 3 lesson(s)
   - **cad**: 10 lesson(s)
   - **de**: 5 lesson(s)
   - **git**: 10 lesson(s)
   - **github**: 8 lesson(s)
+  - **kicad**: 3 lesson(s)
+  - **linux**: 3 lesson(s)
   - **octave**: 10 lesson(s)
+  - **python**: 3 lesson(s)
+  - **sec**: 3 lesson(s)
+  - **web**: 3 lesson(s)
 - **NPM Scripts**: `dev`, `dev:frontend`, `dev:backend`, `lint`, `typecheck`, `test`, `test:e2e`, `build`, `check`, `build:preview`, `setup`
 - **GitHub Workflows**: `whackiest-commit-readme.yml`
 
@@ -101,11 +109,11 @@ npm run test:e2e     # Playwright + Axe Core browser suite
 
 ### Recent Commits
 
-- `5c632a5 unbreak: add Gemini 503/429 retries, secondary model fallback, diagnostics, and CAD offline FAQs`
-- `dac6bc0 scribble: update generated README sections [skip ci]`
-- `a83e173 unbreak: normalize Gemini model prefix and raise maxOutputTokens floor`
-- `43c93f0 scribble: update generated README sections [skip ci]`
-- `1ef014b unbreak: normalize Gemini provider config, expand Reset view FAQ, and log fallback reason`
+- `5c44176 whack: add live application observability dashboard`
+- `585f72d Merge origin/feat/all-courses into integration/all-teams-2026-12-02`
+- `c706704 Merge feat/electronics-content-security (canonical Arduino course) into integration/all-teams-2026-12-02`
+- `276a6a5 Merge feat/frontend-ux into integration/all-teams-2026-12-02`
+- `82b81bf Merge feat/final-integration into integration/all-teams-2026-12-02`
 
 ### wHACKiest Commit Prefixes
 
