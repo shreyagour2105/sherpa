@@ -86,6 +86,26 @@ test.describe('Sherpa 2.0 learning platform', () => {
     expect((await axeSettled(page)).violations).toEqual([])
   })
 
+  test('a practice-course challenge lab is unguided, rejects incomplete work and credits real work', async ({ page }) => {
+    await page.goto('/lab/python-sensor-readings')
+    await expect(page.getByText('Challenge lab', { exact: true })).toBeVisible()
+    await page.waitForTimeout(1200)
+    await expect(page.locator('[data-testid="ghost-cursor"]')).toHaveCount(0)
+    await expect(page.locator('[data-testid="ghost-overlay"]')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Check My Work' }).click()
+    await expect(page.getByText('0 of 2 requirements met.')).toBeVisible()
+    const repl = page.locator('[data-sherpa-target="py.repl.input"]')
+    const run = async (c: string) => { await repl.fill(c); await repl.press('Enter') }
+    await run('temps = [20, 22, 21]')
+    await page.getByRole('button', { name: 'Check My Work' }).click()
+    await expect(page.getByText('All requirements passed.')).toHaveCount(0)
+    await run('temps = [18, 25, 22, 21, 24]')
+    await page.getByRole('button', { name: 'Check My Work' }).click()
+    await expect(page.getByText('All requirements passed. This is saved to My learning.')).toBeVisible()
+    await page.reload()
+    await expect(page.getByText('You passed this before. This is a fresh attempt.')).toBeVisible()
+  })
+
   test('Ecto refuses to solve a challenge lab but still explains controls', async ({ page }) => {
     await page.goto('/lab/git-branching')
     await page.getByRole('button', { name: 'Ask Ecto' }).click()

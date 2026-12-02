@@ -26,7 +26,7 @@ test.describe('Sherpa frontend journeys', () => {
     await page.getByRole('link', { name: '3D CAD Fundamentals' }).click()
     // Course contents are collapsible (Sherpa 2.0); expand them to see every guided lesson.
     await page.getByRole('button', { name: 'Expand all' }).click()
-    await expect(page.locator('#contents-panel').getByRole('link', { name: /^Open lesson: / })).toHaveCount(7)
+    await expect(page.locator('#contents-panel').getByRole('link', { name: /^Open lesson: / })).toHaveCount(8)
     await page.locator('#contents-panel a[href="/learn/cad-sketch-extrude"]').click()
     await expect(page).toHaveURL(/\/learn\/cad-sketch-extrude$/)
     await expect(page.getByRole('heading', { name: 'Activate Sketch' })).toBeVisible()
