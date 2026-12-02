@@ -26,8 +26,8 @@ if (config.observability.enabled && !config.observability.adminToken) {
   log.warn('Observability dashboard disabled: set OBSERVABILITY_ADMIN_TOKEN (16+ characters). Traffic is still recorded.')
 }
 
-const server = createApp(deps).listen(config.port, () => {
-  console.log(`[sherpa-api] listening on http://localhost:${config.port}`)
+const server = createApp(deps).listen(config.port, '0.0.0.0', () => {
+  console.log(`[sherpa-api] listening on http://0.0.0.0:${config.port}`)
 })
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {

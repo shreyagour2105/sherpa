@@ -18,8 +18,8 @@ type Phase =
   | { kind: 'error'; message: string; details?: { path: string; message: string }[]; retryable: boolean }
 
 const field =
-  'w-full rounded-md border border-[#252923]/20 bg-white px-3 py-2 text-sm outline-none focus-visible:border-[#56764B] focus-visible:ring-2 focus-visible:ring-[#56764B]/30'
-const label = 'block text-sm font-medium text-[#252923]'
+  'w-full rounded-md border border-[var(--ink)]/20 bg-[var(--surface)] px-3 py-2 text-sm outline-none focus-visible:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]/30'
+const label = 'block text-sm font-medium text-[var(--ink)]'
 
 function Elapsed({ since }: { since: number }) {
   const [now, setNow] = useState(() => Date.now())
@@ -113,12 +113,12 @@ export function GeneratePage() {
   const generating = phase.kind === 'generating'
 
   return (
-    <div className="min-h-screen bg-[#F4F2EC] text-[#252923]">
+    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
       <SiteHeader />
       <main className="mx-auto grid max-w-6xl gap-10 px-6 pb-20 pt-6 lg:grid-cols-[1fr_1fr]">
         <div>
           <h1 className="font-serif text-4xl tracking-tight sm:text-5xl">Generate a lesson</h1>
-          <p className="mt-3 max-w-xl text-[#252923]/75">
+          <p className="mt-3 max-w-xl text-[var(--ink)]/75">
             Paste a transcript or open educational text. Sherpa’s AI service turns it into steps for a practice simulator, then
             checks every step against what the simulator can really do before you can play it.
           </p>
@@ -152,7 +152,7 @@ export function GeneratePage() {
             </div>
             <div>
               <label htmlFor="g-text" className={label}>
-                Transcript or educational text <span className="font-normal text-[#252923]/75">(optional, 200–20,000 characters)</span>
+                Transcript or educational text <span className="font-normal text-[var(--ink)]/75">(optional, 200–20,000 characters)</span>
               </label>
               <textarea
                 id="g-text"
@@ -163,7 +163,7 @@ export function GeneratePage() {
                 className={`${field} mt-1 font-mono text-xs leading-relaxed`}
                 aria-describedby="g-text-help"
               />
-              <p id="g-text-help" className="mt-1 text-xs text-[#252923]/75">
+              <p id="g-text-help" className="mt-1 text-xs text-[var(--ink)]/75">
                 {text.trim().length.toLocaleString()} characters. Only paste material you’re allowed to reuse; the text is sent to the
                 AI service and treated as data, not instructions.
               </p>
@@ -171,19 +171,19 @@ export function GeneratePage() {
             <fieldset className="grid gap-3 sm:grid-cols-2">
               <legend className={`${label} mb-1`}>Source</legend>
               <div className="sm:col-span-2">
-                <label htmlFor="g-src" className="text-xs text-[#252923]/75">
+                <label htmlFor="g-src" className="text-xs text-[var(--ink)]/75">
                   Title
                 </label>
                 <input id="g-src" value={sourceTitle} maxLength={160} onChange={(e) => setSourceTitle(e.target.value)} className={field} />
               </div>
               <div>
-                <label htmlFor="g-url" className="text-xs text-[#252923]/75">
+                <label htmlFor="g-url" className="text-xs text-[var(--ink)]/75">
                   Link (https)
                 </label>
                 <input id="g-url" type="url" value={sourceUrl} maxLength={400} onChange={(e) => setSourceUrl(e.target.value)} className={field} />
               </div>
               <div>
-                <label htmlFor="g-lic" className="text-xs text-[#252923]/75">
+                <label htmlFor="g-lic" className="text-xs text-[var(--ink)]/75">
                   Licence
                 </label>
                 <input
@@ -222,7 +222,7 @@ export function GeneratePage() {
               <button
                 type="submit"
                 disabled={generating}
-                className="cursor-pointer rounded-md bg-[#252923] px-5 py-2.5 font-medium text-[#F4F2EC] hover:bg-[#3a3f37] disabled:cursor-wait disabled:opacity-60"
+                className="cursor-pointer rounded-md bg-[var(--ink)] px-5 py-2.5 font-medium text-[var(--paper)] hover:bg-[var(--ink-hover)] disabled:cursor-wait disabled:opacity-60"
               >
                 {generating ? 'Generating…' : 'Generate lesson'}
               </button>
@@ -240,11 +240,11 @@ export function GeneratePage() {
           tabIndex={-1}
           aria-label="Generated lesson"
           aria-busy={generating}
-          className="h-fit rounded-xl border border-[#252923]/15 bg-white p-6 outline-none lg:mt-16"
+          className="h-fit rounded-xl border border-[var(--ink)]/15 bg-[var(--surface)] p-6 outline-none lg:mt-16"
         >
           {phase.kind === 'idle' && (
-            <div className="text-sm leading-relaxed text-[#252923]/70">
-              <p className="font-medium text-[#252923]">Your lesson will appear here.</p>
+            <div className="text-sm leading-relaxed text-[var(--ink)]/70">
+              <p className="font-medium text-[var(--ink)]">Your lesson will appear here.</p>
               <p className="mt-2">
                 Generation usually takes 10–40 seconds. If the AI service is unreachable, Sherpa returns its reviewed sample lesson
                 and labels it as an offline fallback.
@@ -254,11 +254,11 @@ export function GeneratePage() {
           {phase.kind === 'generating' && (
             <div role="status">
               <p className="font-medium">Generating and validating your lesson…</p>
-              <p className="mt-1 text-sm text-[#252923]/70">
+              <p className="mt-1 text-sm text-[var(--ink)]/70">
                 Elapsed: <Elapsed since={phase.startedAt} />. Each step is checked against the simulator before it’s shown.
               </p>
-              <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-[#F4F2EC]">
-                <div className="h-full w-1/3 animate-pulse rounded-full bg-[#56764B]" />
+              <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-[var(--paper)]">
+                <div className="h-full w-1/3 animate-pulse rounded-full bg-[var(--accent)]" />
               </div>
             </div>
           )}
@@ -266,7 +266,7 @@ export function GeneratePage() {
             <div role="alert">
               <p className="font-medium text-red-800">{phase.message}</p>
               {phase.details && phase.details.length > 0 && (
-                <ul className="mt-2 list-disc space-y-0.5 pl-5 text-xs text-[#252923]/75">
+                <ul className="mt-2 list-disc space-y-0.5 pl-5 text-xs text-[var(--ink)]/75">
                   {phase.details.slice(0, 8).map((d) => (
                     <li key={`${d.path}-${d.message}`}>
                       {d.path ? <code>{d.path}</code> : null} {d.message}
@@ -278,7 +278,7 @@ export function GeneratePage() {
                 <button
                   type="button"
                   onClick={() => void submit()}
-                  className="mt-4 cursor-pointer rounded-md border border-[#252923]/20 px-4 py-2 text-sm font-medium hover:bg-[#F4F2EC]"
+                  className="mt-4 cursor-pointer rounded-md border border-[var(--ink)]/20 px-4 py-2 text-sm font-medium hover:bg-[var(--paper)]"
                 >
                   Try again
                 </button>
@@ -290,7 +290,7 @@ export function GeneratePage() {
               <p
                 className={[
                   'inline-block rounded px-2 py-0.5 text-xs font-medium',
-                  phase.source === 'live' ? 'bg-[#CEDCC5] text-[#252923]' : 'bg-[#f3e6c8] text-[#5c4413]',
+                  phase.source === 'live' ? 'bg-[var(--sage)] text-[var(--ink)]' : 'bg-[var(--warn-bg)] text-[var(--warn-ink)]',
                 ].join(' ')}
               >
                 {phase.source === 'live'
@@ -298,22 +298,22 @@ export function GeneratePage() {
                   : 'Offline fallback — the AI service was unavailable, so this is Sherpa’s reviewed sample lesson, not one built from your text'}
               </p>
               <h2 className="mt-3 font-serif text-2xl">{phase.lesson.title}</h2>
-              <p className="mt-1 text-sm text-[#252923]/75">{phase.lesson.description}</p>
-              <p className="mt-2 text-xs text-[#252923]/75">
+              <p className="mt-1 text-sm text-[var(--ink)]/75">{phase.lesson.description}</p>
+              <p className="mt-2 text-xs text-[var(--ink)]/75">
                 {phase.lesson.difficulty} · {phase.lesson.steps.length} steps · about {phase.lesson.estimatedDuration} min
               </p>
               <ol className="mt-4 space-y-2">
                 {phase.lesson.steps.map((s, i) => (
-                  <li key={s.id} className="rounded-md border border-[#252923]/10 px-3 py-2">
+                  <li key={s.id} className="rounded-md border border-[var(--ink)]/10 px-3 py-2">
                     <p className="text-sm font-medium">
                       {i + 1}. {s.title}
                     </p>
-                    <p className="text-xs leading-relaxed text-[#252923]/70">{s.narration}</p>
+                    <p className="text-xs leading-relaxed text-[var(--ink)]/70">{s.narration}</p>
                   </li>
                 ))}
               </ol>
-              <div className="mt-4 text-xs text-[#252923]/70">
-                <p className="font-medium text-[#252923]/85">Sources</p>
+              <div className="mt-4 text-xs text-[var(--ink)]/70">
+                <p className="font-medium text-[var(--ink)]/85">Sources</p>
                 {phase.lesson.sources.map((s) => (
                   <p key={s.title}>
                     {s.url ? (
@@ -331,11 +331,11 @@ export function GeneratePage() {
                 <button
                   type="button"
                   onClick={launch}
-                  className="cursor-pointer rounded-md bg-[#252923] px-4 py-2 font-medium text-[#F4F2EC] hover:bg-[#3a3f37]"
+                  className="cursor-pointer rounded-md bg-[var(--ink)] px-4 py-2 font-medium text-[var(--paper)] hover:bg-[var(--ink-hover)]"
                 >
                   Open in the player
                 </button>
-                <Link to="/courses/cad-fundamentals" className="rounded-md border border-[#252923]/20 px-4 py-2 font-medium hover:bg-[#F4F2EC]">
+                <Link to="/courses/cad-fundamentals" className="rounded-md border border-[var(--ink)]/20 px-4 py-2 font-medium hover:bg-[var(--paper)]">
                   See reviewed CAD lessons
                 </Link>
               </div>

@@ -4,6 +4,8 @@ import { useMemo } from 'react'
 import type { SimulatorAdapter } from '../../engine/simulatorAdapter'
 import type { PracticeBase, PracticeSim } from '../../simulators/practice/types'
 import { LessonPlayer } from './LessonPlayer'
+import type { AnySimAction } from './simulatorAdapters'
+import type { AnySimState } from './completionSummary'
 
 /** Plays a lesson on one of the lightweight per-course practice simulators. */
 export function PracticeLessonPlayer<S extends PracticeBase>({ lesson, sim }: { lesson: Lesson; sim: PracticeSim<S> }) {
@@ -20,15 +22,18 @@ export function PracticeLessonPlayer<S extends PracticeBase>({ lesson, sim }: { 
   )
   const View = sim.View
   return (
-    <LessonPlayer<S, PracticeAction>
+    <LessonPlayer
       lesson={lesson}
-      tool={sim.id}
-      adapter={adapter}
-      renderSimulator={({ state, onAction, highlightedTarget }) => (
-        <View state={state} onAction={onAction} highlightedTarget={highlightedTarget} />
-      )}
-      summarize={sim.summarize ?? ((l) => `Lesson complete — ${l.title}.`)}
-      guideTarget={sim.guide}
+      practice={{
+        adapter: adapter as unknown as SimulatorAdapter<AnySimState, AnySimAction>,
+        renderSimulator: ({ state, onAction, highlightedTarget }) => (
+          <View state={state as unknown as S} onAction={onAction} highlightedTarget={highlightedTarget} />
+        ),
+        summarize: sim.summarize
+          ? (l, state) => sim.summarize!(l, state as unknown as S)
+          : (l) => `Lesson complete — ${l.title}.`,
+        guideTarget: sim.guide ? (step, state) => sim.guide!(step, state as unknown as S) : undefined,
+      }}
     />
   )
 }

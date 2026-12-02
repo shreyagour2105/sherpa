@@ -1,0 +1,14 @@
+node_modules
+*/node_modules
+.git
+.github
+.githooks
+.env
+.env.*
+*.bundle
+*.zip
+test-results
+playwright-report
+frontend/dist
+shared/dist
+backend/dist

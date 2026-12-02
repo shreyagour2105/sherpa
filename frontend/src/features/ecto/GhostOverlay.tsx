@@ -171,6 +171,7 @@ function GhostCursor({ rect, action, label, from, onRest }: GhostCursorProps) {
       className="absolute left-0 top-0"
       data-testid="ghost-cursor"
       data-ghost-action={type}
+      data-ghost-state={done ? 'rest' : 'moving'}
       initial={{ x: plan.start.x, y: plan.start.y, opacity: 0 }}
       animate={
         done

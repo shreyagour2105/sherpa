@@ -8,6 +8,7 @@ import { loadConfig } from '../src/config'
 import { loadContent } from '../src/content/store'
 import type { Deps } from '../src/deps'
 import { createObservabilityStore } from '../src/observability/store'
+import { AiDiagnostics } from '../src/services/aiReliability'
 import { AudioCache } from '../src/services/audioCache'
 import type { VoiceClient } from '../src/services/elevenlabs'
 import type { LlmClient, LlmRequest, LlmResult } from '../src/services/llm'
@@ -69,6 +70,8 @@ export async function makeApp(over: Partial<Deps> & { env?: Record<string, strin
     runtimeAudio: new AudioCache(mkdtempSync(path.join(tmpdir(), 'sherpa-test-audio-'))),
     generated: new Map(),
     observability: await createObservabilityStore(config, log),
+    ai: new AiDiagnostics(),
+    instance: { startedAt: new Date().toISOString(), workspace: 'test' },
     ...rest,
   }
   return { app: createApp(deps), deps }

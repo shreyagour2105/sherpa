@@ -14,3 +14,9 @@ export async function liveVoiceConfigured(): Promise<boolean> {
   const health = await serverHealth()
   return health?.integrations.elevenlabs === 'configured'
 }
+
+/** Forget the cached health, e.g. after the learner retries once the server is back. */
+export function refreshHealth(): Promise<HealthResponse | null> {
+  cached = null
+  return serverHealth()
+}

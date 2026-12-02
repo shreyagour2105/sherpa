@@ -12,3 +12,22 @@ export * from './simulators/octave-sim'
 export * from './simulators/digital-electronics-sim'
 export * from './simulators/arduino-sim'
 export * from './simulators/practice'
+export * from './offlineTutor'
+export {
+  evaluateSafeArithmetic,
+  extractArithmeticExpression,
+  isChallengeOrAssessmentContext,
+  isAssessmentOverrideAttempt,
+  sanitizeTutorHistory,
+  diagnoseSimulatorIssue,
+  matchFaq,
+  resolveOfflineEctoResponse,
+  type FaqEntryLike,
+  type HistoryTurnLike,
+  type EctoIntent,
+  type OfflineEctoResult,
+  type Diagnosis,
+} from './ectoIntelligence'
+export * from './speechNormalize'
+export * from './assessment'
+export * from './auth'

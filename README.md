@@ -109,11 +109,11 @@ npm run test:e2e     # Playwright + Axe Core browser suite
 
 ### Recent Commits
 
-- `5c44176 whack: add live application observability dashboard`
-- `585f72d Merge origin/feat/all-courses into integration/all-teams-2026-12-02`
-- `c706704 Merge feat/electronics-content-security (canonical Arduino course) into integration/all-teams-2026-12-02`
-- `276a6a5 Merge feat/frontend-ux into integration/all-teams-2026-12-02`
-- `82b81bf Merge feat/final-integration into integration/all-teams-2026-12-02`
+- `8a073e8 unbreak: use single-owner PKCE/implicit OAuth callback processing with detectSessionInUrl disabled`
+- `95652fe scribble: update generated README sections [skip ci]`
+- `2347de1 unbreak: prevent OAuth callback infinite loading with deduplicated PKCE exchange and timeout`
+- `7f1d5e0 scribble: update generated README sections [skip ci]`
+- `f52fbbc unbreak: pass Vite Supabase build args in Docker and support JWKS/runtime auth config`
 
 ### wHACKiest Commit Prefixes
 

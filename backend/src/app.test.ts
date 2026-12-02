@@ -1,6 +1,6 @@
 import type { AddressInfo } from 'node:net'
 import type { Server } from 'node:http'
-import { ApiErrorSchema, GenerateLessonResponseSchema, HealthResponseSchema, SIMULATOR_IDS, TutorAnswerSchema, type SimulatorId } from '@sherpa/shared'
+import { ApiErrorSchema, GenerateLessonResponseSchema, HealthResponseSchema, SIMULATOR_IDS, TutorAnswerSchema, TutorHintResponseSchema, type SimulatorId } from '@sherpa/shared'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { buildDeps, createApp } from './app'
@@ -285,6 +285,157 @@ describe('sherpa api scaffold', () => {
       expect(parsed.answer).toBe('2 + 3 is 5.')
     } finally {
       deps.llm = prevLlm
+    }
+  })
+
+  it('serves built frontend SPA routes and assets while keeping API 404s JSON and missing assets 404', async () => {
+    const { mkdtemp, mkdir, writeFile, rm } = await import('node:fs/promises')
+    const { tmpdir } = await import('node:os')
+    const path = await import('node:path')
+    const dir = await mkdtemp(path.join(tmpdir(), 'sherpa-spa-test-'))
+    await mkdir(path.join(dir, 'assets'), { recursive: true })
+    await writeFile(path.join(dir, 'index.html'), '<!doctype html><html><body><div id="root">sherpa-spa</div></body></html>')
+    await writeFile(path.join(dir, 'assets', 'app-123.js'), 'console.log("ok")')
+    await writeFile(path.join(dir, 'assets', 'app-123.css'), 'body{margin:0}')
+
+    const spaDeps = await buildDeps(loadConfig({ PORT: '0', NODE_ENV: 'test', FRONTEND_DIR: dir }))
+    const spaServer = await new Promise<Server>((resolve) => {
+      const s = createApp(spaDeps).listen(0, () => resolve(s))
+    })
+    const spaBase = `http://127.0.0.1:${(spaServer.address() as AddressInfo).port}`
+
+    try {
+      for (const route of ['/', '/courses', '/learn/de-and-gate']) {
+        const res = await fetch(`${spaBase}${route}`)
+        expect(res.status).toBe(200)
+        expect(res.headers.get('content-type')).toContain('text/html')
+        expect(await res.text()).toContain('sherpa-spa')
+      }
+
+      const js = await fetch(`${spaBase}/assets/app-123.js`)
+      expect(js.status).toBe(200)
+      expect(js.headers.get('cache-control')).toContain('immutable')
+      expect(await js.text()).toContain('console.log("ok")')
+
+      const css = await fetch(`${spaBase}/assets/app-123.css`)
+      expect(css.status).toBe(200)
+      expect(css.headers.get('cache-control')).toContain('immutable')
+
+      const health = await fetch(`${spaBase}/api/health`)
+      expect(health.status).toBe(200)
+      expect(HealthResponseSchema.parse(await health.json()).status).toBe('ok')
+
+      const apiMissing = await fetch(`${spaBase}/api/does-not-exist`)
+      expect(apiMissing.status).toBe(404)
+      expect(ApiErrorSchema.parse(await apiMissing.json()).error.code).toBe('NOT_FOUND')
+
+      const assetMissing = await fetch(`${spaBase}/assets/missing.js`)
+      expect(assetMissing.status).toBe(404)
+      expect(await assetMissing.text()).not.toContain('sherpa-spa')
+
+      const mapMissing = await fetch(`${spaBase}/index.js.map`)
+      expect(mapMissing.status).toBe(404)
+    } finally {
+      await new Promise<void>((resolve) => spaServer.close(() => resolve()))
+      await rm(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('forwards bounded conversation history to the LLM and provides simulator-aware hints across all five courses', async () => {
+    const testServer = await new Promise<Server>((resolve) => {
+      const s = createApp(deps).listen(0, () => resolve(s))
+    })
+    const testBase = `http://127.0.0.1:${(testServer.address() as AddressInfo).port}`
+    const postLocal = (path: string, body: unknown) =>
+      fetch(`${testBase}${path}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+
+    try {
+      const deLesson = deps.content.lessons.get('de-and-gate')!
+      const step = deLesson.steps[0]
+      const deContext = {
+        lessonId: deLesson.id,
+        lessonTitle: deLesson.title,
+        simulator: 'digital-electronics-sim' as const,
+        stepId: step.id,
+        stepIndex: 0,
+        stepCount: deLesson.steps.length,
+        stepTitle: step.title,
+        stepNarration: step.narration,
+        stepHint: step.hint,
+        commonMistake: step.commonMistake,
+        lessonStatus: 'in_progress' as const,
+        simulatorState: { mode: 'single-gate', 'gate.type': 'AND', 'input.a': 0, 'input.b': 1, 'output.value': 0 },
+        lastAction: null,
+        lastValidationFailure: null,
+        incorrectAttempts: 0,
+      }
+
+      // Offline DE + Git FAQs
+      const deAnd = await postLocal('/api/tutor/ask', { question: 'When does an AND gate output 1?', context: deContext })
+      expect(deAnd.status).toBe(200)
+      expect(TutorAnswerSchema.parse(await deAnd.json()).answer).toMatch(/every input is 1|both Input A and Input B are 1/i)
+
+      const deMorgan = await postLocal('/api/tutor/ask', { question: "Explain De Morgan's theorem.", context: deContext })
+      expect(deMorgan.status).toBe(200)
+      expect(TutorAnswerSchema.parse(await deMorgan.json()).answer).toContain('NOT (A AND B)')
+
+      // History forwarding to LLM
+      const prevLlm = deps.llm
+      let seenPrompt = ''
+      deps.llm = {
+        modelId: 'gemini:gemini-3.1-flash-lite',
+        complete: async ({ user }) => {
+          seenPrompt = user
+          return { text: JSON.stringify({ answer: 'A half-adder uses XOR for Sum and AND for Carry.' }), latencyMs: 5 }
+        },
+      }
+      try {
+        const res = await postLocal('/api/tutor/ask', {
+          question: 'How does that relate to a half-adder?',
+          context: deContext,
+          history: [
+            { role: 'learner', text: 'When does an AND gate output 1?' },
+            { role: 'ecto', text: 'Only when both inputs are 1.' },
+          ],
+        })
+        expect(res.status).toBe(200)
+        expect(TutorAnswerSchema.parse(await res.json()).source).toBe('live')
+        expect(seenPrompt).toContain('Recent conversation')
+        expect(seenPrompt).toContain('Learner: When does an AND gate output 1?')
+      } finally {
+        deps.llm = prevLlm
+      }
+
+      // Simulator-aware hint for Git when repo is uninitialized
+      const gitLesson = deps.content.lessons.get('git-init')!
+      const gitHint = await postLocal('/api/tutor/hint', {
+        reason: 'requested',
+        context: {
+          lessonId: gitLesson.id,
+          lessonTitle: gitLesson.title,
+          simulator: 'git-sim',
+          stepId: gitLesson.steps[1]?.id ?? gitLesson.steps[0].id,
+          stepIndex: 0,
+          stepCount: gitLesson.steps.length,
+          stepTitle: gitLesson.steps[0].title,
+          stepNarration: gitLesson.steps[0].narration,
+          stepHint: gitLesson.steps[0].hint,
+          commonMistake: gitLesson.steps[0].commonMistake,
+          lessonStatus: 'in_progress',
+          simulatorState: { initialized: false, 'staged.count': 0 },
+          lastAction: null,
+          lastValidationFailure: null,
+          incorrectAttempts: 0,
+        },
+      })
+      expect(gitHint.status).toBe(200)
+      expect(TutorHintResponseSchema.parse(await gitHint.json()).hint).toContain('git init')
+    } finally {
+      await new Promise<void>((resolve) => testServer.close(() => resolve()))
     }
   })
 })

@@ -122,7 +122,8 @@ describe('POST /api/tutor/ask', () => {
     expect(faq.body.answer).toMatch(/finished sketch profile/)
     const none = await request(app).post('/api/tutor/ask').send({ ...ask, question: 'Explain quaternions in depth' })
     expect(none.body.source).toBe('fallback')
-    expect(none.body.answer).toMatch(/Offline guidance/)
+    expect(none.body.answer).toMatch(/reviewed offline answer/)
+    expect(none.body.notice).toMatchObject({ category: 'not_configured', offlineAnswerAvailable: false })
   })
 
   it('falls back when the model output is invalid twice', async () => {

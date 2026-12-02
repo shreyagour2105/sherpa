@@ -410,6 +410,145 @@
       "answer": "plot(x, y) needs x and y vectors of the exact same length. Generate x with linspace or a colon range, compute y from x, and call plot(x, y)."
     },
     {
+      "id": "de-and-output",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "and gate",
+          "and-gate"
+        ],
+        [
+          "output",
+          "when",
+          "one",
+          "high",
+          "true"
+        ]
+      ],
+      "answer": "An AND gate outputs 1 only when every input is 1. With two inputs that is just the row A = 1, B = 1; the other three combinations give 0.",
+      "suggestedTarget": "de.gate.and"
+    },
+    {
+      "id": "de-or-vs-xor",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "xor"
+        ],
+        [
+          "or",
+          "differ",
+          "difference",
+          "versus",
+          "vs"
+        ]
+      ],
+      "answer": "OR outputs 1 when at least one input is 1, including when both are. XOR (exclusive OR) outputs 1 only when the inputs are different, so 1 and 1 gives 0 for XOR but 1 for OR.",
+      "suggestedTarget": "de.gate.xor"
+    },
+    {
+      "id": "de-half-adder",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "half-adder",
+          "half adder"
+        ],
+        [
+          "how",
+          "work",
+          "explain",
+          "sum",
+          "carry",
+          "what"
+        ]
+      ],
+      "answer": "A half-adder adds two bits. Sum = A XOR B, which is 1 when exactly one input is 1. Carry = A AND B, which is 1 only when both are 1. So 1 + 1 gives Sum 0 and Carry 1: binary 10, which is 2.",
+      "suggestedTarget": "de.mode.half-adder"
+    },
+    {
+      "id": "de-nand-universal",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "nand",
+          "nor"
+        ],
+        [
+          "universal",
+          "any",
+          "every",
+          "why",
+          "only"
+        ]
+      ],
+      "answer": "NAND and NOR are called universal gates because any logic function can be built from just one of them. For example, a NAND with both inputs tied together acts as NOT, and NOT after NAND gives AND.",
+      "suggestedTarget": "de.gate.nand"
+    },
+    {
+      "id": "de-truth-table-rows",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "truth table"
+        ],
+        [
+          "rows",
+          "how many",
+          "combinations",
+          "size"
+        ]
+      ],
+      "answer": "A truth table has one row for every combination of inputs: 2 to the power of the number of inputs. Two inputs give 4 rows (00, 01, 10, 11); three inputs give 8.",
+      "suggestedTarget": "de.truth-table.generate"
+    },
+    {
+      "id": "de-xnor",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "xnor"
+        ],
+        [
+          "what",
+          "mean",
+          "when",
+          "output",
+          "does"
+        ]
+      ],
+      "answer": "XNOR is the opposite of XOR: it outputs 1 when both inputs are the same (00 or 11) and 0 when they differ. That makes it an equality checker for single bits.",
+      "suggestedTarget": "de.gate.xnor"
+    },
+    {
+      "id": "git-fetch-vs-pull",
+      "simulators": [
+        "git-sim",
+        "github-sim"
+      ],
+      "keywordGroups": [
+        [
+          "fetch"
+        ],
+        [
+          "pull"
+        ]
+      ],
+      "answer": "git fetch downloads new commits from the remote but doesn't change your branch or files. git pull does a fetch and then merges (or rebases) those commits into your current branch. This practice terminal supports git fetch and git merge, so you can do the two halves of a pull separately and see each one."
+    },
+    {
       "id": "git-why-stage",
       "simulators": [
         "git-sim"
@@ -418,15 +557,156 @@
         [
           "stage",
           "staging",
-          "git add"
+          "git add",
+          "index"
         ],
         [
           "why",
           "what",
+          "purpose",
           "before"
         ]
       ],
-      "answer": "Staging lets you choose exactly what goes into the next commit. You might change three files but only want two in this snapshot — git add picks them, git commit saves them with one message. git status shows what's staged."
+      "answer": "Staging with git add lets you choose exactly which changes go into the next commit. You can edit several files but commit only the ones that belong together, with one clear message. git status shows what is staged."
+    },
+    {
+      "id": "gh-open-pr",
+      "simulators": [
+        "github-sim"
+      ],
+      "keywordGroups": [
+        [
+          "pull request"
+        ],
+        [
+          "open",
+          "create",
+          "make",
+          "how",
+          "start",
+          "new"
+        ]
+      ],
+      "answer": "A pull request proposes merging the commits on one branch into another, usually main. Commit your changes on a branch first, then open the pull request from that branch, describe what changed and why, and ask for a review."
+    },
+    {
+      "id": "gh-fork-vs-clone",
+      "simulators": [
+        "github-sim",
+        "git-sim"
+      ],
+      "keywordGroups": [
+        [
+          "fork"
+        ],
+        [
+          "clone",
+          "difference",
+          "vs",
+          "versus",
+          "why"
+        ]
+      ],
+      "answer": "A fork is your own copy of someone else's repository on GitHub, so you can change it without write access to theirs. A clone is a copy of a repository on your computer. People often fork a project, clone their fork, make changes and then open a pull request back to the original."
+    },
+    {
+      "id": "git-undo-commit",
+      "simulators": [
+        "git-sim",
+        "github-sim"
+      ],
+      "keywordGroups": [
+        [
+          "undo",
+          "revert",
+          "reset"
+        ],
+        [
+          "commit"
+        ]
+      ],
+      "answer": "Use git revert <commit> to safely create a new commit that undoes an earlier commit without rewriting shared history, or git reset --soft HEAD~1 locally to uncommit while keeping staged changes."
+    },
+    {
+      "id": "de-and-gate",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "and"
+        ],
+        [
+          "gate",
+          "output",
+          "when",
+          "high",
+          "true",
+          "truth"
+        ]
+      ],
+      "answer": "An AND gate outputs 1 (HIGH) only when both Input A and Input B are 1. If either input is 0, the output is 0 (LOW).",
+      "suggestedTarget": "de.gate.and"
+    },
+    {
+      "id": "de-output-low",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "output"
+        ],
+        [
+          "low",
+          "zero",
+          "off",
+          "false"
+        ]
+      ],
+      "answer": "Check your active gate and input toggles: for an AND gate, both Input A and Input B must be 1 for the output to go HIGH (1).",
+      "suggestedTarget": "de.input.a"
+    },
+    {
+      "id": "de-half-adder",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "half-adder",
+          "half adder"
+        ],
+        [
+          "how",
+          "work",
+          "explain",
+          "sum",
+          "carry",
+          "what"
+        ]
+      ],
+      "answer": "A half-adder adds two 1-bit inputs A and B using an XOR gate for the Sum (A XOR B) and an AND gate for the Carry (A AND B).",
+      "suggestedTarget": "de.mode.half-adder"
+    },
+    {
+      "id": "de-demorgan",
+      "simulators": [
+        "digital-electronics-sim"
+      ],
+      "keywordGroups": [
+        [
+          "morgan",
+          "demorgan"
+        ],
+        [
+          "theorem",
+          "law",
+          "explain",
+          "what"
+        ]
+      ],
+      "answer": "De Morgan's theorem states that NOT (A AND B) equals (NOT A) OR (NOT B), and NOT (A OR B) equals (NOT A) AND (NOT B)."
     },
     {
       "id": "linux-what-command",
@@ -482,7 +762,7 @@
           "syntaxerror"
         ]
       ],
-      "answer": "Read a Python error from the bottom up. The last line names the error type and what went wrong — for example TypeError: can only concatenate str (not \"int\") to str means you tried to join text and a number; wrap the number in str()."
+      "answer": "Read a Python error from the bottom up. The last line names the error type and what went wrong ΓÇö for example TypeError: can only concatenate str (not \"int\") to str means you tried to join text and a number; wrap the number in str()."
     },
     {
       "id": "c-compiler-error",
@@ -515,7 +795,7 @@
           "loop"
         ]
       ],
-      "answer": "setup() runs once when the board powers up or resets — use it to configure pins and start Serial. loop() then runs over and over for as long as the board has power, so it holds the behaviour you want repeated."
+      "answer": "setup() runs once when the board powers up or resets ΓÇö use it to configure pins and start Serial. loop() then runs over and over for as long as the board has power, so it holds the behaviour you want repeated."
     },
     {
       "id": "kicad-footprint",
@@ -575,42 +855,7 @@
           "modifier"
         ]
       ],
-      "answer": "A modifier changes how an object looks without changing its original mesh. You can adjust it, reorder it or remove it at any time — Bevel rounds edges, Subdivision smooths the shape, Mirror copies one half to the other."
-    },
-    {
-      "id": "de-half-adder",
-      "simulators": [
-        "digital-electronics-sim"
-      ],
-      "keywordGroups": [
-        [
-          "half-adder",
-          "half adder"
-        ],
-        [
-          "sum",
-          "carry",
-          "how"
-        ]
-      ],
-      "answer": "A half-adder adds two bits. Sum is A XOR B: 1 when exactly one input is 1. Carry is A AND B: 1 only when both are 1. So 1 + 1 gives Sum 0 and Carry 1 — binary 10, which is 2."
-    },
-    {
-      "id": "de-truth-table-rows",
-      "simulators": [
-        "digital-electronics-sim"
-      ],
-      "keywordGroups": [
-        [
-          "truth table"
-        ],
-        [
-          "rows",
-          "how many",
-          "many"
-        ]
-      ],
-      "answer": "A truth table has one row for every combination of inputs: 2 to the power of the number of inputs. Two inputs give 4 rows (00, 01, 10, 11); a single-input NOT gate gives 2."
+      "answer": "A modifier changes how an object looks without changing its original mesh. You can adjust it, reorder it or remove it at any time ΓÇö Bevel rounds edges, Subdivision smooths the shape, Mirror copies one half to the other."
     },
     {
       "id": "de-or-xor",
@@ -627,23 +872,6 @@
         ]
       ],
       "answer": "OR outputs 1 when at least one input is 1, including when both are. XOR (exclusive OR) outputs 1 only when the inputs are different, so 1 and 1 gives 0."
-    },
-    {
-      "id": "de-and-output",
-      "simulators": [
-        "digital-electronics-sim"
-      ],
-      "keywordGroups": [
-        [
-          "and gate"
-        ],
-        [
-          "output",
-          "when",
-          "one"
-        ]
-      ],
-      "answer": "An AND gate outputs 1 only when every input is 1. With two inputs, that's just the 1, 1 row; every other combination gives 0."
     }
   ]
 }

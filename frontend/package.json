@@ -17,6 +17,7 @@
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@sherpa/shared": "0.1.0",
+    "@supabase/supabase-js": "^2.120.0",
     "lucide-react": "^1.85.0",
     "mathjs": "^15.3.0",
     "motion": "^14.14.0",

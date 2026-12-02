@@ -31,6 +31,8 @@ export interface CurriculumItem {
   id: string
   title: string
   lessonId?: string
+  /** Opens a challenge-lab style independent assessment (see features/learning/assessments.ts). */
+  assessmentId?: string
   status: 'available' | 'upcoming'
   note?: string
 }
@@ -130,9 +132,9 @@ const INPUTS: CourseInput[] = [
         title: 'Module 4: Practical Projects',
         summary: 'Apply your skills independently.',
         items: [
-          { id: 'cad-name-tag', title: 'Design a 3D printable name tag', status: 'upcoming', note: 'Requires 3D text engraving' },
+          { id: 'cad-name-tag', title: 'Design a 3D printable name tag', assessmentId: 'cad-name-tag', status: 'available', note: 'Independent project: plate, key-ring hole and label recess' },
           { id: 'cad-mounting-bracket', title: 'Design a mounting bracket', lessonId: 'cad-mounting-bracket', status: 'available' },
-          { id: 'cad-independent-challenge', title: 'Independent modelling challenge', status: 'upcoming', note: 'Requires multi-feature support' },
+          { id: 'cad-independent-challenge', title: 'Independent modelling challenge', assessmentId: 'cad-independent-challenge', status: 'available', note: 'Independent project: a mounting plate with five holes' },
         ],
       },
     ],
@@ -408,7 +410,7 @@ const INPUTS: CourseInput[] = [
     title: 'C Programming',
     category: 'Programming',
     description:
-      'Edit, compile and run C programs in a practice editor and terminal. Read compiler errors, rebuild after every change and see why types matter in arithmetic.',
+      'Edit, compile and run C programs in a practice editor and terminal. Read compiler errors, rebuild after every change, see why types matter in arithmetic and take your first look at pointers and memory.',
     difficulty: 'Intermediate',
     prerequisites: ['Basic programming in any language helps'],
     objectives: [

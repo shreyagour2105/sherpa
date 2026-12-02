@@ -1,6 +1,4 @@
 import { z } from 'zod'
-import arduinoQuizRaw from '../../../../content/educational/arduino-quiz.json'
-import digitalElectronicsQuizRaw from '../../../../content/educational/digital-electronics-quiz.json'
 
 export const QUIZ_OPTION_KEYS = ['A', 'B', 'C', 'D'] as const
 export type QuizOptionKey = (typeof QUIZ_OPTION_KEYS)[number]
@@ -30,18 +28,24 @@ export type QuizQuestion = z.infer<typeof QuizQuestionSchema>
 
 const QuizBankSchema = z.array(QuizQuestionSchema).min(1)
 
-function parseBank(raw: unknown): readonly QuizQuestion[] {
-  const parsed = QuizBankSchema.safeParse(raw)
-  return parsed.success ? parsed.data : []
+/** Every course assessment is a reviewed JSON bank in content/educational/<course-id>-quiz.json. */
+const banks = import.meta.glob<unknown>('../../../../content/educational/*-quiz.json', { eager: true, import: 'default' })
+
+/** Bank filenames that predate the `<course-id>-quiz.json` convention. */
+const COURSE_ID_BY_BANK: Record<string, string> = {
+  arduino: 'arduino-basics',
 }
 
-const QUIZZES: Readonly<Record<string, readonly QuizQuestion[]>> = {
-  'digital-electronics': parseBank(digitalElectronicsQuizRaw),
-  'arduino-basics': parseBank(arduinoQuizRaw),
+const QUIZZES = new Map<string, readonly QuizQuestion[]>()
+for (const [path, raw] of Object.entries(banks)) {
+  const slug = /([a-z0-9-]+)-quiz\.json$/.exec(path)?.[1]
+  const courseId = slug ? (COURSE_ID_BY_BANK[slug] ?? slug) : undefined
+  const parsed = QuizBankSchema.safeParse(raw)
+  if (courseId && parsed.success) QUIZZES.set(courseId, parsed.data)
 }
 
 export function getQuizForCourse(courseId: string): readonly QuizQuestion[] {
-  return QUIZZES[courseId] ?? []
+  return QUIZZES.get(courseId) ?? []
 }
 
 export interface QuizCheckResult {

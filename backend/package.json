@@ -15,6 +15,7 @@
     "audio:pregen": "tsx scripts/pregenerate-audio.ts",
     "validate:content": "tsx scripts/validate-content.ts",
     "check:gemini": "tsx scripts/check-gemini.ts",
+    "check:ecto-live": "tsx scripts/check-ecto-live.ts",
     "list:voices": "tsx scripts/list-voices.ts",
     "setup": "tsx scripts/setup.ts"
   },
@@ -26,6 +27,7 @@
     "dotenv": "^16.6.1",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.5",
+    "jose": "^6.2.19",
     "multer": "^2.5.0",
     "pino": "^9.14.0",
     "tsx": "^4.23.15",

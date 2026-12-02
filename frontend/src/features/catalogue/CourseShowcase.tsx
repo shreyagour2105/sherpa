@@ -35,94 +35,86 @@ const SHOT: Record<string, string> = {
 
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
 
-function Media({ course }: { course: Course }) {
+function Panel({ course }: { course: Course }) {
   const reduceMotion = useReducedMotion()
   const media = MEDIA[course.id]
   const shot = SHOT[course.id]
-  const frame = 'overflow-hidden rounded-xl border border-[#252923]/15 bg-white shadow-[0_24px_60px_-34px_rgba(37,41,35,0.5)]'
-  if (media) {
-    return (
-      <figure className={frame}>
-        <video
-          key={media.video}
-          className="block aspect-[16/10] w-full bg-[#F4F2EC] object-cover"
-          src={asset(media.video)}
-          poster={asset(media.poster)}
-          autoPlay={!reduceMotion}
-          muted
-          loop
-          playsInline
-          controls={Boolean(reduceMotion)}
-          aria-label={media.label}
-        />
-        <figcaption className="border-t border-[#252923]/10 px-4 py-2.5 text-xs text-[#252923]/75">Recorded from the working lesson.</figcaption>
-      </figure>
-    )
-  }
-  if (shot) {
-    return (
-      <figure className={frame}>
-        <img
-          key={course.id}
-          className="block aspect-[16/10] w-full bg-[#F4F2EC] object-cover object-top"
-          src={asset(`media/sherpa-${course.id}.jpg`)}
-          alt={shot}
-          loading="lazy"
-          width={1280}
-          height={800}
-        />
-        <figcaption className="border-t border-[#252923]/10 px-4 py-2.5 text-xs text-[#252923]/75">Screenshot of the working lesson.</figcaption>
-      </figure>
-    )
-  }
-  return null
-}
-
-function Panel({ course }: { course: Course }) {
   const minutes = courseMinutes(course)
   return (
-    <div>
-      <Media course={course} />
-      <div className="mt-7 grid gap-6 xl:grid-cols-[1fr_0.9fr]">
-        <div>
-          <p className="text-sm text-[#252923]/75">
-            {course.category} · {course.lessonIds.length} interactive lessons{minutes ? ` · about ${minutes} minutes` : ''} · {course.difficulty}
-          </p>
-          <h3 className="mt-2 font-serif text-3xl tracking-tight">{course.title}</h3>
-          <p className="mt-3 leading-relaxed text-[#252923]/80">{course.description}</p>
-        </div>
-        <div>
-          <ul className="space-y-1.5 text-[#252923]/85">
-            {course.objectives.slice(0, 4).map((o) => (
-              <li key={o} className="flex gap-2">
-                <span aria-hidden="true" className="text-[#56764B]">
-                  —
-                </span>
-                {o}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <Link
-              to={`/learn/${course.lessonIds[0]}`}
-              className="rounded-md bg-[#252923] px-4 py-2.5 font-medium text-[#F4F2EC] hover:bg-[#3a3f37] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#56764B]"
-            >
-              Start the {course.shortTitle} course
-            </Link>
-            <Link to={`/courses/${course.id}`} className="rounded-md px-3 py-2.5 font-medium underline-offset-4 hover:underline">
-              See all lessons
-            </Link>
-          </div>
+    <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+      <div>
+        <p className="text-sm text-[var(--ink)]/75">
+          {course.lessonIds.length} interactive lessons{minutes ? ` · about ${minutes} minutes` : ''} · {course.difficulty}
+        </p>
+        <h3 className="mt-2 font-serif text-3xl tracking-tight">{course.title}</h3>
+        <p className="mt-3 leading-relaxed text-[var(--ink)]/80">{course.description}</p>
+        <ul className="mt-5 space-y-1.5 text-[var(--ink)]/85">
+          {course.objectives.slice(0, 4).map((o) => (
+            <li key={o} className="flex gap-2">
+              <span aria-hidden="true" className="text-[var(--accent)]">
+                —
+              </span>
+              {o}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-7 flex flex-wrap items-center gap-3">
+          <Link
+            to={`/learn/${course.lessonIds[0]}`}
+            className="rounded-md bg-[var(--ink)] px-4 py-2.5 font-medium text-[var(--paper)] hover:bg-[var(--ink-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+          >
+            Start the {course.shortTitle} course
+          </Link>
+          <Link to={`/courses/${course.id}`} className="rounded-md px-3 py-2.5 font-medium underline-offset-4 hover:underline">
+            See all lessons
+          </Link>
         </div>
       </div>
+      {media ? (
+        <figure className="overflow-hidden rounded-xl border border-[var(--ink)]/15 bg-[var(--surface)] shadow-[0_24px_60px_-34px_rgba(37,41,35,0.5)]">
+          <video
+            key={media.video}
+            className="block aspect-[16/10] w-full bg-[var(--paper)] object-cover"
+            src={asset(media.video)}
+            poster={asset(media.poster)}
+            autoPlay={!reduceMotion}
+            muted
+            loop
+            playsInline
+            controls={Boolean(reduceMotion)}
+            aria-label={media.label}
+          />
+          <figcaption className="border-t border-[var(--ink)]/10 px-4 py-2.5 text-xs text-[var(--ink)]/75">Recorded from the working lesson.</figcaption>
+        </figure>
+      ) : shot ? (
+        <figure className="overflow-hidden rounded-xl border border-[var(--ink)]/15 bg-[var(--surface)] shadow-[0_24px_60px_-34px_rgba(37,41,35,0.5)]">
+          <img
+            key={course.id}
+            className="block aspect-[16/10] w-full bg-[var(--paper)] object-cover object-top"
+            src={asset(`media/sherpa-${course.id}.jpg`)}
+            alt={shot}
+            loading="lazy"
+            width={1280}
+            height={800}
+          />
+          <figcaption className="border-t border-[var(--ink)]/10 px-4 py-2.5 text-xs text-[var(--ink)]/75">Screenshot of the working lesson.</figcaption>
+        </figure>
+      ) : (
+        <ol className="space-y-2 rounded-xl border border-[var(--ink)]/15 bg-[var(--surface)] p-5 text-sm">
+          {course.modules.map((m) => (
+            <li key={m.title}>
+              <span className="font-medium">{m.title}</span> — <span className="text-[var(--ink)]/75">{m.summary}</span>
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   )
 }
 
 /**
- * Every interactive course, one tab each: a vertical list beside a preview of
- * the selected course. Driven by the course registry, so a course appears here
- * the moment its simulator and lessons are ready.
+ * Every interactive course, one tab each. Driven by the course registry, so a
+ * course appears here the moment its simulator and lessons are ready.
  */
 export function CourseShowcase() {
   const interactive = COURSES.filter((c) => c.status === 'available')
@@ -147,58 +139,47 @@ export function CourseShowcase() {
 
   return (
     <div>
-      <div className="grid gap-8 lg:grid-cols-[14rem_1fr] lg:gap-12">
-        <div
-          role="tablist"
-          aria-label="Interactive courses"
-          aria-orientation="vertical"
-          onKeyDown={onKeyDown}
-          className="-mx-6 flex gap-1 overflow-x-auto px-6 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0"
-        >
-          {interactive.map((c, i) => (
-            <button
-              key={c.id}
-              ref={(el) => {
-                tabs.current[i] = el
-              }}
-              type="button"
-              role="tab"
-              id={`${baseId}-tab-${c.id}`}
-              aria-selected={i === active}
-              aria-controls={`${baseId}-panel`}
-              tabIndex={i === active ? 0 : -1}
-              onClick={() => setActive(i)}
-              className={[
-                'flex shrink-0 cursor-pointer items-baseline justify-between gap-4 rounded-full px-4 py-2 text-left text-sm whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#56764B] lg:rounded-lg',
-                i === active ? 'bg-[#252923] font-medium text-[#F4F2EC]' : 'text-[#252923]/80 hover:bg-[#F4F2EC] hover:text-[#252923]',
-              ].join(' ')}
-            >
-              {c.shortTitle}
-              <span aria-hidden="true" className={`hidden text-xs lg:inline ${i === active ? 'text-[#F4F2EC]/75' : 'text-[#252923]/75'}`}>
-                {c.lessonIds.length}
-              </span>
-            </button>
-          ))}
-        </div>
+      <div role="tablist" aria-label="Interactive courses" onKeyDown={onKeyDown} className="inline-flex flex-wrap gap-1 rounded-full border border-[var(--ink)]/15 bg-[var(--paper)] p-1">
+        {interactive.map((c, i) => (
+          <button
+            key={c.id}
+            ref={(el) => {
+              tabs.current[i] = el
+            }}
+            type="button"
+            role="tab"
+            id={`${baseId}-tab-${c.id}`}
+            aria-selected={i === active}
+            aria-controls={`${baseId}-panel`}
+            tabIndex={i === active ? 0 : -1}
+            onClick={() => setActive(i)}
+            className={[
+              'cursor-pointer rounded-full px-4 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]',
+              i === active ? 'bg-[var(--ink)] font-medium text-[var(--paper)]' : 'text-[var(--ink)]/80 hover:text-[var(--ink)]',
+            ].join(' ')}
+          >
+            {c.shortTitle}
+          </button>
+        ))}
+      </div>
 
-        <div role="tabpanel" id={`${baseId}-panel`} aria-labelledby={`${baseId}-tab-${course.id}`}>
-          <Panel course={course} />
-        </div>
+      <div role="tabpanel" id={`${baseId}-panel`} aria-labelledby={`${baseId}-tab-${course.id}`} className="mt-8">
+        <Panel course={course} />
       </div>
 
       {upcoming.length > 0 && (
-        <p className="mt-12 border-t border-[#252923]/10 pt-6 text-sm leading-relaxed text-[#252923]/75">
-          <span className="font-medium text-[#252923]">Next up: </span>
+        <p className="mt-12 border-t border-[var(--ink)]/10 pt-6 text-sm leading-relaxed text-[var(--ink)]/75">
+          <span className="font-medium text-[var(--ink)]">Next up: </span>
           {upcoming.slice(0, 6).map((c, i) => (
             <span key={c.id}>
-              <Link to={`/courses/${c.id}`} className="underline-offset-4 hover:text-[#3f5a37] hover:underline">
+              <Link to={`/courses/${c.id}`} className="underline-offset-4 hover:text-[var(--accent-strong)] hover:underline">
                 {c.title}
               </Link>
               {i < Math.min(upcoming.length, 6) - 1 ? ', ' : ''}
             </span>
           ))}
           {upcoming.length > 6 ? ` and ${upcoming.length - 6} more.` : '.'}{' '}
-          <Link to="/courses" className="font-medium text-[#3f5a37] underline-offset-4 hover:underline">
+          <Link to="/courses" className="font-medium text-[var(--accent-strong)] underline-offset-4 hover:underline">
             Browse all {COURSES.length} courses →
           </Link>
         </p>

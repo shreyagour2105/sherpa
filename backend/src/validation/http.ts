@@ -1,4 +1,4 @@
-import type { ApiError, ErrorCode } from '@sherpa/shared'
+import type { AiFallbackCategory, ApiError, ErrorCode } from '@sherpa/shared'
 import type { NextFunction, Request, RequestHandler, Response } from 'express'
 import type { ZodType } from 'zod'
 
@@ -6,6 +6,8 @@ const RETRYABLE: ReadonlySet<ErrorCode> = new Set(['RATE_LIMITED', 'UPSTREAM_UNA
 
 const STATUS: Record<ErrorCode, number> = {
   BAD_REQUEST: 400,
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
   VALIDATION_FAILED: 422,
   PAYLOAD_TOO_LARGE: 413,
   RATE_LIMITED: 429,
@@ -14,7 +16,6 @@ const STATUS: Record<ErrorCode, number> = {
   UPSTREAM_UNAVAILABLE: 503,
   UPSTREAM_TIMEOUT: 504,
   INCOMPATIBLE_LESSON: 422,
-  UNAUTHORIZED: 401,
   OBSERVABILITY_DISABLED: 503,
   INTERNAL: 500,
 }
@@ -22,16 +23,26 @@ const STATUS: Record<ErrorCode, number> = {
 type Details = NonNullable<ApiError['error']['details']>
 
 /** Error thrown by services/routes; turned into the shared ApiError body by the error handler. */
+/** Internal detail about an AI provider failure. Never sent to clients as-is. */
+export interface AiFailureMeta {
+  category: AiFallbackCategory
+  httpStatus?: number
+  /** From a Retry-After header, when the provider sent one. */
+  retryAfterMs?: number
+}
+
 export class AppError extends Error {
   readonly code: ErrorCode
   readonly details?: Details
   readonly retryable: boolean
+  readonly ai?: AiFailureMeta
 
-  constructor(code: ErrorCode, message: string, options: { details?: Details; retryable?: boolean } = {}) {
+  constructor(code: ErrorCode, message: string, options: { details?: Details; retryable?: boolean; ai?: AiFailureMeta } = {}) {
     super(message)
     this.code = code
     this.details = options.details?.slice(0, 30)
     this.retryable = options.retryable ?? RETRYABLE.has(code)
+    this.ai = options.ai
   }
 }
 

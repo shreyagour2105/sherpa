@@ -15,10 +15,15 @@ describe('offline fallback', () => {
     )
     expect(matchFaq('what is the weather', 'onshape-sim')).toBeUndefined()
   })
-  it('falls back to the step hint and always labels the source', () => {
-    const a = offlineAnswer('what is the weather', ctx)
-    expect(a.source).toBe('fallback')
-    expect(a.answer).toContain('Use the Rectangle tool.')
+  it('uses the step hint only for “what do I do next?”, never as an answer to unrelated questions', () => {
+    const unrelated = offlineAnswer('what is the weather', ctx)
+    expect(unrelated.source).toBe('fallback')
+    expect(unrelated.answer).not.toContain('Use the Rectangle tool.')
+    expect(unrelated.answer).toMatch(/won['’]t guess/)
+    expect(unrelated.notice).toMatchObject({ category: 'network', retryable: true, offlineAnswerAvailable: false })
+    const stuck = offlineAnswer('I am stuck, what should I do?', ctx)
+    expect(stuck.answer).toContain('Use the Rectangle tool.')
+    expect(stuck.notice?.offlineAnswerAvailable).toBe(true)
   })
   it('serves the reviewed sample lesson only for the CAD simulator', () => {
     expect(offlineLesson('onshape-sim')?.lesson.id).toBe('cad-sketch-extrude')
