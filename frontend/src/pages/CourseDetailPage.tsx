@@ -9,7 +9,7 @@ import { QuizPanel } from '../features/quiz/QuizPanel'
 import { getQuizForCourse } from '../features/quiz/quizLoader'
 import { recordActivity } from '../features/learning/activity'
 import { CourseActivityCards } from '../features/learning/CourseActivityCards'
-import { CourseContents } from '../features/learning/CourseContents'
+import { CourseContents } from '../features/learning/CourseContents.tsx'
 import { skillBadgeStatus } from '../features/learning/skillBadge'
 import { useItemDone } from '../features/learning/useItemDone'
 
