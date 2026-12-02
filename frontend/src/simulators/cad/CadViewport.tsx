@@ -65,7 +65,7 @@ function PlaneLabel({ text, position }: { text: string; position: [number, numbe
   const [texture] = useState(() => createLabelTexture(text))
   useEffect(() => () => texture.dispose(), [texture])
   return (
-    <sprite position={position} scale={[14, 5, 1]}>
+    <sprite position={position} scale={[14, 5, 1]} raycast={() => null}>
       <spriteMaterial map={texture} transparent depthTest={false} />
     </sprite>
   )
@@ -106,6 +106,7 @@ function ReferencePlanes({
                 hasSolid
                   ? undefined
                   : (e) => {
+                      if (e.delta > 5) return
                       e.stopPropagation()
                       onSelectPlane(plane.id)
                     }
